@@ -1,4 +1,4 @@
-import { type ParsedLine, type ParseOptions, parse, visitParsedLines } from '../lib/core.js';
+import { type ParsedLine, type ParseOptions, visitParsedLines } from '../lib/core.js';
 import { parseScript } from '../lib/presets/javascript-runtime.js';
 import { checkedRow, paintKey } from './rows.js';
 import { cairoBlocks, delimitedRows } from './block-syntax.js';
@@ -122,10 +122,15 @@ function astroLines(source: string[], preset: Grammar['preset']): Part[][] {
 function parsedLines(id: string, code: string, source: string[], preset: Grammar['preset']) {
   const options = preset(id);
   const parser = stringParser(id, options);
-  const parsed = id === 'javascript' || id === 'typescript'
-    ? parseScript(code, id === 'typescript' ? { ...options, typescript: true } : options)
-    : parse(code, parser?.config ?? options);
-  const result = parsed.lines.map((line, index) => decorateLine(id, source[index] ?? '', line));
+  const result: Part[][] = [];
+  function collect(line: ParsedLine) {
+    result.push(decorateLine(id, source[result.length] ?? '', line));
+  }
+  if (id === 'javascript' || id === 'typescript') {
+    parseScript(code, id === 'typescript' ? { ...options, typescript: true } : options, collect);
+  } else {
+    visitParsedLines(code, parser?.config ?? options, collect);
+  }
   if (id === 'cairo') {
     cairoBlocks(result);
   }

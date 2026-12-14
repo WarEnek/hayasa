@@ -8,7 +8,13 @@ interface Rule {
   role: Role;
   conditions: { read: Reader; value: string }[];
 }
-type Compiled = Map<string, Rule[]>;
+interface Compiled {
+  rules: Map<string, Rule[]>;
+  scope: boolean;
+  local: boolean;
+  history: boolean;
+  contextual: boolean;
+}
 // Retain only the compiled rules for languages that have actually been used.
 export type PaintFactory = () => ContextGrammar;
 const cache = new WeakMap<PaintFactory, Compiled>();
@@ -20,7 +26,8 @@ export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePa
   if (!grammar || !usesContext(id, lines)) {
     return;
   }
-  const rules = cache.get(grammar) ?? compile(grammar);
+  const compiled = cache.get(grammar) ?? compile(grammar);
+  const { rules } = compiled;
   const protectComments = protectSourceComments(id, lines);
   const state: Context = {
     brackets: [],
@@ -31,9 +38,16 @@ export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePa
     previousOption: '',
     previousEnd: '',
   };
-  for (const [i, line] of lines.entries()) {
-    const { atoms: row, text } = lexemes(line, state);
-    const view: View = { row, i: 0, context: lineContext(row, state, text) };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    // Only selectors that read previous lines need state from an unmatched row.
+    if (!compiled.history && !line.some(part =>
+      rules.has(part.type) ||
+      (compiled.scope && part.type !== 'string' && part.type !== 'comment' && bracket.test(part.value))
+    )) continue;
+    const { atoms: row, text } = lexemes(line, state, compiled);
+    const context = compiled.contextual || compiled.history ? lineContext(row, state, text) : undefined;
+    const view: View = { row, i: 0, context };
     let changed = false;
     for (let j = 0; j < row.length; j++) {
       const atom = row[j];
@@ -60,6 +74,7 @@ function protectSourceComments(id: string, lines: Part[][]) {
   return !lines.some((line) => line[0]?.value === 'utop' && line.some((p) => p.value === '#'));
 }
 
+const bracket = /[()[\]{}]/;
 const contextHeader = /^\*{3} (?=\S)/;
 const mermaidFence = /^\s*\x60{3}mermaid\b/;
 function usesContext(id: string, lines: Part[][]) {
@@ -72,12 +87,14 @@ function usesContext(id: string, lines: Part[][]) {
   return true;
 }
 function compile(grammar: PaintFactory) {
-  const rules: Compiled = new Map();
+  const rules = new Map<string, Rule[]>();
+  const fields = new Set<string>();
   for (const [type, branches] of Object.entries(grammar())) {
     const list: Rule[] = [];
     for (const [role, ...alternatives] of branches) {
       for (const alternative of alternatives) {
         const conditions = Object.entries(alternative).map(([key, value]) => {
+          fields.add(key);
           const read = readers.get(key);
           if (!read) {
             throw new Error(`Unknown syntax selector ${key}`);
@@ -89,8 +106,16 @@ function compile(grammar: PaintFactory) {
     }
     rules.set(type, list);
   }
-  cache.set(grammar, rules);
-  return rules;
+  const uses = (...keys: string[]) => keys.some(key => fields.has(key));
+  const compiled = {
+    rules,
+    contextual: uses('indent', 'indexed', 'update', 'stars', 'assignment', 'parameters'),
+    scope: uses('scope', 'block', 'outer'),
+    local: uses('owner', 'field', 'quote', 'previousName'),
+    history: uses('prior', 'terminator', 'previousEnd', 'previousOption', 'fence'),
+  };
+  cache.set(grammar, compiled);
+  return compiled;
 }
 
 function resolve(rules: Rule[], view: View) {
@@ -168,7 +193,6 @@ function semanticPaint(base: Role, paint: Role): Role {
 const quotedWords = /(?<=\\)[abfnrtv]|[\p{L}]+|[0-9]+|[^\s]/gu;
 const words = /[\p{L}]+|[0-9]+|[^\s]/gu;
 const letter = /^\p{L}/u;
-const number = /^\d/;
 const upper = /^\p{Lu}/u;
 const lower = /\p{Ll}/u;
 const camel = /\p{Lu}/u;
@@ -214,41 +238,64 @@ interface RowState {
 function wordPattern(part: Part) {
   return part.type === 'string' ? quotedWords : words;
 }
-function lexemes(parts: Part[], state: Context) {
+// The complete token is a single lexeme in the common case. Classify ASCII
+// identifiers in one pass, leaving mixed tokens and Unicode to the grammar.
+function asciiForm(text: string) {
+  let capitals = false;
+  let lowercase = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c >= 65 && c <= 90) capitals = true;
+    else if (c >= 97 && c <= 122) lowercase = true;
+    else if (text.length === 1 && c > 32 && c < 127) return c >= 48 && c <= 57 ? 'digits' : text;
+    else return;
+  }
+  if (!capitals) return 'word';
+  return !lowercase ? 'caps' : text.charCodeAt(0) < 97 ? 'title' : 'camel';
+}
+function lexemes(parts: Part[], state: Context, compiled: Compiled) {
   const atoms: Lexeme[] = [];
   const local: RowState = { owners: [], quote: '', previous: '', field: '', text: '' };
   for (let index = 0; index < parts.length; index++) {
     const part = parts[index];
-    const pattern = wordPattern(part);
-    pattern.lastIndex = 0;
-    let match = pattern.exec(part.value);
-    while (match) {
-      const value = match[0];
-      const isName = letter.test(value);
-      const structural = part.type !== 'comment' && part.type !== 'string';
-      if (!isName) {
-        updateLocal(local, value);
-        if (structural) popScope(state, value);
-      }
-      atoms.push(createLexeme(state, local, { value, offset: match.index, index, type: part.type }));
-      if (isName) {
-        local.previous = value.toLowerCase();
-      } else if (structural) {
-        pushScope(state, atoms);
-      }
-      match = pattern.exec(part.value);
+    const text = part.value;
+    if (text === ' ' || text === '\t' || !text) {
+      local.text += text;
+      continue;
     }
-    local.text += part.value;
+    const form = asciiForm(text);
+    if (form) {
+      append(text, 0, index, part.type, form);
+    } else {
+      const pattern = wordPattern(part);
+      pattern.lastIndex = 0;
+      for (let match; (match = pattern.exec(text));) append(match[0], match.index, index, part.type);
+    }
+    local.text += text;
   }
   return { atoms, text: local.text };
+
+  function append(value: string, offset: number, index: number, type: Role, form = shape(value)) {
+    const structural = compiled.scope && type !== 'comment' && type !== 'string';
+    const name = form === 'word' || form === 'camel' || form === 'title' || form === 'caps';
+    if (!name) {
+      if (compiled.local) updateLocal(local, value);
+      if (structural) popScope(state, value);
+    }
+    atoms.push(createLexeme(state, local, { value, offset, index, type, form }));
+    if (name) {
+      if (compiled.local) local.previous = value.toLowerCase();
+    } else if (structural) pushScope(state, atoms);
+  }
 }
-type Position = Pick<Lexeme, 'value' | 'offset' | 'index' | 'type'>;
-function createLexeme(state: Context, local: RowState, { value, offset, index, type }: Position): Lexeme {
+type Position = Pick<Lexeme, 'value' | 'offset' | 'index' | 'type' | 'form'>;
+function createLexeme(state: Context, local: RowState, { value, offset, index, type, form }: Position): Lexeme {
   const depth = state.brackets.length;
   return {
     value,
     type,
-    form: shape(value),
+    form,
+    paint: undefined,
     start: local.text.length + offset,
     offset: offset,
     index,
@@ -295,9 +342,7 @@ function updateLocal(row: RowState, value: string) {
   }
 }
 function shape(value: string) {
-  if (number.test(value)) {
-    return 'digits';
-  }
+  if (/^\d/.test(value)) return 'digits';
   if (!letter.test(value)) {
     return value;
   }
@@ -346,9 +391,9 @@ function lineContext(row: Lexeme[], state: Context, text: string) {
 interface View {
   row: Lexeme[];
   i: number;
-  context: ReturnType<typeof lineContext>;
+  context: ReturnType<typeof lineContext> | undefined;
 }
-type Reader = (view: View) => string;
+type Reader = (view: View) => string | undefined;
 // Only compute contextual values that a grammar actually inspects.
 const fields = {
   form: ({ row, i }) => row[i].form,
@@ -379,17 +424,17 @@ const fields = {
   aheadWord: ({ row, i }) => row[i + 2]?.value.toLowerCase() ?? '',
   backWord: ({ row, i }) => row[i - 2]?.value.toLowerCase() ?? '',
   width: ({ row, i }) => (row[i].value.length === 1 ? 'single' : 'multi'),
-  prior: ({ context }) => context.prior,
-  terminator: ({ context }) => context.terminator,
-  fence: ({ context }) => context.fence,
-  indent: ({ context }) => context.indent,
-  indexed: ({ context }) => context.indexed,
-  update: ({ context }) => context.update,
-  stars: ({ context }) => context.stars,
-  assignment: ({ context }) => context.assignment,
-  previousOption: ({ context }) => context.previousOption,
-  previousEnd: ({ context }) => context.previousEnd,
-  parameters: ({ context }) => context.parameters,
+  prior: ({ context }) => context?.prior,
+  terminator: ({ context }) => context?.terminator,
+  fence: ({ context }) => context?.fence,
+  indent: ({ context }) => context?.indent,
+  indexed: ({ context }) => context?.indexed,
+  update: ({ context }) => context?.update,
+  stars: ({ context }) => context?.stars,
+  assignment: ({ context }) => context?.assignment,
+  previousOption: ({ context }) => context?.previousOption,
+  previousEnd: ({ context }) => context?.previousEnd,
+  parameters: ({ context }) => context?.parameters,
 } satisfies Record<string, Reader>;
 const readers = new Map(Object.entries(fields));
 function joined(left: Lexeme | undefined, right: Lexeme | undefined) {

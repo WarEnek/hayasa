@@ -58,7 +58,8 @@ export function commentRules(id: string, marker: string): ParseOptions {
       if (columnComment(id, current, next, index, text)) {
         return 1;
       }
-      for (const [i, [open]] of blocks.entries()) {
+      for (let i = 0; i < blocks.length; i++) {
+        const open = blocks[i][0];
         if (current === open[0] && text.startsWith(open, index)) {
           return i + 2;
         }
@@ -74,8 +75,9 @@ export function commentRules(id: string, marker: string): ParseOptions {
       if (current === '\n') {
         return 1;
       }
-      for (const [i, [, end]] of blocks.entries()) {
-        if (current === end.at(-1) && text.endsWith(end, index + 1)) {
+      for (let i = 0; i < blocks.length; i++) {
+        const end = blocks[i][1];
+        if (current === end[end.length - 1] && text.endsWith(end, index + 1)) {
           return i + 2;
         }
       }

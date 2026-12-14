@@ -71,7 +71,7 @@ function nativeGrammars(languages: readonly NativeLanguage[]) {
   return native;
 }
 
-const abstractBases = new Set(['basic', 'config', 'data', 'asm', 'lisp']);
+export const abstractBases = new Set(['basic', 'config', 'data', 'asm', 'lisp']);
 
 const directive = /@[\w-]+|--?[\w-]+|[\p{L}_$][\p{L}\p{N}_$-]*/uy;
 const regexOperator = /\\[dDsSwWbBAZ]|[()[\]{}.*+?^$|]/y;

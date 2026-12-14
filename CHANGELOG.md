@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0-dev.12 � local candidate
+
+- Stream parsed rows into decoration and skip unused context analysis.
+- Reduce allocations while scanning comments and compact inherited keyword sets at build time.
+- Compare uncached HTML rendering on one source per catalog language.
+
 ## 0.2.0-dev.11 · local candidate
 
 - Reuse style ranges for independent numbered blocks in generated files.

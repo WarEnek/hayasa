@@ -3,6 +3,10 @@ import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import { dark, light } from '../dist/html-tags.js';
 import { embedded } from '../dist/embedded-presets.js';
+import { preset } from '../dist/presets.js';
+import { abstractBases, createResolver } from '../dist/resolver.js';
+import assert from 'node:assert/strict';
+import { extensions } from '../dist/rules.js';
 import { languages } from '../lib/lang.js';
 
 // The high-level resolver only uses canonical IDs and grammar options.
@@ -25,6 +29,34 @@ function registry(entries, includeEmbedded) {
   }
   return imports.join('\n');
 }
+
+// Only the internal resolver consumes these lists as sets. Keep an entry
+// when removing every word would change case sensitivity.
+const compact = structuredClone(extensions);
+for (const rule of Object.values(compact)) {
+  const [base, , words] = rule;
+  if (abstractBases.has(base)) continue;
+  const inherited = preset(base).keywords;
+  const extra = words.split(' ').filter(word => !inherited?.has(word));
+  if (extra.length) rule[2] = extra.join(' ');
+}
+// Group common keywords in the same order across grammars for gzip.
+const frequency = new Map();
+for (const [, , words] of Object.values(compact)) {
+  for (const word of new Set(words.split(' '))) frequency.set(word, (frequency.get(word) ?? 0) + 1);
+}
+for (const rule of Object.values(compact)) {
+  const words = [...new Set(rule[2].split(' '))].sort();
+  rule[2] = words.sort((a, b) => frequency.get(b) - frequency.get(a)).join(' ');
+}
+const resolveCompact = createResolver(compact, languages);
+for (const id of Object.keys(compact)) {
+  for (const field of ['keywords', 'typeKeywords', 'caseInsensitive']) {
+    assert.deepEqual(resolveCompact(id)[field], preset(id)[field], id + ' ' + field);
+  }
+}
+const ordered = Object.entries(compact).sort(([, [a]], [, [b]]) => a < b ? -1 : a > b ? 1 : 0);
+await writeFile('dist/rules.js', 'export const extensions = ' + JSON.stringify(Object.fromEntries(ordered)));
 
 const native = languages.filter(lang => lang.config && !embedded.some(entry => entry.id === lang.id));
 // Reuse the embedded grammars in both the document and full language paths.
