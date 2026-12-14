@@ -6,7 +6,7 @@ const budgets = [
   ['codeLanguage', 2900],
   ['tokenizeCode', 76000],
   ['highlightSyntax', 76000],
-  ['parse', 1600, 'lib/core.js'],
+  ['parse', 1600, 'dist/runtime/core.js'],
   ['createIncrementalHighlighter', 77000, 'dist/incremental.js'],
   ['renderHtml', 11600, 'dist/languages/html.js'],
   ['renderHtml', 4600, 'dist/languages/css.js'],

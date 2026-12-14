@@ -1,5 +1,10 @@
 # Changes
 
+## 0.2.0-dev.11 · local candidate
+
+- Reuse style ranges for independent numbered blocks in generated files.
+- Add a standalone eight-language HTML renderer for browsers and minify the packaged runtime.
+
 ## 0.2.0-dev.10 · local candidate
 
 - Reuse compact style ranges across repeated Node HTML calls and defer the full catalog until needed.

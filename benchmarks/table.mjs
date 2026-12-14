@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const paths = process.argv.slice(2)
 if (!paths.length) {
-  paths.push(new URL('dev10/1.json', import.meta.url))
+  for (const i of [1, 2, 3]) paths.push(new URL('dev11/' + i + '.json', import.meta.url))
 }
 const [{ results, inputs, versions, warmups = 4 }, ...rest] = paths.map(path => JSON.parse(readFileSync(path)))
 const engines = Object.keys(results)

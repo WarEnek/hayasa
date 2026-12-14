@@ -83,3 +83,5 @@ jobs:
           path: |
             artifacts/hayasa.tgz
             artifacts/hayasa.sha256
+            artifacts/hayasa-eight.global.js
+            artifacts/hayasa-eight.js

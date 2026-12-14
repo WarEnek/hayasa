@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
+import { minify } from 'terser'
 import { build } from 'esbuild'
 import { gzipSync } from 'node:zlib'
 import { corpus as main, languages } from './corpus.mjs'
@@ -38,6 +39,18 @@ for (const [dir, limited] of [[previous], [candidate], [candidate, true], [tools
   })
   engines.push({ name: pkg + '@' + version + (limited ? ' (8 languages)' : ''), code: bundle.outputFiles[0].text })
 }
+// Measure the complete standalone script, including its global wrapper.
+// Also run Prism through the same extra compression passes.
+const standalone = JSON.parse(readFileSync(resolve(candidate, 'node_modules/@warenek/hayasa/package.json')))
+assert.equal(readFileSync(resolve(candidate, 'node_modules/@warenek/hayasa/dist/eight.js'), 'utf8'),
+  readFileSync(new URL('../dist/eight.js', import.meta.url), 'utf8'), 'Build and candidate archive differ')
+const prism = engines.at(-1)
+const compressed = await minify(prism.code, { ecma: 2022, compress: { passes: 5 } })
+engines.push({ name: 'Prism + Terser', code: compressed.code })
+engines.push({
+  name: '@warenek/hayasa@' + standalone.version + ' (standalone)',
+  code: readFileSync(new URL('../artifacts/hayasa-eight.global.js', import.meta.url), 'utf8'),
+})
 const browser = await chromium.launch({ channel: 'chrome' })
 const gzipBytes = Object.fromEntries(engines.map(e => [e.name, gzipSync(e.code).length]))
 const output = { chrome: browser.version(), gzipBytes, results: {} }
@@ -58,6 +71,7 @@ try {
             const start = performance.now()
             document.head.append(script)
             const setup = performance.now() - start
+            const render = window.Hayasa?.renderHtml ?? window.highlighter.render
             const times = []
             let first
             let expected
@@ -65,7 +79,7 @@ try {
               const t = performance.now()
               const results = []
               for (const input of inputs) {
-                const html = highlighter.render(input)
+                const html = render(input)
                 encoder.encode(html)
                 if (!results.length && !i) first = performance.now() - start
                 results.push(html)

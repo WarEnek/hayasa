@@ -35,9 +35,10 @@ try {
   assert.ok(archive.size <= 180000, 'Tarball exceeds 180 kB');
   const files = new Set(archive.files.map(file => file.path));
   for (const file of files) {
-    assert.match(file, /^(?:package\.json|README\.md|NOTICE\.md|SECURITY\.md|CHANGELOG\.md|(?:lib|dist)\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:js|d\.ts)|dist\/(?:languages|palettes)\.json)$/);
+    assert.match(file, /^(?:package\.json|README\.md|NOTICE\.md|SECURITY\.md|CHANGELOG\.md|dist\/(?:runtime\/(?:lang\/|presets\/)?|languages\/)?[a-z0-9_-]+\.(?:js|d\.ts)|dist\/(?:languages|palettes)\.json)$/);
   }
-  for (const file of ['NOTICE.md', 'README.md', 'dist/worker.js', 'dist/index.d.ts']) assert.ok(files.has(file), file);
+  for (const file of ['NOTICE.md', 'README.md', 'dist/worker.js', 'dist/index.d.ts', 'dist/eight.js', 'dist/runtime/core.js']) assert.ok(files.has(file), file);
+  assert.equal(readFileSync('dist/eight.js', 'utf8'), readFileSync('artifacts/hayasa-eight.js', 'utf8'));
   const readme = readFileSync('README.md', 'utf8');
   assert.ok(readme.includes('npm install ./' + archive.filename), 'README installation command is stale');
   const sample = readFileSync('examples/quickstart.mjs', 'utf8');

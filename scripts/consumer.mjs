@@ -1,3 +1,4 @@
+import { renderHtml as renderEight } from '@warenek/hayasa/eight';
 import { renderHtml } from '@warenek/hayasa/html';
 import assert from 'node:assert/strict';
 import { codeLanguages, codeLanguage, languageNames } from '@warenek/hayasa/catalog';
@@ -12,6 +13,7 @@ for (const [entry, names] of Object.entries({
   '/guard': ['limits', 'highlightInWorker', 'tokenizeInWorker'],
   '/incremental': ['createIncrementalHighlighter'],
   '/html': ['renderHtml'],
+  '/eight': ['renderHtml'],
   '/session': ['createWorkerSession'],
 })) {
   const api = await import('@warenek/hayasa' + entry);
@@ -23,6 +25,7 @@ assert.ok(themes.dark.keyword !== themes.light.keyword);
 assert.equal(languageNames.length, 332);
 assert.equal(codeLanguages.length, 235);
 for (const { id } of languages) await import('@warenek/hayasa/lang/' + id);
+const eight = new Set(['javascript', 'typescript', 'css', 'html', 'rust', 'json', 'sql', 'python']);
 const sample = 'const n = 42; // 🐈\r\n"é" <b>foo</b>\n';
 const embedded = new Map([
   ['markdown', '~~~sql\nSELECT * FROM orders;\n~~~'],
@@ -53,6 +56,7 @@ for (const { id, aliases } of codeLanguages) {
     const content = Array.from({ length: random(55) }, () => fragments[random(fragments.length)]).join('');
     const theme = i % 2 ? 'dark' : 'light';
     const packet = selected.tokenizeCode({ content, theme });
+    if (eight.has(id)) assert.equal(renderEight({ content, theme, language: id }), selected.renderHtml({ content, theme }), id);
     assert.equal(selected.renderHtml({ content, theme }), renderHtml({ content, language: id, theme }), id);
     assert.deepEqual(packet, tokenizeCode({ content, language: id, theme }), id);
     const rows = decodeRuns(packet, content);
@@ -89,7 +93,7 @@ for (const { id, aliases } of codeLanguages) {
 // same escaped text, including when a previous key was evicted.
 for (const language of ['javascript', 'html', 'markdown', 'rust', 'sql', 'json', 'css']) {
   const selected = await import('@warenek/hayasa/languages/' + language);
-  for (const n of [63, 64, 65, 32767, 32768, 32769]) {
+  for (const n of [31, 32, 33, 63, 64, 65, 32767, 32768, 32769]) {
     const content = '<x>&\r\n🐈\n'.padEnd(n, ' ');
     for (const theme of ['dark', 'light']) {
       const expected = selected.renderHtml({ content, theme });
@@ -105,5 +109,32 @@ for (const variant of [...variations, ...variations.slice(0, 6)]) {
   const input = { content, language: 'json', theme: 'dark' };
   assert.equal(renderHtml(input), json.renderHtml(input));
   assert.equal(renderHtml(input), json.renderHtml(input));
+}
+
+const generated = {
+  javascript: ['/** @property {string} label */\nexport class Data0 {}', 'export function nth0(a) { return a[0] + 0; }', 'const value0 = <a href="#">0</a>;'],
+  typescript: ['interface Box0<T> { item: T, index: 0 }', 'const fn0 = <T,>(x: T) => x;'],
+  python: ['def f0(x):\n    return x + 0', 'message = \x22\x22\x22unfinished 0'],
+  sql: ["SELECT comment, property FROM events WHERE id = 0;", "select id, status from orders where id = 0;", "select 'incomplete 0;"],
+  html: ['<button id="id0">0 &amp; 🐈</button>', '<script>const n = 0;'],
+  css: ['.n0 { color: #000; margin: 0px; }', '.card0 { color: var(--a; }'],
+  rust: ['fn f0(x: i32) -> u32 { x as u32 + 0 }', "fn x0<'a>(s: &'a str) { /* 0 }"],
+  json: ['{"n":0,"x":"<>&"}', '/* 0'],
+};
+for (const [language, samples] of Object.entries(generated)) {
+  const selected = await import('@warenek/hayasa/languages/' + language);
+  for (const sample of samples) {
+    const content = Array.from({ length: 100 }, (_, i) => sample.replaceAll('0', String(i))).join('\n\n');
+    for (const theme of ['light', 'dark']) {
+      const expected = selected.renderHtml({ content, theme });
+      const input = { content, language, theme };
+      assert.equal(renderEight(input), expected, language);
+      assert.equal(renderHtml(input), expected, language);
+      assert.equal(renderHtml(input), expected, language);
+    }
+  }
+}
+for (const language of ['constructor', '__proto__', 'toString']) {
+  assert.equal(renderEight({ language, content: '<&>', theme: 'dark' }), '<pre><code>&lt;&amp;&gt;</code></pre>');
 }
 console.log('Installed archive verified for all 235 language modules and 97 aliases, including 11,750 generated cases.');

@@ -1,3 +1,4 @@
+import { renderHtml as renderEight } from '@warenek/hayasa/eight';
 import { renderHtml } from '@warenek/hayasa/html';
 import { createIncrementalHighlighter } from '@warenek/hayasa/incremental';
 import { createWorkerSession } from '@warenek/hayasa/session';
@@ -77,3 +78,4 @@ session.dispose();
 const html: string = renderHtml({ content: source, language, theme: 'dark' });
 
 const sqlHtml: string = renderSql({ content: 'SELECT 1', theme: 'dark' });
+renderEight({ content: 'const x = 1', language: 'javascript', theme: 'dark' });

@@ -16,9 +16,21 @@ console.log(tokens[0].map(token => token.content))
 
 ## HTML highlighting performance
 
-In Chrome 158 the eight-language build rendered 16 inputs in **103.40 ms** including setup and 27.35 ms on repeat. Prism took 118.40 and 46.75 ms. The eager bundles measured 14,060 and 11,736 bytes gzip respectively. The on-demand example loads 10,179 bytes initially and 14,840 in total.
+In Chrome 158 the standalone eight-language script took **65.25 ms** for the first 16 inputs including setup and 17.80 ms on repeat. Prism took 81.60 and 28.95 ms. The complete scripts measured 11,513 and 11,736 bytes gzip respectively. Prism after an additional Terser pass measured 11,600 bytes. An application that bundles eight separate imports measured 14,056 bytes.
 
-In Node 22.23.2 the first 16-input pass took 389.05 ms vs 326.07 ms for Prism. After four warm-up passes over nine files, Hayasa reused style ranges and took 0.65 ms vs 6.54 ms for Prism. These repeat measurements include cache hits. See benchmarks/README.md for methods and raw data.
+In Node 22.23.2 the first pass through 16 inputs took 48.363 ms versus 119.015 ms for Prism. This set includes generated files with repeated structures. A separate first pass over nine files took 62.505 ms versus 79.876 ms. Repeated calls in Node can reuse style ranges. See benchmarks/README.md for samples, caveats and reproduction steps.
+
+## Eight languages for the browser
+
+Use the standalone module for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. It includes both themes and loads all eight grammars immediately. The module is 11,494 bytes gzip when served directly. Bundling it again can change its size. The classic script in the build artifacts exposes the same function as `Hayasa.renderHtml`.
+
+~~~js
+import { renderHtml } from '@warenek/hayasa/eight'
+
+const html = renderHtml({ content: 'SELECT 1', language: 'sql', theme: 'dark' })
+~~~
+
+Use lowercase canonical IDs. Other IDs produce escaped plain text. For aliases, other languages or code with unbounded size, see the full HTML and guarded worker entries below.
 
 ## Render HTML
 
@@ -40,14 +52,14 @@ const html = renderHtml({ content: 'let n = 42', theme: 'dark' })
 
 ### Repeated calls in Node
 
-When Node resolves the `module-sync` condition, the HTML entry loads the general engine on demand. It retains at most 32 numeric style plans with a combined array payload of 128 KiB, plus keys and map overhead. Inputs of 64 through 32,768 UTF-16 units use a SHA-256 digest of the UTF-16LE text, language and theme as a lookup key. Source and HTML strings are never stored in the map. Each call escapes its own input. The cache is shared across calls within a module instance. Browser builds and single-language entries do not use this cache.
+When Node resolves the `module-sync` condition, the HTML entry loads the general engine on demand. It retains at most 32 numeric style plans with a combined array payload of 128 KiB, plus keys and map overhead. Inputs of 32 through 32,768 UTF-16 units use a SHA-256 digest of the UTF-16LE text, language and theme as a lookup key. Source and HTML strings are never stored in the map. Each call escapes its own input. The cache is shared across calls within a module instance. Browser builds and single-language entries do not use this cache. Within a single generated file the Node renderer can also reuse ranges across independent, equal-width blocks that differ only in decimal digits. Ambiguous block boundaries fall back to the normal scanner.
 
 ## Try it
 
 This is a private development package. With the archive in your project directory, run the command below. Save the example above as `example.mjs` and run `node example.mjs`.
 
 ```sh
-npm install ./warenek-hayasa-0.2.0-dev.10.tgz
+npm install ./warenek-hayasa-0.2.0-dev.11.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+ with JSON import attributes. The archive is ready to use. In a source checkout, run `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm run demo` with Node 26. Open `artifacts/hayasa-demo.html` locally. It runs offline and stays outside the npm package.
