@@ -9,12 +9,14 @@ interface Rule {
   conditions: { read: Reader; value: string }[];
 }
 type Compiled = Map<string, Rule[]>;
-const cache = new WeakMap<ContextGrammar, Compiled>();
+// Retain only the compiled rules for languages that have actually been used.
+export type PaintFactory = () => ContextGrammar;
+const cache = new WeakMap<PaintFactory, Compiled>();
 type BasePaint = (part: Part) => Role;
 
 // Resolve colors from the original tokens. Never feed an override back into
 // parsing (particularly for embedded languages and incomplete literals).
-export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePaint, grammar?: ContextGrammar) {
+export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePaint, grammar?: PaintFactory) {
   if (!grammar || !usesContext(id, lines)) {
     return;
   }
@@ -69,9 +71,9 @@ function usesContext(id: string, lines: Part[][]) {
   }
   return true;
 }
-function compile(grammar: ContextGrammar) {
+function compile(grammar: PaintFactory) {
   const rules: Compiled = new Map();
-  for (const [type, branches] of Object.entries(grammar)) {
+  for (const [type, branches] of Object.entries(grammar())) {
     const list: Rule[] = [];
     for (const [role, ...alternatives] of branches) {
       for (const alternative of alternatives) {

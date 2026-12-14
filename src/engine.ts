@@ -1,13 +1,13 @@
-import { type ParseOptions, parse } from '../lib/core.js';
+import { type ParsedLine, type ParseOptions, parse, visitParsedLines } from '../lib/core.js';
 import { parseScript } from '../lib/presets/javascript-runtime.js';
 import palettes from './palettes.json' with { type: 'json' };
 import { cairoBlocks, delimitedRows } from './block-syntax.js';
 import type { documentLines } from './document-syntax.js';
 import { htmlLines } from './html.js';
-import { applyContextPaint, type ContextGrammar } from './paint-context.js';
+import { applyContextPaint, type PaintFactory } from './paint-context.js';
 import { decorate, type Part } from './parts.js';
 import { nativePreset } from './embedded-presets.js';
-import { documentation, refineRegions } from './regions.js';
+import { documentation, refineRegions, refineSingleRow } from './regions.js';
 import { isSmcl, smclLines } from './smcl.js';
 import { stringParser } from './string-parser.js';
 import { structuredLine } from './structured-lines.js';
@@ -32,14 +32,16 @@ export interface SyntaxToken {
 export interface Grammar {
   id: string;
   preset: (id: string) => ParseOptions;
-  paint?: ContextGrammar;
+  paint?: PaintFactory;
   document?: typeof documentLines;
 }
 
-export function display(code: string, grammar?: Grammar, mode: 'tokens' | 'display' = 'tokens') {
+export type RowSource = (code: string, emit: (parts: Part[]) => void) => void;
+
+export function display(code: string, visit: RowSource, mode: 'tokens' | 'display' = 'tokens') {
   let offset = 0;
   const tokens: SyntaxToken[][] = [];
-  visitLines(code, grammar, (parts) => {
+  visit(code, (parts) => {
     const row: SyntaxToken[] = [];
     for (const part of parts) {
       const { value } = part;
@@ -81,21 +83,20 @@ export function display(code: string, grammar?: Grammar, mode: 'tokens' | 'displ
 // Emit independent prose rows immediately. Grammars whose rules read
 // adjacent rows must finish region and context analysis before emission.
 export function visitLines(code: string, grammar: Grammar | undefined, emit: (parts: Part[]) => void) {
-  const source = code.split(lineBreak);
   if (!grammar) {
-    for (const value of source) emit([{ type: plain, value }]);
+    for (const value of code.split(lineBreak)) emit([{ type: plain, value }]);
     return;
   }
   const { id, preset, document, paint } = grammar;
+  if (canStream(grammar)) {
+    streamRows(code, id, preset(id), emit);
+    return;
+  }
+
+  const source = code.split(lineBreak);
   let index = 0;
   function checked(parts?: Part[]) {
-    if (index >= source.length) return;
-    const text = source[index++];
-    if (!parts || !matchesLine(parts, text)) {
-      emit([{ type: plain, value: text }]);
-      return;
-    }
-    emit(parts.length > 1 && surrogatePair.test(text) ? joinSurrogates(parts) : parts);
+    if (index < source.length) emit(checkedRow(source[index++], parts));
   }
   if (document) {
     const buffered: Part[][] = [];
@@ -111,6 +112,36 @@ export function visitLines(code: string, grammar: Grammar | undefined, emit: (pa
     for (const parts of lines) checked(parts);
   }
   while (index < source.length) checked();
+}
+
+// The lexer still scans a single continuous input. Only languages whose
+// post-processing is local to a row can discard completed rows immediately.
+const independentRows = new Set([
+  'javascript', 'typescript', 'sql', 'json', 'python', 'rust', 'csharp', 'c', 'cpp', 'java',
+]);
+
+export function canStream(grammar: Grammar) {
+  return !grammar.paint && !grammar.document && independentRows.has(grammar.id);
+}
+
+export function streamRows(code: string, id: string, options: ParseOptions, emit: (parts: Part[]) => void) {
+  const script = id === 'javascript' || id === 'typescript';
+  if (!code.length) {
+    emit(checkedRow(''));
+    return;
+  }
+  function accept(line: ParsedLine) {
+    const text = line.value;
+    const parts = decorateLine(id, text, line);
+    emit(checkedRow(text, refineSingleRow(id, text, parts)));
+  }
+  if (script) parseScript(code, id === 'typescript' ? { ...options, typescript: true } : options, accept);
+  else visitParsedLines(code, options, accept);
+}
+
+function checkedRow(text: string, parts?: Part[]): Part[] {
+  if (!parts || !matchesLine(parts, text)) return [{ type: plain, value: text }];
+  return parts.length > 1 && surrogatePair.test(text) ? joinSurrogates(parts) : parts;
 }
 
 export function paintKey({ type, value, paint }: Part) {
@@ -219,17 +250,7 @@ function parsedLines(id: string, code: string, source: string[], preset: Grammar
   const parsed = id === 'javascript' || id === 'typescript'
     ? parseScript(code, id === 'typescript' ? { ...options, typescript: true } : options)
     : parse(code, parser?.config ?? options);
-  const result: Part[][] = parsed.lines.map((line, index) => {
-    const text = source[index] ?? '';
-    if (text !== line.value) {
-      return [{ type: 'identifier', value: text }];
-    }
-    const parts = decorate(id, line.tokens, text, line.annotations);
-    if ((id === 'typescript' || id === 'javascript') && index !== 0) {
-      return parts;
-    }
-    return structuredLine(id, text, parts, index);
-  });
+  const result = parsed.lines.map((line, index) => decorateLine(id, source[index] ?? '', line));
   if (id === 'cairo') {
     cairoBlocks(result);
   }
@@ -242,6 +263,13 @@ function parsedLines(id: string, code: string, source: string[], preset: Grammar
   parser?.apply(code, result);
   refineRegions(id, source, result);
   return result;
+}
+
+function decorateLine(id: string, text: string, line: ParsedLine): Part[] {
+  if (text !== line.value) return [{ type: 'identifier', value: text }];
+  const parts = decorate(id, line.tokens, text, line.annotations);
+  if ((id === 'typescript' || id === 'javascript') && line.index !== 0) return parts;
+  return structuredLine(id, text, parts, line.index);
 }
 
 const hurlFence = /^\s*\x60{3}([\w-]*)/;

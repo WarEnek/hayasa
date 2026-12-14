@@ -1,14 +1,13 @@
-import { display, type Grammar } from './engine.js';
+import { display, type RowSource } from './engine.js';
 import { type HighlightInput, packet } from './packet.js';
 
-export function bindLanguage(grammar: Grammar) {
+export function bindLanguage(visit: RowSource) {
   return {
-    id: grammar.id,
     highlightSyntax(code: string, mode?: 'tokens' | 'display') {
-      return display(code, grammar, mode);
+      return display(code, visit, mode);
     },
     tokenizeCode({ content, theme }: Omit<HighlightInput, 'language'>) {
-      return packet(content, theme, grammar);
+      return packet(content, theme, visit);
     },
   };
 }

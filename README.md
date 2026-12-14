@@ -4,7 +4,7 @@ Hayasa is a private fork of [Sugar High 2.8.0](https://github.com/huozhi/sugar-h
 
 ## Install
 
-For a local development build, run `pnpm install --frozen-lockfile` and `npm pack` in the checkout. In a separate project, use `npm install ./warenek-hayasa-0.2.0-dev.2.tgz` with the path to that archive. The package ships ESM and TypeScript declarations. Use a modern bundler or Node.js 22.12+ with JSON import attributes.
+For a local development build, run `pnpm install --frozen-lockfile` and `npm pack` in the checkout. In a separate project, use `npm install ./warenek-hayasa-0.2.0-dev.3.tgz` with the path to that archive. The package ships ESM and TypeScript declarations. Use a modern bundler or Node.js 22.12+ with JSON import attributes.
 
 ## Usage
 
@@ -49,6 +49,30 @@ else renderTextNodes(result.tokens)
 
 The factory must return a fresh dedicated worker. This call terminates it after success, abort, timeout or error. Reuse the source on plain fallback. The default limits are 262,144 UTF-16 code units, 20,000 lines, 16,384 code units per line and 1,500 ms including worker startup. The direct synchronous APIs retain full-file behavior. See [security boundaries](SECURITY.md) before processing large or untrusted inputs.
 
+## Compact rendering
+
+Use this path when the renderer can consume styled ranges directly. It keeps the source and a transferable packet instead of retaining one object per styled span.
+
+```ts
+import HayasaWorker from '@warenek/hayasa/worker?worker'
+import { tokenizeInWorker } from '@warenek/hayasa/guard'
+import { visitRuns } from '@warenek/hayasa/decode'
+
+const result = await tokenizeInWorker(() => new HayasaWorker(), {
+  content: source, language: 'typescript', theme: 'dark'
+}, signal)
+if (result.status === 'highlighted') {
+  const lines = visitRuns(result.packet, source, (row, start, end, paint) => {
+    renderSpan(row, source.slice(start, end), paint)
+  })
+  finishRows(lines)
+} else {
+  container.textContent = source
+}
+```
+
+The example assumes application-owned text rendering and row layout. Indices are zero-based. The end offset is exclusive. Empty lines have no spans, so use the returned row count for trailing blanks. The visitor validates the whole packet before the first callback. It returns undefined for malformed data and zero for unsupported languages. Treat the packet and its palette as immutable during traversal. Avoid collecting slices or caching one copy per render. Release the source and packet when the view unmounts.
+
 ## API
 
 - `codeLanguages`, `languageNames` and `codeLanguage(name)` expose the [catalog](src/languages.json). Names are case-sensitive. Unknown names resolve to undefined.
@@ -62,7 +86,7 @@ The factory must return a fresh dedicated worker. This call terminates it after 
 
 Use Node 26 and the pinned pnpm version. Run `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm run verify`, `pnpm run stress` and `pnpm audit --audit-level moderate`. Verification checks tests, palette drift, compilation, strict consumption of declarations, browser budgets and offline installation of the packed artifact. The stress command runs isolated child processes with a 30-second timeout per case. For release steps see [RELEASING.md](RELEASING.md).
 
-The package has no runtime dependencies. Regenerate checked-in colors with `pnpm palettes` after changing tm-themes. Modify source rules and presets in src/, then rebuild to generate the 235 language modules. Do not edit dist/ by hand. The JavaScript and TypeScript paths emit pairs directly into a line builder for ordinary parsing. Document formats without cross-line color rules emit prose rows as they are processed.
+The package has no runtime dependencies. Regenerate checked-in colors with `pnpm palettes` after changing tm-themes. Modify source rules and presets in src/, then rebuild to generate the 235 language modules. Do not edit dist/ by hand. The JavaScript and TypeScript paths emit pairs directly into a line builder for ordinary parsing. Document formats without cross-line color rules emit prose rows as they are processed. Ten presets currently retain lexer state across lines while sending completed rows directly to the encoder. Other grammars can require a full document buffer. Context color rules are compiled on first use per grammar.
 
 [Size Limit](https://github.com/ai/size-limit) measures individual imports after tree shaking, minification and gzip. See [.size-limit.mjs](.size-limit.mjs) for budgets. Keep module initialization local. Only the dedicated worker entry installs a global listener. The package verification step also caps the compressed npm archive at 180,000 bytes.
 

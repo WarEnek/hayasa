@@ -1,14 +1,16 @@
 const budgets = [
   ['decodeRuns', 750],
+  ['visitRuns', 750],
+  ['tokenizeInWorker', 4200, 'dist/guard.js'],
   ['highlightInWorker', 5000, 'dist/guard.js'],
   ['codeLanguage', 2900],
   ['tokenizeCode', 76000],
   ['highlightSyntax', 76000],
   ['parse', 1600, 'lib/core.js'],
   ['themes', 850, 'dist/themes.js'],
-  ['tokenizeCode', 45000, 'dist/languages/javascript.js'],
-  ['tokenizeCode', 45000, 'dist/languages/python.js'],
-  ['tokenizeCode', 45000, 'dist/languages/sql.js'],
+  ['tokenizeCode', 38500, 'dist/languages/javascript.js'],
+  ['tokenizeCode', 38500, 'dist/languages/python.js'],
+  ['tokenizeCode', 38500, 'dist/languages/sql.js'],
   ['tokenizeCode', 65000, 'dist/languages/markdown.js'],
 ];
 

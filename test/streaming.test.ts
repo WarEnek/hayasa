@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { parse, visitParsedLines, type ParsedLine } from '../lib/core.js';
+import { decodeRuns, highlightSyntax, tokenizeCode, visitRuns } from '../src/index.js';
+import { tokenizeInWorker } from '../src/guard.js';
+
+describe('row streaming', () => {
+  it.each(['', '\n', '\r\n', '\n\n', '"a\r\nb"\n', 'x\r\r\ny\n', 'x = 1'])(
+    'preserves core line boundaries for %j', (input) => {
+      const rows: ParsedLine[] = [];
+      visitParsedLines(input, {}, (row) => rows.push(row));
+      expect(rows).toEqual(parse(input).lines);
+    },
+  );
+
+  it('preserves state across comments, template expressions and doc annotations', () => {
+    const content = '/** @param {string} name\r\n * details */\nconst x = ' + '\x60a\n\x24{name}\x60;\n';
+    const { tokens } = highlightSyntax(content, 'ts');
+    expect(tokens.map((line) => line.map((part) => part.content).join(''))).toEqual(content.split(/\r?\n/));
+    expect(tokens[1][0].color).toBe('#6a737d');
+    expect(tokens[2][0].className).toBe('hljs-keyword');
+  });
+
+  it('visits exact source ranges without materializing token objects', () => {
+    const content = '\r\nconst cat = "🐈";\r\n\nx\n';
+    const packet = tokenizeCode({ content, language: 'js', theme: 'dark' });
+    const expected = decodeRuns(packet, content);
+    const actual: string[] = [];
+    const count = visitRuns(packet, content, (line, start, end, paint) => {
+      actual.push([line, start, content.slice(start, end), paint.color].join('|'));
+    });
+    expect(count).toBe(5);
+    expect(actual).toEqual(expected?.flatMap((row, index) =>
+      row.map((token) => [index, token.offset, token.content, token.color].join('|'))));
+  });
+
+  it('rejects bad data before emitting any prefix', () => {
+    let calls = 0;
+    const visit = () => { calls++; };
+    expect(visitRuns({ runs: Uint32Array.of(32, 33, 0), styles: [{ color: '#000000' }] }, 'ab', visit)).toBeUndefined();
+    expect(visitRuns({ runs: Uint32Array.of(0), styles: [] }, '', visit)).toBe(1);
+    expect(visitRuns({ runs: new Uint32Array(), styles: [] }, 'unsupported', visit)).toBe(0);
+    expect(calls).toBe(0);
+  });
+
+  it('keeps compact worker mode within the existing limits', async () => {
+    const result = await tokenizeInWorker(() => { throw new Error('unexpected worker'); },
+      { content: 'x'.repeat(16385), language: 'sql', theme: 'light' });
+    expect(result).toEqual({ status: 'plain', reason: 'limit' });
+  });
+});

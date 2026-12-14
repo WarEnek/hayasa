@@ -1,5 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { codeLanguages } from '../dist/language-catalog.js';
+import { canStream } from '../dist/engine.js';
+import { grammarFor } from '../dist/highlight.js';
 import { isDocument } from '../dist/document-syntax.js';
 import { paintRules } from '../dist/paint-rules.js';
 import { extensions } from '../dist/rules.js';
@@ -11,12 +13,18 @@ await mkdir(directory);
 for (const { id } of codeLanguages) {
   if (!/^[a-z0-9_-]+$/.test(id)) throw new Error('Invalid language ID');
   const grammar = isDocument(id) ? documentGrammar() : isolatedGrammar(id);
+  const stream = canStream(grammarFor(id));
+  const paint = paintRules[id] ? '() => (' + JSON.stringify(paintRules[id]()) + ')' : 'undefined';
   const source = `import { bindLanguage } from '../language.js';
+import { ${stream ? 'streamRows' : 'visitLines'} } from '../engine.js';
 ${grammar.imports}
-export const { highlightSyntax, tokenizeCode } = bindLanguage({
-  id: ${JSON.stringify(id)}, paint: ${JSON.stringify(paintRules[id])},
+const grammar = {
+  id: ${JSON.stringify(id)}, paint: ${paint},
   ${grammar.options}
-});
+};
+export const { highlightSyntax, tokenizeCode } = bindLanguage((code, emit) =>
+  ${stream ? 'streamRows(code, grammar.id, grammar.preset(grammar.id), emit)' : 'visitLines(code, grammar, emit)'}
+);
 `;
   await writeFile(new URL(id + '.js', directory), source);
 }

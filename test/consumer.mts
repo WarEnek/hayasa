@@ -1,10 +1,10 @@
 import { type HighlightPacket, tokenizeCode } from '@warenek/hayasa';
 import { codeLanguage } from '@warenek/hayasa/catalog';
 import { parse, type ParseOptions } from '@warenek/hayasa/core';
-import { decodeRuns } from '@warenek/hayasa/decode';
+import { decodeRuns, visitRuns } from '@warenek/hayasa/decode';
 import type { LanguageName } from '@warenek/hayasa/sugar-high';
 import { highlightSyntax } from '@warenek/hayasa/full';
-import { highlightInWorker } from '@warenek/hayasa/guard';
+import { highlightInWorker, tokenizeInWorker } from '@warenek/hayasa/guard';
 import { themes } from '@warenek/hayasa/themes';
 import { tokenizeCode as sql } from '@warenek/hayasa/languages/sql';
 // Exercise the published declarations through package exports, including
@@ -55,3 +55,9 @@ sql({ content: 'SELECT 1', theme: 'light' });
 highlightSyntax(source, language);
 void themes.dark.keyword;
 void highlightInWorker;
+
+void tokenizeInWorker;
+visitRuns(packet, source, (line, start, end, paint) => {
+  const value: string = source.slice(start, end);
+  return [line, value, paint.color];
+});

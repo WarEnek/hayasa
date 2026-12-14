@@ -1,4 +1,4 @@
-import { visitLines, paintKey, syntaxPaint, type Grammar, type SyntaxToken } from './engine.js';
+import { paintKey, syntaxPaint, type RowSource, type SyntaxToken } from './engine.js';
 import type { Part } from './parts.js';
 
 export interface HighlightInput {
@@ -14,7 +14,7 @@ export interface HighlightPacket {
   runs: Uint32Array;
 }
 
-export function packet(content: string, theme: HighlightInput['theme'], grammar: Grammar): HighlightPacket {
+export function packet(content: string, theme: HighlightInput['theme'], visit: RowSource): HighlightPacket {
   // A run carries a five-bit index into this packet, independent of earlier requests.
   const palette = createPalette(theme);
   let runs = new Uint32Array(Math.max(32, Math.min(content.length >>> 2, 262144)));
@@ -27,7 +27,7 @@ export function packet(content: string, theme: HighlightInput['theme'], grammar:
     }
     runs[count++] = word;
   }
-  visitLines(content, grammar, (parts) => {
+  visit(content, (parts) => {
     for (const part of parts) {
       const length = part.value.length;
       if (!length) {

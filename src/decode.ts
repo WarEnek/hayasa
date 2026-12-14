@@ -5,42 +5,69 @@ export interface HighlightToken extends HighlightPaint {
   offset: number;
 }
 
-// Reconstruct text exclusively from the original source. A damaged packet
-// must not silently produce a partial or misaligned rendering.
+export type RunVisitor = (line: number, start: number, end: number, style: Readonly<HighlightPaint>) => void;
+
+// Validate the entire packet before sending anything to a renderer. The
+// consumer owns the source, so we can pass ranges without retaining slices.
+export function visitRuns(packet: unknown, source: string, visit: RunVisitor): number | undefined {
+  if (!validPacket(packet, source)) return;
+  return read(packet, source, visit);
+}
+
 export function decodeRuns(packet: unknown, source: string): HighlightToken[][] | undefined {
-  if (!isPacket(packet)) return;
-  const { runs, styles } = packet;
-  if (!runs.length) return styles.length === 0 ? [] : undefined;
-  if (runs.length > source.length + 1 || runs[runs.length - 1] !== 0) return;
+  if (!validPacket(packet, source)) return;
   const rows: HighlightToken[][] = [];
-  let line: HighlightToken[] = [];
+  const count = read(packet, source, (index, offset, end, paint) => {
+    while (rows.length <= index) rows.push([]);
+    rows[index].push({
+      content: source.slice(offset, end),
+      offset,
+      color: paint.color,
+      className: paint.className,
+      fontStyle: paint.fontStyle,
+    });
+  });
+  while (rows.length < count) rows.push([]);
+  return rows;
+}
+
+function read({ runs, styles }: HighlightPacket, source: string, visit: RunVisitor) {
+  let line = 0;
+  let offset = 0;
+  for (const word of runs) {
+    if (word === 0) {
+      offset += source[offset] === '\r' ? 2 : 1;
+      line++;
+    } else {
+      const next = offset + (word >>> 5);
+      visit(line, offset, next, styles[word & 31]);
+      offset = next;
+    }
+  }
+  return line;
+}
+
+export function validPacket(packet: unknown, source: string): packet is HighlightPacket {
+  if (!isPacket(packet)) return false;
+  const { runs, styles } = packet;
+  if (!runs.length) return styles.length === 0;
+  if (runs.length > source.length + 1 || runs[runs.length - 1] !== 0) return false;
   let offset = 0;
   let newline = source.indexOf('\n');
   let end = lineEnd(source, newline);
   for (const word of runs) {
     if (!word) {
-      if (offset !== end) return;
-      rows.push(line);
-      line = [];
+      if (offset !== end) return false;
       offset = newline < 0 ? source.length + 1 : newline + 1;
       newline = source.indexOf('\n', offset);
       end = lineEnd(source, newline);
       continue;
     }
     const length = word >>> 5;
-    const paint = styles[word & 31];
-    const next = offset + length;
-    if (!paint || !length || next > end || splitsPair(source, next)) return;
-    line.push({
-      content: source.slice(offset, next),
-      offset,
-      color: paint.color,
-      className: paint.className,
-      fontStyle: paint.fontStyle,
-    });
-    offset = next;
+    offset += length;
+    if (!styles[word & 31] || !length || offset > end || splitsPair(source, offset)) return false;
   }
-  return offset === source.length + 1 ? rows : undefined;
+  return offset === source.length + 1;
 }
 
 const hexColor = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i;

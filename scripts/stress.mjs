@@ -34,7 +34,9 @@ if (task === undefined) {
   const { runs, styles } = tokenizeCode({ language, content, theme: 'dark' });
   const ms = Math.round(performance.now() - start);
   const peakMiB = Math.round(process.resourceUsage().maxRSS / 1024);
-  if (peakMiB > 1200) throw new Error('Peak resident memory exceeds 1200 MiB');
+  // A retained whole-file token graph previously consumed over 500 MiB
+  // for the JS and SQL fixtures. Leave room for different V8 builds.
+  if (peakMiB > 384) throw new Error('Peak resident memory exceeds 384 MiB');
   let offset = 0;
   for (const word of runs) {
     if (!word) {

@@ -3,8 +3,8 @@ import type { ContextGrammar } from './paint-context.js';
 // Foreground overrides for the GitHub palettes. Each branch matches the original
 // Sugar High category and one or more alternative lexical contexts. The first
 // matching branch wins. A later branch cannot observe an earlier color edit.
-export const paintRules: Record<string, ContextGrammar> = {
-  abap: {
+export const paintRules: Record<string, () => ContextGrammar> = {
+  abap: () => ({
     identifier: [
       ['keyword', { word: 'by' }, { word: 'occurs' }, { follows: 'standard' }, { form: 'word', backWord: 'standard' }],
       [
@@ -18,8 +18,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
     ],
     sign: [['keyword', { form: '/', begins: 'write' }]],
-  },
-  'actionscript-3': {
+  }),
+  'actionscript-3': () => ({
     keyword: [['implicitKeyword', { scope: 'root', word: 'private' }]],
     identifier: [
       ['typeName', { follows: 'function' }],
@@ -42,8 +42,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
     ],
     property: [['sign', { outer: '{' }]],
-  },
-  ada: {
+  }),
+  ada: () => ({
     class: [
       ['typeName', { left: 'class' }, { right: 'class' }],
       ['variable', { after: ',' }, { follows: 'for' }],
@@ -51,8 +51,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     sign: [['keyword', { form: '=' }, { form: '>' }, { form: '.', previousOption: 'bare' }]],
     identifier: [['keyword', { form: 'word' }]],
-  },
-  'angular-html': {
+  }),
+  'angular-html': () => ({
     jsxliterals: [
       ['keyword', { form: '=' }, { word: 'let' }, { form: '@' }],
       ['class', { follows: 'let' }],
@@ -71,8 +71,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     identifier: [['keyword', { word: 'if' }]],
     property: [['sign', { form: 'word' }]],
-  },
-  'angular-ts': {
+  }),
+  'angular-ts': () => ({
     keyword: [['controlWord', { word: 'true' }]],
     sign: [['keyword', { form: '=' }]],
     class: [
@@ -124,12 +124,12 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['number', { form: 'digits' }],
       ['key', { word: 'block' }, { word: 'display' }, { follows: 'let' }],
     ],
-  },
-  apache: {
+  }),
+  apache: () => ({
     identifier: [['string', { before: '>' }]],
     string: [['interpolation', { head: 'title' }]],
-  },
-  apl: {
+  }),
+  apl: () => ({
     class: [
       [
         'sign',
@@ -157,8 +157,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['number', { form: '¯' }],
     ],
     sign: [['keyword', { form: '*' }, { form: '+' }, { form: '-' }, { form: '|' }, { form: '.' }, { form: '/' }]],
-  },
-  applescript: {
+  }),
+  applescript: () => ({
     keyword: [['controlWord', { word: 'dialog' }, { word: 'display' }, { word: 'application' }, { follows: 'choose' }]],
     identifier: [
       [
@@ -177,8 +177,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['keyword', { precedes: 'result' }, { word: 'every' }, { before: 'camel', backWord: 'of' }],
     ],
     sign: [['keyword', { form: '&' }]],
-  },
-  ara: {
+  }),
+  ara: () => ({
     identifier: [
       [
         'operator',
@@ -199,8 +199,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['keyword', { form: '=' }, { form: ':', after: ')' }],
     ],
     keyword: [['controlWord', { word: 'int' }]],
-  },
-  asciidoc: {
+  }),
+  asciidoc: () => ({
     property: [['sign', { form: ':' }]],
     identifier: [
       [
@@ -220,8 +220,8 @@ export const paintRules: Record<string, ContextGrammar> = {
         { before: ',', indent: 'flush' },
       ],
     ],
-  },
-  asm: {
+  }),
+  asm: () => ({
     identifier: [
       ['typeName', { before: '.', word: 'segment' }, { head: '_', fence: 'none', previousEnd: 'word' }],
       ['class', { word: 'eax' }, { word: 'ebx' }, { word: 'ecx' }, { word: 'edx' }, { follows: 'len' }],
@@ -229,8 +229,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     sign: [['typeName', { form: '.', follows: 'segment' }, { form: ':', before: ';' }]],
     property: [['typeName', { before: ';' }]],
     string: [['interpolation', { begins: 'msg' }]],
-  },
-  astro: {
+  }),
+  astro: () => ({
     keyword: [['comment', { form: '-' }]],
     typeName: [['sign', { form: 'title' }]],
     sign: [
@@ -250,15 +250,15 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['componentTag', { after: ':' }],
     ],
     entity: [['componentTag', { form: 'title' }]],
-  },
-  ballerina: {
+  }),
+  ballerina: () => ({
     identifier: [
       ['typeName', { follows: 'function' }, { word: 'println' }],
       ['variable', { scope: '(' }],
     ],
     sign: [['keyword', { form: '+' }, { form: '=' }, { form: ':', before: 'word' }]],
-  },
-  bat: {
+  }),
+  bat: () => ({
     identifier: [['keyword', { word: 'rem' }, { after: ':' }]],
     comment: [['keyword', { word: 'rem' }]],
     keyword: [['implicitKeyword', { before: '(' }]],
@@ -272,8 +272,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { follows: 'echo' }, { before: ')' }],
     ],
     property: [['sign', { form: 'digits' }]],
-  },
-  beancount: {
+  }),
+  beancount: () => ({
     class: [
       ['sign', { after: ':' }],
       ['typeName', { before: 'end' }, { before: '@' }],
@@ -282,8 +282,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['class', { form: '*' }],
       ['keyword', { form: '-', after: 'title' }, { form: '@' }],
     ],
-  },
-  berry: {
+  }),
+  berry: () => ({
     sign: [
       [
         'keyword',
@@ -298,8 +298,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['typeName', { form: '.' }],
     ],
     property: [['typeName', {}]],
-  },
-  bibtex: {
+  }),
+  bibtex: () => ({
     sign: [
       ['keyword', { form: '@' }],
       ['typeName', { form: '-', before: 'title' }],
@@ -312,8 +312,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     property: [['sign', { after: '.' }]],
     identifier: [['class', { after: '=' }]],
-  },
-  bird2: {
+  }),
+  bird2: () => ({
     keyword: [
       [
         'implicitKeyword',
@@ -323,8 +323,8 @@ export const paintRules: Record<string, ContextGrammar> = {
         { word: 'export', prior: 'ipv' },
       ],
     ],
-  },
-  bsl: {
+  }),
+  bsl: () => ({
     sign: [
       ['operator', { form: '&' }],
       ['keyword', { form: ',' }, { form: '>' }, { form: '<' }, { form: '+' }],
@@ -344,8 +344,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
       ['key', { form: '&' }, { after: '&' }, { form: 'caps', after: '=' }],
     ],
-  },
-  c3: {
+  }),
+  c3: () => ({
     identifier: [
       ['typeName', { word: 'io' }, { begins: 'import' }],
       ['variable', { follows: 'string' }],
@@ -366,8 +366,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     class: [['typeName', { follows: 'enum' }]],
     property: [['sign', { form: 'word' }]],
-  },
-  cadence: {
+  }),
+  cadence: () => ({
     keyword: [['invalid', { word: 'pub' }]],
     class: [['typeName', { begins: 'pub' }]],
     sign: [['keyword', { form: ':', precedes: 'string' }, { form: '=', left: 'property' }]],
@@ -376,8 +376,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['class', { word: 'self' }],
       ['typeName', { follows: 'fun' }],
     ],
-  },
-  clarity: {
+  }),
+  clarity: () => ({
     sign: [['class', { form: '.' }]],
     keyword: [
       [
@@ -396,22 +396,22 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['keyword', { after: '(', word: 'print' }],
     ],
     typeName: [['keyword', { word: 'optional' }]],
-  },
-  clojure: {
+  }),
+  clojure: () => ({
     sign: [['controlWord', { form: ':', scope: '{' }, { form: ':', after: 'word' }]],
     identifier: [
       ['controlWord', { block: '-' }, { after: ':', before: '"' }],
       ['typeName', { after: '(' }],
     ],
-  },
-  cmake: {
+  }),
+  cmake: () => ({
     class: [
       ['typeName', { word: 'private' }, { before: 'digits', last: 'last' }],
       ['sign', { form: 'title' }, { after: '.' }, { form: '.' }, { before: '.' }, { scope: '(', terminator: 'digits' }],
     ],
     property: [['sign', { form: 'word' }]],
-  },
-  codeql: {
+  }),
+  codeql: () => ({
     keyword: [
       ['declarationKeyword', { after: '.', before: '.' }],
       ['implicitKeyword', { word: 'abstract', terminator: '{' }],
@@ -427,8 +427,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     property: [['typeName', { after: '.' }]],
     function: [['keyword', { word: 'any' }]],
     class: [['typeName', { form: 'caps' }, { after: 'caps' }]],
-  },
-  coffee: {
+  }),
+  coffee: () => ({
     identifier: [
       [
         'variable',
@@ -466,8 +466,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { before: 'end' }],
       ['typeName', { word: 'cube' }],
     ],
-  },
-  'common-lisp': {
+  }),
+  'common-lisp': () => ({
     sign: [
       ['typeName', { form: ':', joinedLeft: 'loose' }, { form: ':', after: '(' }],
       ['class', { form: '#' }, { form: '.' }, { form: '>' }, { form: '+', left: 'sign' }, { form: '+', after: 'word' }],
@@ -538,8 +538,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
     ],
     property: [['sign', { left: 'property' }, { right: 'property' }]],
-  },
-  coq: {
+  }),
+  coq: () => ({
     keyword: [
       ['implicitKeyword', { word: 'selector' }, { word: 'default' }],
       ['controlWord', { word: 'forall' }, { word: 'rewrite' }, { word: 'induction' }],
@@ -585,8 +585,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['string', { begins: 'notation' }, { begins: 'infix' }],
       ['sign', { field: 'type' }],
     ],
-  },
-  crystal: {
+  }),
+  crystal: () => ({
     class: [['typeName', { follows: 'struct' }, { after: '<' }]],
     sign: [['typeName', { form: '<' }, { form: ')', after: 'caps' }, { form: '(', before: 'caps' }]],
     identifier: [
@@ -598,8 +598,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { before: 'end' }],
     ],
     string: [['interpolation', { form: 'word', after: '{' }]],
-  },
-  cue: {
+  }),
+  cue: () => ({
     keyword: [['controlWord', { before: '|' }, { word: 'false' }]],
     identifier: [
       ['typeName', { after: 'word', before: 'end' }],
@@ -610,8 +610,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['string', { scope: '{' }],
       ['interpolation', { after: '(' }],
     ],
-  },
-  cypher: {
+  }),
+  cypher: () => ({
     sign: [
       [
         'keyword',
@@ -627,8 +627,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     class: [['sign', { form: 'word' }, { form: 'title' }]],
     property: [['sign', {}]],
-  },
-  d: {
+  }),
+  d: () => ({
     keyword: [['declarationKeyword', { word: 'foreach', block: '}' }]],
     identifier: [
       ['typeName', { before: '(' }],
@@ -646,8 +646,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
     ],
     property: [['variable', {}]],
-  },
-  dart: {
+  }),
+  dart: () => ({
     sign: [['keyword', { form: ':' }, { form: '>', after: '=' }, { form: '@', before: 'word' }]],
     class: [['keyword', { word: 'void' }]],
     identifier: [
@@ -655,12 +655,12 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['class', { word: 'true' }],
     ],
     property: [['sign', { before: ':' }, { form: 'word', before: ',' }]],
-  },
-  dax: {
+  }),
+  dax: () => ({
     class: [['keyword', { word: 'by' }, { form: 'caps', word: 'order' }]],
     sign: [['class', { form: '[' }, { form: ']', after: 'title' }]],
-  },
-  desktop: {
+  }),
+  desktop: () => ({
     keyword: [['implicitKeyword', { word: 'singlemainwindow' }]],
     identifier: [
       ['class', { form: '%' }, { after: '%' }],
@@ -668,23 +668,23 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['variable', { form: '-', ahead: 'word' }, { word: 'mode' }],
     ],
     class: [['sign', { fence: 'none' }]],
-  },
-  diff: {
+  }),
+  diff: () => ({
     identifier: [['deletion', { tail: 'digits', indent: 'flush' }, { prior: '*', indent: 'flush' }]],
     heading: [['deletion', { head: '-' }]],
     removed: [['deletion', { fence: 'none' }]],
-  },
-  docker: {
+  }),
+  docker: () => ({
     keyword: [['implicitKeyword', { form: 'word' }]],
     property: [['sign', {}]],
     class: [['sign', {}]],
-  },
-  'dream-maker': {
+  }),
+  'dream-maker': () => ({
     sign: [['keyword', { form: '<' }, { form: '=' }, { form: '+' }, { form: '/', head: '/' }]],
     keyword: [['controlWord', { before: '<' }]],
     class: [['sign', { form: 'title' }]],
-  },
-  edge: {
+  }),
+  edge: () => ({
     sign: [
       ['class', { form: '@' }],
       ['keyword', { form: '=' }],
@@ -697,8 +697,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     property: [['sign', { scope: '(' }]],
     keyword: [['controlWord', {}]],
-  },
-  elixir: {
+  }),
+  elixir: () => ({
     class: [['typeName', { form: 'title' }]],
     sign: [
       ['keyword', { form: '=' }],
@@ -719,8 +719,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
     ],
     keyword: [['controlWord', { word: 'nil' }]],
-  },
-  elm: {
+  }),
+  elm: () => ({
     class: [
       [
         'keyword',
@@ -751,8 +751,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
     ],
     property: [['sign', { form: 'word' }, { form: 'camel' }]],
-  },
-  'emacs-lisp': {
+  }),
+  'emacs-lisp': () => ({
     comment: [
       ['variable', { word: 'binding' }, { precedes: 'binding' }, { form: 'word', aheadWord: 'binding' }],
       ['string', { form: 'word', previousName: 'binding' }],
@@ -767,8 +767,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['class', { word: 'nil' }, { after: "'" }, { follows: 'nil' }, { follows: 'provide' }],
       ['variable', { before: ')', word: 'end' }, { form: 'word', follows: 'filename' }],
     ],
-  },
-  fennel: {
+  }),
+  fennel: () => ({
     sign: [
       ['controlWord', { form: ':', after: ']' }, { form: ':', ahead: '[' }],
       ['number', { form: '-' }],
@@ -787,16 +787,16 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
     ],
     property: [['typeName', { owner: 'when' }, { before: 'word' }]],
-  },
-  fluent: {
+  }),
+  fluent: () => ({
     property: [['interpolation', { after: '[' }]],
     identifier: [
       ['key', { form: '>' }, { before: '>' }],
       ['string', { form: 'word', after: '"' }],
     ],
     sign: [['keyword', { form: '}' }]],
-  },
-  'fortran-fixed-form': {
+  }),
+  'fortran-fixed-form': () => ({
     class: [
       ['typeName', { left: 'keyword' }],
       [
@@ -814,8 +814,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     sign: [['keyword', { form: '=' }, { form: '*', after: 'caps' }, { form: '.', after: 'caps' }]],
     property: [['keyword', { form: 'caps' }]],
-  },
-  'fortran-free-form': {
+  }),
+  'fortran-free-form': () => ({
     identifier: [
       ['typeName', { after: 'word', before: 'end' }],
       ['operator', { word: 'parameter' }],
@@ -836,8 +836,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['number', { form: '-' }, { form: '.' }],
     ],
     class: [['sign', { form: 'caps' }, { form: 'word' }, { form: '_' }]],
-  },
-  fsharp: {
+  }),
+  fsharp: () => ({
     class: [
       ['typeName', { follows: 'type' }],
       ['sign', { form: 'title', after: '=' }],
@@ -849,8 +849,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     identifier: [['variable', { word: 'this' }, { block: 'type' }, { follows: 'let' }]],
     property: [['variable', { before: '=' }]],
     function: [['variable', { form: 'title' }]],
-  },
-  gdscript: {
+  }),
+  gdscript: () => ({
     keyword: [['declarationKeyword', { word: 'export' }]],
     class: [['typeName', { form: 'title' }, { after: 'title' }]],
     sign: [
@@ -869,8 +869,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['class', { word: 'false' }, { form: 'title' }],
     ],
     property: [['sign', { fence: 'none' }]],
-  },
-  gdshader: {
+  }),
+  gdshader: () => ({
     keyword: [
       ['number', { after: 'word', left: 'class' }],
       ['controlWord', { word: 'false' }],
@@ -886,8 +886,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['typeName', { block: 'struct' }],
     ],
     property: [['sign', {}]],
-  },
-  genie: {
+  }),
+  genie: () => ({
     identifier: [
       [
         'keyword',
@@ -904,8 +904,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['typeName', { before: '(' }],
       ['sign', { before: '=' }],
     ],
-  },
-  'glimmer-js': {
+  }),
+  'glimmer-js': () => ({
     identifier: [
       [
         'keyword',
@@ -939,8 +939,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['controlWord', { form: '|' }],
     ],
     property: [['sign', { before: '=' }]],
-  },
-  'glimmer-ts': {
+  }),
+  'glimmer-ts': () => ({
     identifier: [
       ['keyword', { scope: 'root' }],
       ['variable', { after: '{', field: 'type' }],
@@ -954,8 +954,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { block: 'import' }],
       ['typeName', { after: ':' }],
     ],
-  },
-  graphql: {
+  }),
+  graphql: () => ({
     sign: [['keyword', { form: '!', follows: 'int' }]],
     class: [['sign', { block: 'variables' }]],
     identifier: [
@@ -963,8 +963,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['typeName', { word: 'variables' }],
     ],
     string: [['comment', { block: 'variables' }]],
-  },
-  hack: {
+  }),
+  hack: () => ({
     sign: [
       ['keyword', { form: '=', assignment: 'bare' }, { form: '>', after: '=' }],
       ['class', { form: '\\', head: 'word' }],
@@ -988,8 +988,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['controlWord', { word: 'echo' }],
     ],
     class: [['typeName', { word: 'str' }]],
-  },
-  haml: {
+  }),
+  haml: () => ({
     sign: [
       ['class', { form: ':', precedes: 'href' }, { form: ':', precedes: 'rel' }],
       ['typeName', { form: '.', after: 'start' }, { form: '#' }, { form: '-', left: 'property' }],
@@ -1002,8 +1002,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     string: [['interpolation', { scope: 'root' }]],
     property: [['typeName', {}]],
-  },
-  handlebars: {
+  }),
+  handlebars: () => ({
     tagDelimiter: [['attribute', { form: '=' }]],
     operator: [['class', {}]],
     identifier: [['variable', {}]],
@@ -1015,21 +1015,21 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['class', { form: '}' }, { form: '{' }],
       ['keyword', { form: '/' }],
     ],
-  },
-  haxe: {
+  }),
+  haxe: () => ({
     typeName: [['class', { word: 'string' }]],
     sign: [['keyword', { form: '=' }, { form: '|', head: '[' }]],
     function: [['keyword', { word: 'trace' }]],
     string: [['interpolation', { form: '$' }, { after: '$' }]],
     property: [['sign', { form: 'word' }]],
-  },
-  hcl: {
+  }),
+  hcl: () => ({
     property: [['sign', {}]],
     sign: [['keyword', { form: '=' }]],
     string: [['key', { initial: 'identifier' }]],
     identifier: [['typeName', { form: 'word' }]],
-  },
-  hlsl: {
+  }),
+  hlsl: () => ({
     class: [
       [
         'sign',
@@ -1044,8 +1044,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['keyword', { before: 'camel' }],
     ],
     identifier: [['keyword', { word: 'float' }, { before: 'camel' }, { before: 'title' }]],
-  },
-  hurl: {
+  }),
+  hurl: () => ({
     keyword: [
       ['number', { before: 'digits' }, { before: '/' }],
       ['controlWord', { before: 'end' }],
@@ -1083,8 +1083,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     key: [['string', { fence: 'json' }]],
     property: [['string', { scope: '{' }]],
-  },
-  hxml: {
+  }),
+  hxml: () => ({
     sign: [
       ['keyword', { form: '-', back: 'start' }],
       ['class', { form: '.', follows: 'internal' }],
@@ -1098,8 +1098,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { form: 'digits' }, { after: 'caps' }],
       ['typeName', { before: '(' }, { form: 'title' }],
     ],
-  },
-  hy: {
+  }),
+  hy: () => ({
     sign: [
       ['keyword', { form: '*' }, { form: '+' }, { form: '=' }, { form: '#', before: '*' }, { form: '<' }],
       ['class', { form: ':' }],
@@ -1120,8 +1120,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     string: [['interpolation', { form: '`' }]],
     property: [['sign', { form: 'word' }]],
-  },
-  imba: {
+  }),
+  imba: () => ({
     keyword: [
       ['controlWord', { word: 'of' }, { follows: 'ease' }],
       ['implicitKeyword', { left: 'function' }, { form: '-', follows: 'value' }],
@@ -1190,8 +1190,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { word: 'path' }, { form: 'caps' }, { after: 'title' }, { left: 'sign' }],
       ['keyword', { form: '|' }, { after: '|' }, { word: 'new' }],
     ],
-  },
-  ini: {
+  }),
+  ini: () => ({
     heading: [['typeName', {}]],
     property: [
       ['keyword', { after: 'start' }],
@@ -1207,8 +1207,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
     ],
     class: [['sign', { fence: 'none' }]],
-  },
-  jinja: {
+  }),
+  jinja: () => ({
     comment: [['typeName', { ahead: 'end' }, { back: 'start' }]],
     sign: [['variable', { form: '.', block: '<' }]],
     class: [['sign', { scope: 'root' }]],
@@ -1219,8 +1219,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['variable', { form: '}', head: '<' }, { form: '{', head: '<' }],
       ['attribute', { form: '%' }, { form: '}', after: '%' }, { form: '{', before: '%' }],
     ],
-  },
-  jison: {
+  }),
+  jison: () => ({
     sign: [
       ['invalid', { form: '%', precedes: 'lex' }],
       ['heading', { form: '%', tail: '%' }],
@@ -1286,8 +1286,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['key', { form: 'caps', after: '"' }],
     ],
     property: [['typeName', { before: '(' }]],
-  },
-  jsonc: {
+  }),
+  jsonc: () => ({
     sign: [
       [
         'invalid',
@@ -1306,8 +1306,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     string: [['invalid', { form: '`' }]],
     property: [['invalid', { form: 'word' }]],
     class: [['invalid', { form: 'caps' }]],
-  },
-  julia: {
+  }),
+  julia: () => ({
     function: [['class', { initial: 'function' }]],
     sign: [
       [
@@ -1321,8 +1321,8 @@ export const paintRules: Record<string, ContextGrammar> = {
         { form: '<' },
       ],
     ],
-  },
-  just: {
+  }),
+  just: () => ({
     keyword: [
       ['implicitKeyword', { head: '$' }, { follows: 'at' }, { follows: 'set' }],
       ['string', { quote: '`' }],
@@ -1438,8 +1438,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
       ['keyword', { after: '+' }, { precedes: 'rust' }],
     ],
-  },
-  kdl: {
+  }),
+  kdl: () => ({
     sign: [
       ['typeName', { form: '=', left: 'typeName' }],
       ['class', { form: '#' }],
@@ -1447,8 +1447,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     comment: [['sign', { form: '}', prior: '}' }]],
     keyword: [['controlWord', { after: '#' }]],
     class: [['entity', { after: 'start' }]],
-  },
-  latex: {
+  }),
+  latex: () => ({
     keyword: [
       [
         'controlWord',
@@ -1485,8 +1485,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['string', { form: '$' }],
     ],
     property: [['sign', {}]],
-  },
-  lean: {
+  }),
+  lean: () => ({
     sign: [
       ['keyword', { form: '#', right: 'keyword' }, { form: '!' }],
       ['typeName', { form: '.', left: 'function' }],
@@ -1536,8 +1536,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['interpolation', { form: '→' }, { scope: '(' }, { head: '|' }, { field: 'type' }],
       ['keyword', { form: '}' }, { form: '{' }],
     ],
-  },
-  liquid: {
+  }),
+  liquid: () => ({
     operator: [
       ['tagDelimiter', { form: '%' }, { form: '}', quote: '' }, { form: '{', quote: '' }],
       ['string', { form: '}', quote: '"' }, { form: '{', quote: '"' }],
@@ -1566,8 +1566,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['interpolation', { word: 'url' }],
       ['sign', { before: '|' }, { right: 'property', outer: '{' }],
     ],
-  },
-  llvm: {
+  }),
+  llvm: () => ({
     keyword: [['implicitKeyword', { word: 'ptr' }]],
     identifier: [
       ['typeName', { word: 'for' }, { begins: 'define' }],
@@ -1576,8 +1576,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     sign: [['typeName', { form: ':' }, { form: '.' }]],
     property: [['typeName', {}]],
-  },
-  logo: {
+  }),
+  logo: () => ({
     keyword: [['declarationKeyword', { word: 'to' }]],
     identifier: [
       ['keyword', { word: 'word' }],
@@ -1590,8 +1590,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { after: 'word' }, { joinedLeft: 'loose' }],
     ],
     sign: [['variable', { form: ':' }]],
-  },
-  marko: {
+  }),
+  marko: () => ({
     sign: [
       ['keyword', { form: '=' }],
       ['typeName', { form: '@' }],
@@ -1606,8 +1606,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { before: '}' }, { joinedRight: 'loose' }],
     ],
     jsxliterals: [['typeName', { form: '@' }, { after: '@' }]],
-  },
-  mdc: {
+  }),
+  mdc: () => ({
     string: [['key', { head: '-' }]],
     keyword: [
       ['tagDelimiter', { form: ':' }],
@@ -1624,8 +1624,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { scope: 'root' }],
       ['destination', { scope: '(' }],
     ],
-  },
-  mdx: {
+  }),
+  mdx: () => ({
     sign: [
       ['keyword', { form: '=' }],
       ['class', { form: '.' }],
@@ -1642,8 +1642,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['comment', { form: '/', scope: '{' }],
     ],
     italic: [['comment', { scope: '{' }]],
-  },
-  mermaid: {
+  }),
+  mermaid: () => ({
     string: [['interpolation', { form: '`' }, { after: '+' }]],
     identifier: [
       [
@@ -1683,8 +1683,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { fence: 'none' }],
     ],
     property: [['sign', { form: 'word' }]],
-  },
-  mipsasm: {
+  }),
+  mipsasm: () => ({
     sign: [
       ['keyword', { form: '.', right: 'property' }],
       ['operator', { form: '.', precedes: 'global' }],
@@ -1699,8 +1699,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['typeName', { before: ':' }, { after: 'start' }, { initial: 'class', field: '' }],
     ],
     identifier: [['class', { word: 'addi' }, { before: 'caps' }, { word: 'bne' }]],
-  },
-  mojo: {
+  }),
+  mojo: () => ({
     identifier: [
       ['typeName', { before: '(', indent: 'flush' }],
       ['class', { word: 'max' }, { word: 'self', begins: 'return' }, { after: '[', word: 'type' }],
@@ -1711,8 +1711,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['typeName', { form: 'title', follows: 'struct' }],
       ['sign', { begins: 'def' }, { block: 'struct' }],
     ],
-  },
-  moonbit: {
+  }),
+  moonbit: () => ({
     typeName: [['class', { word: 'eq' }, { word: 'show' }]],
     sign: [
       ['keyword', { form: '>' }, { form: '=' }, { form: '-' }, { form: '*' }, { form: '+' }],
@@ -1725,8 +1725,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['typeName', { follows: 'fn' }],
     ],
     string: [['interpolation', { after: '{' }]],
-  },
-  move: {
+  }),
+  move: () => ({
     keyword: [['controlWord', { word: 'key' }]],
     class: [['typeName', { field: 'type' }, { after: '<' }, { precedes: 'has' }, { block: 'move' }]],
     sign: [
@@ -1768,8 +1768,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
     ],
     property: [['sign', { form: 'word' }]],
-  },
-  narrat: {
+  }),
+  narrat: () => ({
     sign: [
       ['keyword', { form: '=' }, { form: '>' }],
       ['variable', { form: '.', left: 'variable' }],
@@ -1790,8 +1790,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { form: 'camel' }],
       ['string', { after: 'word' }, { before: 'word' }],
     ],
-  },
-  nginx: {
+  }),
+  nginx: () => ({
     keyword: [['implicitKeyword', { word: 'server', previousOption: 'assignment' }]],
     string: [
       [
@@ -1803,8 +1803,8 @@ export const paintRules: Record<string, ContextGrammar> = {
         { form: '^', block: 'server' },
       ],
     ],
-  },
-  nim: {
+  }),
+  nim: () => ({
     identifier: [
       ['keyword', { word: 'bool' }, { word: 'int' }, { word: 'string' }],
       ['typeName', { follows: 'proc' }],
@@ -1812,8 +1812,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     sign: [['keyword', { form: '.', head: 'word' }]],
     property: [['sign', { begins: 'assert' }, { before: '>' }]],
     function: [['class', { after: '.' }]],
-  },
-  'objective-c': {
+  }),
+  'objective-c': () => ({
     sign: [
       ['keyword', { form: '@' }],
       ['typeName', { form: ':', before: '(', indent: 'flush' }, { form: ':', begins: 'param' }],
@@ -1830,8 +1830,8 @@ export const paintRules: Record<string, ContextGrammar> = {
         { begins: 'param', field: '' },
       ],
     ],
-  },
-  'objective-cpp': {
+  }),
+  'objective-cpp': () => ({
     sign: [['keyword', { form: '=' }, { form: '^' }, { form: '+', after: 'word' }]],
     class: [
       ['sign', { form: 'title', ahead: '(' }, { after: 'start', before: 'word' }],
@@ -1848,8 +1848,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['variable', { before: ')', left: 'keyword' }, { after: 'word', before: ',' }],
       ['operator', { word: 'block' }, { precedes: 'block' }, { form: '_', before: '_' }],
     ],
-  },
-  ocaml: {
+  }),
+  ocaml: () => ({
     identifier: [
       [
         'typeName',
@@ -1943,8 +1943,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['constantLink', { precedes: 'then' }],
     ],
     comment: [['heading', {}]],
-  },
-  odin: {
+  }),
+  odin: () => ({
     keyword: [['implicitKeyword', { before: 'end' }]],
     identifier: [
       ['typeName', { form: 'caps' }, { scope: 'root' }],
@@ -1970,14 +1970,14 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { form: 'title', before: '.' }],
     ],
     property: [['variable', { owner: 'printf' }, { form: 'title' }]],
-  },
-  openscad: {
+  }),
+  openscad: () => ({
     class: [['sign', { form: 'title' }, { begins: 'module', indent: 'flush' }]],
     sign: [['keyword', { form: '=', right: 'identifier' }, { form: '*' }]],
     keyword: [['controlWord', { before: '(' }]],
     identifier: [['class', { word: 'true' }, { block: 'difference' }]],
-  },
-  perl: {
+  }),
+  perl: () => ({
     identifier: [['class', { begins: 'body' }, { begins: 'header' }, { block: 'attributes' }, { word: 'attributes' }]],
     sign: [
       [
@@ -1990,13 +1990,13 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     class: [['sign', { follows: 'use' }, { after: ':' }, { before: ':' }]],
     string: [['key', { form: '\\', after: '!' }, { after: '\\', back: '!' }]],
-  },
-  plsql: {
+  }),
+  plsql: () => ({
     keyword: [['controlWord', { form: 'caps', prior: 'end' }]],
     class: [['keyword', { word: 'of' }, { word: 'number' }]],
     sign: [['keyword', { form: '=' }, { form: '-' }, { form: '>' }]],
-  },
-  postcss: {
+  }),
+  postcss: () => ({
     sign: [
       [
         'typeName',
@@ -2011,8 +2011,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     class: [['typeName', { before: ',' }]],
     identifier: [['typeName', { after: ':' }]],
-  },
-  prolog: {
+  }),
+  prolog: () => ({
     sign: [
       [
         'keyword',
@@ -2047,8 +2047,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     string: [['key', { block: ';' }, { tail: ')' }, { before: "'" }, { form: "'" }, { after: "'" }]],
     property: [['typeName', { form: 'word' }]],
-  },
-  pug: {
+  }),
+  pug: () => ({
     keyword: [['tagDelimiter', { precedes: 'html' }]],
     identifier: [
       ['attribute', { before: '=' }, { after: ')' }],
@@ -2063,8 +2063,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     class: [['sign', { form: 'title' }]],
     property: [['typeName', { form: 'word' }]],
-  },
-  puppet: {
+  }),
+  puppet: () => ({
     keyword: [
       ['declarationKeyword', { word: 'service' }],
       ['implicitKeyword', { left: 'identifier' }],
@@ -2075,8 +2075,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['class', { after: 'start', before: '=' }],
     ],
     sign: [['typeName', { form: ':', scope: 'root', head: 'word' }, { form: '{', begins: 'service' }]],
-  },
-  qml: {
+  }),
+  qml: () => ({
     keyword: [['declarationKeyword', { form: 'title' }]],
     class: [
       ['variable', { follows: 'import' }],
@@ -2094,8 +2094,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['variable', { after: 'start' }, { before: 'digits' }, { before: '.' }],
       ['typeName', { before: '(' }, { form: 'title' }],
     ],
-  },
-  qmldir: {
+  }),
+  qmldir: () => ({
     class: [
       ['typeName', { after: 'start' }, { after: 'word' }],
       ['string', { right: 'sign' }, { form: 'title', after: 'digits' }],
@@ -2107,13 +2107,13 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['variable', { after: 'word' }],
       ['string', { after: 'digits' }],
     ],
-  },
-  r: {
+  }),
+  r: () => ({
     variable: [['keyword', { form: '$' }]],
     identifier: [['variable', {}]],
     sign: [['keyword', { form: ',' }, { form: '%', head: 'word' }]],
-  },
-  racket: {
+  }),
+  racket: () => ({
     keyword: [
       ['controlWord', { right: 'keyword', owner: 'require' }, { word: 'require' }, { word: 'provide' }],
       ['implicitKeyword', { before: '/' }],
@@ -2136,8 +2136,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     sign: [['class', { form: '#' }, { form: '-', after: '(' }]],
     string: [['key', { form: '\\' }, { after: '\\' }, { form: '~' }, { after: '~' }]],
-  },
-  raku: {
+  }),
+  raku: () => ({
     keyword: [
       ['controlWord', { word: 'say' }],
       ['string', { before: '(', begins: 'my', prior: 'my' }],
@@ -2179,8 +2179,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['string', { block: 'for', previousName: 'result' }, { before: ';', indexed: 'indexed' }],
     ],
     class: [['sign', { before: '?' }]],
-  },
-  razor: {
+  }),
+  razor: () => ({
     sign: [
       [
         'keyword',
@@ -2203,8 +2203,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     jsxliterals: [['keyword', { after: ':' }]],
     class: [['sign', { form: 'title' }]],
-  },
-  regexp: {
+  }),
+  regexp: () => ({
     sign: [
       ['pattern', { form: '/', scope: 'root' }, { form: ':', right: 'keyword' }],
       ['class', { form: '\\' }],
@@ -2235,16 +2235,16 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['keyword', { scope: '{' }],
       ['comment', { scope: '(' }],
     ],
-  },
-  rel: {
+  }),
+  rel: () => ({
     identifier: [
       ['keyword', { word: 'in' }, { word: 'inline' }, { word: 'and' }, { after: 'start', joinedRight: 'loose' }],
     ],
     class: [['sign', {}]],
     sign: [['keyword', { form: '+' }, { form: '<' }, { form: '-' }, { form: '%' }]],
     property: [['sign', { fence: 'none' }]],
-  },
-  riscv: {
+  }),
+  riscv: () => ({
     sign: [
       ['operator', { form: '.', precedes: 'global' }],
       ['keyword', { form: '.', previousEnd: 'word' }],
@@ -2256,8 +2256,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     property: [['keyword', { form: 'word' }]],
     string: [['key', { form: 'word' }, { form: '\\' }]],
-  },
-  ron: {
+  }),
+  ron: () => ({
     class: [['typeName', { form: 'title' }]],
     property: [
       ['sign', { scope: '(' }],
@@ -2265,8 +2265,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     string: [['key', { form: '\\' }, { after: '\\' }]],
     keyword: [['controlWord', { form: 'word' }]],
-  },
-  rst: {
+  }),
+  rst: () => ({
     identifier: [
       [
         'keyword',
@@ -2295,8 +2295,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['entity', { form: ']' }, { form: '#' }, { form: '[' }, { before: '[' }, { form: '.', ahead: '[' }],
       ['sign', { after: 'word', field: '' }, { word: 'of' }, { after: ']' }],
     ],
-  },
-  sas: {
+  }),
+  sas: () => ({
     keyword: [
       ['implicitKeyword', { form: 'caps' }],
       ['comment', { after: '*' }],
@@ -2314,8 +2314,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     identifier: [['comment', { head: '*' }]],
     string: [['interpolation', {}]],
     property: [['comment', { field: 'type' }]],
-  },
-  scala: {
+  }),
+  scala: () => ({
     sign: [
       [
         'keyword',
@@ -2329,8 +2329,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     identifier: [['variable', { begins: 'class' }, { owner: 'def' }, { before: ':', left: 'keyword' }]],
     property: [['sign', {}]],
     function: [['sign', { after: '.' }]],
-  },
-  scheme: {
+  }),
+  scheme: () => ({
     sign: [['keyword', { form: '+', after: '(' }]],
     class: [['sign', { form: 'caps' }, { form: '-' }, { after: 'caps', before: ')' }, { after: '"' }]],
     identifier: [
@@ -2341,13 +2341,13 @@ export const paintRules: Record<string, ContextGrammar> = {
         { owner: 'define', previousName: 'show' },
       ],
     ],
-  },
-  sdbl: {
+  }),
+  sdbl: () => ({
     keyword: [['controlWord', { after: '=' }]],
     identifier: [['variable', { after: '&' }]],
     sign: [['variable', { form: '&' }]],
-  },
-  shaderlab: {
+  }),
+  shaderlab: () => ({
     sign: [
       ['class', { form: '(', before: '"' }],
       ['keyword', { form: '#' }],
@@ -2364,8 +2364,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
     ],
     property: [['sign', {}]],
-  },
-  shellscript: {
+  }),
+  shellscript: () => ({
     identifier: [
       [
         'string',
@@ -2399,8 +2399,8 @@ export const paintRules: Record<string, ContextGrammar> = {
         { after: '$', ahead: 'end' },
       ],
     ],
-  },
-  shellsession: {
+  }),
+  shellsession: () => ({
     identifier: [['class', { head: 'title' }, { prior: '$' }]],
     string: [
       ['key', { head: 'title' }],
@@ -2412,8 +2412,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     property: [['sign', { form: '$', indent: 'flush' }]],
     keyword: [['controlWord', { form: 'word' }]],
     comment: [['sign', {}]],
-  },
-  smalltalk: {
+  }),
+  smalltalk: () => ({
     property: [['sign', { word: 'show' }, { form: 'camel' }, { word: 'do' }, { joinedRight: 'loose' }]],
     sign: [
       [
@@ -2439,8 +2439,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['implicitKeyword', { form: 'camel' }],
     ],
     class: [['typeName', { after: 'start' }]],
-  },
-  solidity: {
+  }),
+  solidity: () => ({
     keyword: [['entity', { word: 'solidity' }]],
     sign: [
       ['class', { form: '^' }, { form: '.', after: 'digits' }],
@@ -2457,8 +2457,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['variable', { follows: 'uint' }],
       ['keyword', { word: 'return' }, { word: 'memory' }, { word: 'new' }, { word: 'delete' }],
     ],
-  },
-  soy: {
+  }),
+  soy: () => ({
     keyword: [['implicitKeyword', { form: '{' }, { precedes: 'msg' }, { precedes: 'if' }]],
     identifier: [
       ['typeName', { follows: 'template' }, { form: '_' }],
@@ -2468,8 +2468,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     sign: [['variable', { form: ':' }]],
     class: [['sign', { form: 'caps' }]],
-  },
-  sparql: {
+  }),
+  sparql: () => ({
     identifier: [
       ['keyword', { after: 'word' }, { follows: 'prefix' }],
       ['typeName', { after: '/' }, { word: 'http' }],
@@ -2489,8 +2489,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     property: [['typeName', { form: 'word' }]],
     class: [['typeName', { scope: 'root' }]],
-  },
-  stata: {
+  }),
+  stata: () => ({
     keyword: [['declarationKeyword', { form: 'title' }]],
     sign: [
       [
@@ -2525,16 +2525,16 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['string', { form: "'" }, { form: '`' }],
       ['typeName', { form: 'word' }],
     ],
-  },
-  stylus: {
+  }),
+  stylus: () => ({
     identifier: [
       ['typeName', { before: '(' }, { terminator: 'blank' }],
       ['class', { word: 'arguments' }, { prior: 'button' }, { word: 'serif' }, { word: 'sans' }, { follows: 'sans' }],
     ],
     sign: [['keyword', { form: '/' }]],
     selector: [['typeName', { joinedRight: 'tight' }]],
-  },
-  surrealql: {
+  }),
+  surrealql: () => ({
     keyword: [['controlWord', { after: ':' }]],
     identifier: [
       [
@@ -2561,8 +2561,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     property: [['sign', {}]],
     class: [['sign', { form: 'word', before: '.' }]],
-  },
-  svelte: {
+  }),
+  svelte: () => ({
     identifier: [
       ['typeName', { form: '$' }],
       ['class', { precedes: 'of' }],
@@ -2582,8 +2582,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['variable', { word: 'files' }],
     ],
     class: [['sign', { form: 'title' }]],
-  },
-  'system-verilog': {
+  }),
+  'system-verilog': () => ({
     identifier: [
       [
         'typeName',
@@ -2594,8 +2594,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ],
     ],
     sign: [['keyword', { form: '=' }, { form: '<' }, { form: '#' }, { form: '~' }]],
-  },
-  tasl: {
+  }),
+  tasl: () => ({
     identifier: [
       ['keyword', { word: 'namespace' }],
       ['typeName', { after: ':' }, { after: 'start', before: ':' }, { follows: 'namespace' }],
@@ -2622,14 +2622,14 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['strongEntity', { outer: 'root' }],
       ['typeName', { scope: '[' }],
     ],
-  },
-  tcl: {
+  }),
+  tcl: () => ({
     keyword: [['implicitKeyword', { after: 'word' }]],
     identifier: [['keyword', { left: 'sign', word: 'set' }, { precedes: 'exists' }]],
     class: [['sign', { owner: 'contains' }, { form: 'caps', before: '}' }]],
     property: [['sign', { form: 'word' }]],
-  },
-  templ: {
+  }),
+  templ: () => ({
     identifier: [
       ['keyword', { after: 'start', indent: 'flush' }],
       ['typeName', { left: 'identifier' }],
@@ -2643,8 +2643,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     class: [['comment', { word: 'from' }]],
     property: [['comment', { form: 'word' }]],
-  },
-  tex: {
+  }),
+  tex: () => ({
     class: [['sign', { form: 'digits' }, { right: 'identifier', outer: 'root' }]],
     sign: [
       ['controlWord', { form: '\\', after: 'start' }, { form: ']', after: '\\' }, { form: '[', before: 'end' }],
@@ -2664,8 +2664,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     string: [['interpolation', { form: '`' }]],
     number: [['string', { form: '$' }]],
-  },
-  'ts-tags': {
+  }),
+  'ts-tags': () => ({
     keyword: [
       ['componentTag', { owner: 'div' }],
       ['string', { quote: '"' }],
@@ -2696,8 +2696,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['tagDelimiter', { quote: '' }],
       ['string', { quote: '"' }],
     ],
-  },
-  turtle: {
+  }),
+  turtle: () => ({
     sign: [['keyword', { form: ':' }, { form: '@', after: 'start' }]],
     property: [['keyword', { form: 'word' }]],
     identifier: [
@@ -2705,8 +2705,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['class', { after: ':' }],
       ['linkTarget', { after: '@' }],
     ],
-  },
-  twig: {
+  }),
+  twig: () => ({
     sign: [['string', { form: '.', precedes: 'href' }]],
     class: [['tagDelimiter', { form: 'caps' }]],
     property: [
@@ -2718,8 +2718,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['tagDelimiter', { form: '%' }, { form: '}', quote: '' }, { form: '{', quote: '' }],
       ['string', { form: '}', quote: '"' }, { form: '{', quote: '"' }],
     ],
-  },
-  typst: {
+  }),
+  typst: () => ({
     sign: [
       [
         'keyword',
@@ -2790,8 +2790,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { after: 'start' }, { after: 'title' }],
       ['string', { form: '_' }, { before: '_' }, { begins: 'phi' }, { head: '$' }, { tail: '.' }],
     ],
-  },
-  v: {
+  }),
+  v: () => ({
     identifier: [
       ['typeName', { word: 'println' }, { before: '(' }, { after: '=', before: 'digits' }, { follows: 'import' }],
     ],
@@ -2800,15 +2800,15 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['sign', { word: 'args' }, { word: 'len' }],
       ['typeName', { before: '(' }],
     ],
-  },
-  vala: {
+  }),
+  vala: () => ({
     property: [
       ['typeName', { form: 'title' }],
       ['sign', { form: 'word' }],
     ],
     identifier: [['keyword', { word: 'string' }]],
-  },
-  verilog: {
+  }),
+  verilog: () => ({
     identifier: [
       ['typeName', { scope: 'root', begins: 'module' }],
       ['entity', { scope: 'root', tail: ',' }],
@@ -2818,8 +2818,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['keyword', { form: '=' }, { form: '<' }, { form: '~' }],
     ],
     property: [['sign', { after: '.' }]],
-  },
-  vhdl: {
+  }),
+  vhdl: () => ({
     identifier: [
       ['typeName', { begins: 'end' }, { tail: 'caps', field: '' }],
       ['entity', { scope: 'root', field: 'type' }],
@@ -2849,8 +2849,8 @@ export const paintRules: Record<string, ContextGrammar> = {
         { before: ':', block: 'port' },
       ],
     ],
-  },
-  vue: {
+  }),
+  vue: () => ({
     sign: [
       ['keyword', { form: '=' }],
       ['attribute', { form: '@' }, { form: '.', follows: 'click' }],
@@ -2864,8 +2864,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['typeName', { before: '(' }],
     ],
     class: [['keyword', { form: 'word' }]],
-  },
-  'vue-html': {
+  }),
+  'vue-html': () => ({
     entity: [['componentTag', { form: 'title' }]],
     string: [
       [
@@ -2881,8 +2881,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     class: [['sign', { form: 'title' }]],
     property: [['sign', { form: 'word' }]],
-  },
-  'vue-vine': {
+  }),
+  'vue-vine': () => ({
     sign: [
       ['keyword', { form: '=' }, { form: '*' }, { form: ':' }, { form: '>', after: '=' }],
       ['variable', { form: '}', scope: '{' }, { form: '{', scope: '{' }],
@@ -2897,8 +2897,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     tagDelimiter: [['variable', {}]],
     entity: [['componentTag', { form: 'title' }]],
     jsxliterals: [['variable', { scope: '{' }]],
-  },
-  vyper: {
+  }),
+  vyper: () => ({
     identifier: [
       ['class', { word: 'self' }, { form: 'digits', before: ')' }, { left: 'sign', word: 'int' }, { word: 'set' }],
       ['typeName', { right: 'identifier', previousName: 'def' }, { form: '_', after: '_' }, { form: '_', before: '_' }],
@@ -2909,20 +2909,20 @@ export const paintRules: Record<string, ContextGrammar> = {
     ],
     keyword: [['controlWord', { word: 'public' }, { word: 'external' }]],
     property: [['sign', { form: 'camel' }]],
-  },
-  wenyan: {
+  }),
+  wenyan: () => ({
     keyword: [['controlWord', { back: '。' }]],
     identifier: [['keyword', { before: '「' }]],
     comment: [['sign', { head: '/' }]],
-  },
-  wgsl: {
+  }),
+  wgsl: () => ({
     keyword: [['declarationKeyword', { before: '(' }, { after: '@' }]],
     class: [['typeName', { form: 'title' }]],
     sign: [['keyword', { form: '@' }, { form: '*' }, { form: '.' }, { form: '-' }, { form: '>', after: '-' }]],
     property: [['sign', {}]],
     identifier: [['keyword', { word: 'uniform' }]],
-  },
-  wikitext: {
+  }),
+  wikitext: () => ({
     entity: [['tagDelimiter', { form: '{' }]],
     identifier: [
       ['keyword', { form: '|', scope: '{' }, { form: '=', previousOption: 'assignment' }],
@@ -2948,8 +2948,8 @@ export const paintRules: Record<string, ContextGrammar> = {
     typeName: [['keyword', { form: '|' }]],
     string: [['keyword', { form: '|' }]],
     property: [['typeName', { form: 'word' }]],
-  },
-  wit: {
+  }),
+  wit: () => ({
     keyword: [['declarationKeyword', { after: '%' }]],
     identifier: [
       [
@@ -2985,8 +2985,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['typeName', { block: 'resource' }, { block: 'import' }, { block: 'interface' }],
       ['class', { after: 'word' }],
     ],
-  },
-  wolfram: {
+  }),
+  wolfram: () => ({
     identifier: [
       ['typeName', { after: 'start' }],
       ['keyword', { form: '_' }],
@@ -3005,8 +3005,8 @@ export const paintRules: Record<string, ContextGrammar> = {
         { form: '#' },
       ],
     ],
-  },
-  xsl: {
+  }),
+  xsl: () => ({
     sign: [
       ['attribute', { form: ':', left: 'attribute' }],
       ['entity', { form: '-', after: 'word' }],
@@ -3018,8 +3018,8 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['tagDelimiter', { form: 'title' }],
     ],
     class: [['sign', {}]],
-  },
-  zenscript: {
+  }),
+  zenscript: () => ({
     identifier: [
       [
         'keyword',
@@ -3048,12 +3048,12 @@ export const paintRules: Record<string, ContextGrammar> = {
       ['keyword', { form: 'title', after: '=' }],
       ['sign', { after: '#' }],
     ],
-  },
-  zig: {
+  }),
+  zig: () => ({
     identifier: [['variable', {}]],
     sign: [['class', { form: '@' }]],
     function: [['class', { word: 'import' }]],
     property: [['variable', {}]],
     class: [['keyword', { form: 'word' }, { after: 'word' }]],
-  },
+  }),
 };

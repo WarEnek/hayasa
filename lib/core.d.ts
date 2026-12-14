@@ -111,6 +111,7 @@ export type ParseOptions = {
   annotateLine?: (line: AnnotateLine) => void
 }
 
+export function visitParsedLines(code: string, options: ParseOptions, emit: (line: ParsedLine) => void): void
 export function parse(code: string, options?: ParseOptions): ParsedCode
 export function render(parsed: ParsedCode, options?: DisplayOptions): string
 

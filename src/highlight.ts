@@ -1,5 +1,5 @@
 import { documentLines, isDocument } from './document-syntax.js';
-import { display, type Grammar } from './engine.js';
+import { display, type Grammar, type RowSource, visitLines } from './engine.js';
 import { codeLanguage } from './language-catalog.js';
 import { paintRules } from './paint-rules.js';
 import { preset } from './presets.js';
@@ -7,7 +7,15 @@ import { preset } from './presets.js';
 export type { SyntaxToken } from './engine.js';
 
 export function highlightSyntax(code: string, language: string, mode?: 'tokens' | 'display') {
-  return display(code, grammarFor(language), mode);
+  const visit = rowsFor(language);
+  return display(code, visit ?? plainRows, mode);
+}
+
+const plainRows: RowSource = (code, emit) => visitLines(code, undefined, emit);
+
+export function rowsFor(language: string): RowSource | undefined {
+  const grammar = grammarFor(language);
+  return grammar && ((code, emit) => visitLines(code, grammar, emit));
 }
 
 export function grammarFor(language: string): Grammar | undefined {

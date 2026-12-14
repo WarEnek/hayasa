@@ -1,6 +1,6 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.2.0-dev.2",
+  "version": "0.2.0-dev.3",
   "description": "Hayasa — syntax highlighting for 235 languages with compact worker output, based on Sugar High",
   "license": "UNLICENSED",
   "type": "module",

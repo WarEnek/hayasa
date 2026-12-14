@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0-dev.3 · local candidate
+
+- Stream completed rows in JavaScript, TypeScript, SQL, JSON, Python, Rust, C#, C, C++ and Java. Preserve lexical state and keep the full path for cross-line post-processing.
+- Defer context rule allocation and exclude the full document pipeline from individual streaming language bundles.
+- Add tokenizeInWorker and visitRuns for clients that consume compact ranges. Existing token APIs remain available.
+
 ## 0.2.0-dev.2 · local candidate
 
 - Add individual highlighters for 235 language IDs, full and theme entries, and bounded browser worker rendering.

@@ -41,6 +41,22 @@ export function refineRegions(id: string, source: string[], lines: Part[][]) {
     }
   }
 }
+// Row-local rules are also used by the smaller language-specific entries.
+// Keep them independent of the full cross-line region registry.
+export function refineSingleRow(id: string, text: string, parts: Part[]) {
+  if (id === 'javascript' || id === 'typescript') {
+    if (text.includes('@')) {
+      const row = [parts];
+      documentation(row);
+      parts = row[0];
+    }
+    if (text.includes('\x24{')) templatePunctuation(parts);
+  } else if (id === 'java' || id === 'c' || id === 'cpp') {
+    return formatRow(text, parts, id === 'java' ? escapeSequence : formatSequence, '%');
+  }
+  return parts;
+}
+
 function scriptStrings(source: string[], lines: Part[][]) {
   for (const [i, text] of source.entries()) {
     if (text.includes('\x24{')) {
@@ -51,12 +67,16 @@ function scriptStrings(source: string[], lines: Part[][]) {
 function formatStrings(pattern: RegExp, marker = '%'): RegionRule {
   return (source, lines) => {
     for (const [i, line] of lines.entries()) {
-      if (source[i].includes(marker) || source[i].includes('\\')) {
-        lines[i] = line.flatMap((p) => formatPieces(p, pattern));
-      }
+      lines[i] = formatRow(source[i], line, pattern, marker);
     }
   };
 }
+
+function formatRow(text: string, line: Part[], pattern: RegExp, marker: string) {
+  if (!text.includes(marker) && !text.includes('\\')) return line;
+  return line.flatMap((part) => formatPieces(part, pattern));
+}
+
 function gnStrings(source: string[], lines: Part[][]) {
   for (const [i, line] of lines.entries()) {
     if (source[i].includes('$')) {

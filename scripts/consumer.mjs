@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { codeLanguages, codeLanguage, languageNames } from '@warenek/hayasa/catalog';
 import { highlightSyntax, tokenizeCode } from '@warenek/hayasa/full';
-import { decodeRuns } from '@warenek/hayasa/decode';
+import { decodeRuns, visitRuns } from '@warenek/hayasa/decode';
 import { themes } from '@warenek/hayasa/themes';
 import { highlightInWorker } from '@warenek/hayasa/guard';
 import { languages } from '@warenek/hayasa/lang';
@@ -40,6 +40,15 @@ for (const { id, aliases } of codeLanguages) {
     assert.deepEqual(packet, tokenizeCode({ content, language: id, theme }), id);
     const rows = decodeRuns(packet, content);
     assert.ok(rows, id);
+    const offsets = rows.map(() => 0);
+    const count = visitRuns(packet, content, (line, start, end, paint) => {
+      const token = rows[line][offsets[line]++];
+      assert.equal(token.offset, start);
+      assert.equal(token.content, content.slice(start, end));
+      assert.equal(token.color, paint.color);
+    });
+    assert.equal(count, rows.length);
+    assert.deepEqual(offsets, rows.map(row => row.length));
     assert.deepEqual(rows.map(row => row.map(t => t.content).join('')), content.split(/\r?\n/), id);
     for (const row of rows) {
       for (const token of row) {

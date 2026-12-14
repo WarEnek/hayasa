@@ -1,21 +1,47 @@
-import { decodeRuns, type HighlightToken } from './decode.js';
+import { decodeRuns, type HighlightToken, validPacket } from './decode.js';
 import { codeLanguage } from './language-catalog.js';
 import { isRequest, limits, withinLimits } from './limits.js';
-import type { HighlightInput } from './packet.js';
+import type { HighlightInput, HighlightPacket } from './packet.js';
 
 export { limits } from './limits.js';
 
-export type WorkerResult =
-  | { status: 'highlighted'; tokens: HighlightToken[][] }
-  | { status: 'plain'; reason: 'limit' | 'unsupported' | 'aborted' | 'invalid' | 'timeout' | 'worker' };
+type Plain = { status: 'plain'; reason: 'limit' | 'unsupported' | 'aborted' | 'invalid' | 'timeout' | 'worker' };
+export type WorkerResult = Plain | { status: 'highlighted'; tokens: HighlightToken[][] };
+export type PacketResult = Plain | { status: 'highlighted'; packet: HighlightPacket };
 
-// The factory must create a dedicated worker. A timeout has to terminate the
-// executing thread, since a synchronous lexer cannot service cancellation.
 export async function highlightInWorker(
   createWorker: () => Worker,
   input: HighlightInput,
   signal?: AbortSignal,
 ): Promise<WorkerResult> {
+  const result = await runWorker(createWorker, input, signal);
+  if (result.status === 'plain') return result;
+  const tokens = decodeRuns(result.data, result.source);
+  return tokens?.length ? { status: 'highlighted', tokens } : { status: 'plain', reason: 'invalid' };
+}
+
+export async function tokenizeInWorker(
+  createWorker: () => Worker,
+  input: HighlightInput,
+  signal?: AbortSignal,
+): Promise<PacketResult> {
+  const result = await runWorker(createWorker, input, signal);
+  if (result.status === 'plain') return result;
+  const { data, source } = result;
+  return validPacket(data, source) && data.runs.length
+    ? { status: 'highlighted', packet: data }
+    : { status: 'plain', reason: 'invalid' };
+}
+
+type Reply = Plain | { status: 'received'; data: unknown; source: string };
+
+// The factory must create a dedicated worker. A timeout has to terminate the
+// executing thread, since a synchronous lexer cannot service cancellation.
+async function runWorker(
+  createWorker: () => Worker,
+  input: HighlightInput,
+  signal?: AbortSignal,
+): Promise<Reply> {
   if (signal?.aborted) return { status: 'plain', reason: 'aborted' };
   if (!isRequest(input)) return { status: 'plain', reason: 'invalid' };
   const { content, language, theme } = input;
@@ -28,7 +54,7 @@ export async function highlightInWorker(
   try {
     const active = createWorker();
     worker = active;
-    return await new Promise<WorkerResult>((resolve) => {
+    return await new Promise<Reply>((resolve) => {
       abort = () => resolve({ status: 'plain', reason: 'aborted' });
       signal?.addEventListener('abort', abort, { once: true });
       if (signal?.aborted) return abort();
@@ -37,8 +63,7 @@ export async function highlightInWorker(
       active.onerror = fail;
       active.onmessageerror = fail;
       active.onmessage = (event: MessageEvent<unknown>) => {
-        const tokens = decodeRuns(event.data, content);
-        resolve(tokens?.length ? { status: 'highlighted', tokens } : { status: 'plain', reason: 'invalid' });
+        resolve({ status: 'received', data: event.data, source: content });
       };
       active.postMessage({ content, language, theme });
     });
