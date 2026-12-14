@@ -1,11 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-const directory = new URL('./dev12/', import.meta.url);
+const directory = new URL('./dev13/', import.meta.url);
 const read = name => JSON.parse(readFileSync(new URL(name + '.json', directory)));
-const manifest = read('manifest');
+const manifest = read('../dev12/manifest');
 const engines = ['hayasa', 'base', 'prism', 'hljs', 'js', 'wasm'];
-const labels = ['Hayasa dev.12', 'Hayasa dev.11', 'Prism', 'Highlight.js', 'Shiki JS', 'Shiki WASM'];
+const labels = ['Hayasa dev.13', 'Hayasa dev.12', 'Prism', 'Highlight.js', 'Shiki JS', 'Shiki WASM'];
 const median = values => [...values].sort((a, b) => a - b)[values.length >> 1];
 const samples = engines.map(key => [0, 79, 158].map(n => read(key + '-' + n)));
 const rows = Object.keys(manifest).map(id => {
@@ -27,24 +27,67 @@ function summary(index, matched) {
   return [labels[index], matched.length, sum(0), sum(index), wins, clear, slower].join(' | ');
 }
 const common = rows.filter(row => row.times.every(Boolean));
+function roundTotals(matched, index) {
+  return samples[index].map(round =>
+    (matched.reduce((sum, row) => sum + median(round[row.id]), 0) / 1000).toFixed(2)
+  );
+}
+function pairedRounds(matched, index) {
+  const current = roundTotals(matched, 0);
+  const other = roundTotals(matched, index);
+  const pairs = current.map((value, round) => value + ' / ' + other[round]);
+  return '| ' + [labels[index], matched.length, ...pairs].join(' | ') + ' |';
+}
+function repeatedLosses(index) {
+  const losses = rows.filter(({ id, times }) => times[index] && samples[index].every((other, i) =>
+    median(samples[0][i][id]) > median(other[id]) * 1.05
+  ));
+  return '| ' + labels[index] + ' | ' + losses.length + ' | ' + losses.map(row => row.id).join(', ') + ' |';
+}
 const lines = [
   '## Pairwise results',
   '',
   'Totals sum the per-language medians in milliseconds over each matched set. The last two columns exclude differences within 5% of the other renderer. This band is descriptive, not a confidence interval.',
   '',
-  '| Comparison | Inputs | Hayasa dev.12 | Other | Hayasa wins | >5% faster | >5% slower |',
+  '| Comparison | Inputs | Hayasa dev.13 | Other | Hayasa wins | >5% faster | >5% slower |',
   '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
   ...engines.slice(1).map((_, i) => '| ' + summary(i + 1, rows.filter(r => r.times[i + 1])) + ' |'),
   '',
   '## All engines on the same ' + common.length + ' inputs',
   '',
-  '| Comparison | Inputs | Hayasa dev.12 | Other | Hayasa wins | >5% faster | >5% slower |',
+  '| Comparison | Inputs | Hayasa dev.13 | Other | Hayasa wins | >5% faster | >5% slower |',
   '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
   ...engines.slice(1).map((_, i) => '| ' + summary(i + 1, common) + ' |'),
   '',
   'Hayasa had the lowest median on ' + rows.filter(r => r.winner === 0).length +
     ' of 235 inputs among available engines, including ' + common.filter(r => r.winner === 0).length +
     ' of ' + common.length + ' with every engine available. The previous version is a control.',
+  '',
+  '## Run-to-run variation',
+  '',
+  'Each cell gives Hayasa dev.13 / other in milliseconds. Each run sums the nine-batch median for each language in that run. The main tables take the median across runs for each language before summing.',
+  '',
+  '| Comparison | Inputs | Run 1 | Run 2 | Run 3 |',
+  '| --- | ---: | ---: | ---: | ---: |',
+  ...engines.slice(1).map((_, i) => pairedRounds(rows.filter(r => r.times[i + 1]), i + 1)),
+  pairedRounds(common, 2),
+  '',
+  '## Persistent slowdowns',
+  '',
+  'These inputs took over 5% longer with Hayasa dev.13 in each of the three runs. This is a stricter filter than comparing the overall medians.',
+  '',
+  '| Comparison | Count | Languages |',
+  '| --- | ---: | --- |',
+  ...engines.slice(1).map((_, i) => repeatedLosses(i + 1)),
+  '',
+  '## Largest differences in favor of Prism',
+  '',
+  '| Input | Hayasa dev.13 (µs) | Prism (µs) | Difference (µs) |',
+  '| --- | ---: | ---: | ---: |',
+  ...rows.filter(r => r.times[2] && r.times[0] > r.times[2])
+    .sort((a, b) => (b.times[0] - b.times[2]) - (a.times[0] - a.times[2]))
+    .slice(0, 10)
+    .map(({ id, times }) => '| ' + [id, times[0], times[2], (times[0] - times[2]).toFixed(3)].join(' | ') + ' |'),
   '',
   '## Per-language HTML rendering in microseconds',
   '',
@@ -55,7 +98,7 @@ for (const { id, times, winner } of rows) {
   const [repo, sha, path, bytes] = manifest[id];
   const url = repo + (path === '@log' ? '/commit/' + sha : '/blob/' + sha + '/' + path.split('/').map(encodeURIComponent).join('/'));
   lines.push('| [' + id + '](' + url + ') | ' + bytes + ' | ' +
-    times.map(n => n?.toFixed(3) ?? 'â€”').join(' | ') + ' | ' + labels[winner] + ' |');
+    times.map(n => n?.toFixed(3) ?? '—').join(' | ') + ' | ' + labels[winner] + ' |');
 }
 console.log(lines.slice(0, 23).join('\n'));
 writeFileSync(new URL('results.md', directory), lines.join('\n') + '\n');

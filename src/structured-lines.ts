@@ -41,82 +41,63 @@ const matlabName = /^[a-zA-Z_]\w*$/;
 const section = /^\s*\[[^\]]+\]\s*$/;
 
 export function structuredLine(id: string, text: string, parts: Part[], index: number): Part[] {
-  const custom = specialLine(id, text, parts) ?? languageLine(id, text, parts);
-  if (custom) {
-    return custom;
-  }
   if (index === 0 && text.startsWith('#!') && hashbang.has(id)) {
     return [{ type: 'comment', value: text }];
   }
-  if (id === 'sql') return sqlBatchLine(text, parts);
-  if (id === 'matlab' && clearCommand.test(text)) {
-    return parts.map((part) =>
-      part.type !== 'comment' && part.value !== 'clear' && matlabName.test(part.value)
-        ? { type: 'string', value: part.value }
-        : part,
-    );
-  }
-  return configurationLine(id, text, parts);
-}
-function configurationLine(id: string, text: string, parts: Part[]): Part[] {
-  if (id === 'http' && httpComment.test(text)) {
-    return [{ type: 'comment', value: text }];
-  }
-  if (id === 'nginx') {
-    return nginxLine(text, parts);
-  }
-  if (id === 'yaml') {
-    return yamlLine(text, parts);
-  }
-  if (id === 'systemd') {
-    if (section.test(text)) {
-      return [{ type: 'typeName', value: text }];
-    }
-    const match = unitAssignment.exec(text);
-    if (match) {
-      return [
-        { type: 'entity', value: match[1] },
-        { type: 'keyword', value: '=' },
-        { type: unitValue.test(match[3].trim()) ? 'class' : 'jsxliterals', value: match[3] },
-      ];
-    }
-  }
-  if (id === 'ini') {
-    return configLine(text, parts);
-  }
-  if (id === 'haml' || id === 'pug') {
-    return templateLine(text, id, parts);
-  }
-  return parts;
+  return lineRules[id]?.(text, parts, id) ?? parts;
 }
 
-function languageLine(id: string, text: string, parts: Part[]): Part[] | undefined {
-  if (id === 'codeowners' || id === 'git-commit' || id === 'git-rebase' || id === 'gherkin') {
-    return textLine(id, text, parts);
-  }
-  if (id === 'apache' || id === 'ssh-config') {
-    return serverConfig(id, text, parts);
-  }
-  if (id === 'sas') {
-    return sasLine(text, parts);
-  }
-  if (id === 'log') {
-    return logLine(text, parts);
-  }
-  if (id === 'desktop' || id === 'fluent') {
-    return messageLine(id, text, parts);
-  }
-  if (id === 'hurl') {
-    return hurlLine(text);
-  }
-  return templateSyntax(id, text);
+type LineRule = (text: string, parts: Part[], id: string) => Part[] | undefined;
+const lineRules: Partial<Record<string, LineRule>> = {
+  make: makeLine,
+  hjson: hjsonLine,
+  http: text => httpLine(text) ?? (httpComment.test(text) ? [{ type: 'comment', value: text }] : undefined),
+  reg: registryLine,
+  talonscript: talonLine,
+  codeowners: textLine,
+  'git-commit': textLine,
+  'git-rebase': textLine,
+  gherkin: textLine,
+  apache: serverConfig,
+  'ssh-config': serverConfig,
+  sas: sasLine,
+  log: logLine,
+  desktop: messageLine,
+  fluent: messageLine,
+  hurl: hurlLine,
+  'glimmer-ts': commentRule,
+  'glimmer-js': commentRule,
+  soy: commentRule,
+  diff: text => text.startsWith('#') ? [{ type: 'comment', value: text }] : undefined,
+  sql: sqlBatchLine,
+  matlab: matlabLine,
+  nginx: nginxLine,
+  yaml: yamlLine,
+  systemd: unitLine,
+  ini: configLine,
+  haml: templateLine,
+  pug: templateLine,
+};
+function commentRule(text: string): Part[] | undefined {
+  if (templateCommentLine.test(text)) return [{ type: 'comment', value: text }];
 }
-function templateSyntax(id: string, text: string): Part[] | undefined {
-  if ((id === 'glimmer-ts' || id === 'glimmer-js' || id === 'soy') && templateCommentLine.test(text)) {
-    return [{ type: 'comment', value: text }];
-  }
-  if (id === 'diff' && text.startsWith('#')) {
-    return [{ type: 'comment', value: text }];
+function matlabLine(text: string, parts: Part[]): Part[] {
+  if (!clearCommand.test(text)) return parts;
+  return parts.map(part =>
+    part.type !== 'comment' && part.value !== 'clear' && matlabName.test(part.value)
+      ? { type: 'string', value: part.value }
+      : part,
+  );
+}
+function unitLine(text: string): Part[] | undefined {
+  if (section.test(text)) return [{ type: 'typeName', value: text }];
+  const match = unitAssignment.exec(text);
+  if (match) {
+    return [
+      { type: 'entity', value: match[1] },
+      { type: 'keyword', value: '=' },
+      { type: unitValue.test(match[3].trim()) ? 'class' : 'jsxliterals', value: match[3] },
+    ];
   }
 }
 const owner = /(@[a-zA-Z0-9_.-]+(?:\/[\w.-]+)?)/g;
@@ -124,7 +105,7 @@ const gitStatus = /^(#\s+)((?:modified|deleted|renamed|new file|copied|typechang
 const rebase =
   /^(\s*(?:pick|reword|edit|squash|fixup|exec|break|drop|label|reset|merge|[presfxbdltm]))(\s+)(?:([a-f\d]{4,64})\b)?(.*)$/;
 const scenario = /^(\s*(?:Scenario(?: Outline)?|Feature|Background|Examples|Rule))(:)(.*)$/;
-function textLine(id: string, text: string, parts: Part[]): Part[] {
+function textLine(text: string, parts: Part[], id: string): Part[] {
   if (id === 'git-commit') {
     const status = gitStatus.exec(text);
     if (status) {
@@ -288,7 +269,7 @@ function configLine(text: string, parts: Part[]): Part[] {
   ];
 }
 
-function templateLine(text: string, id: string, parts: Part[]): Part[] {
+function templateLine(text: string, parts: Part[], id: string): Part[] {
   if (templateComment.test(text)) {
     return [{ type: 'comment', value: text }];
   }
@@ -363,7 +344,7 @@ function nginxLine(text: string, parts: Part[]): Part[] {
   return result;
 }
 
-function messageLine(id: string, text: string, parts: Part[]): Part[] {
+function messageLine(text: string, parts: Part[], id: string): Part[] {
   if (id === 'desktop') {
     const entry = desktopEntry.exec(text);
     if (entry) {
@@ -428,23 +409,6 @@ function nginxArgument(value: string) {
   return nginxConstants.has(value) ? 'class' : 'identifier';
 }
 
-function specialLine(id: string, text: string, parts: Part[]) {
-  if (id === 'make') {
-    return makeLine(text, parts);
-  }
-  if (id === 'hjson') {
-    return hjsonLine(text, parts);
-  }
-  if (id === 'http') {
-    return httpLine(text);
-  }
-  if (id === 'reg') {
-    return registryLine(text);
-  }
-  if (id === 'talonscript') {
-    return talonLine(text, parts);
-  }
-}
 const registryHeader = /^(?:Windows Registry Editor Version \d+\.\d+|REGEDIT4)$/i;
 const registryKey = /^\s*\[-?HKEY_\w+.*\]\s*$/i;
 const registryString = /^(\s*)("@?"|"(?:\\.|[^"\\])*"|@)(\s*=\s*)"(.*)"\s*$/;

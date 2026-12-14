@@ -5,6 +5,20 @@ import { codeLanguages, languageNames } from '../src/language-catalog.js';
 import { preset } from '../src/presets.js';
 
 describe('Sugar High language coverage', () => {
+  it('keeps numeric semantics when another Ada token needs a partial color override', () => {
+    const [row] = highlightSyntax("S(2 .. S'Last);", 'ada').tokens;
+    expect(row[2]).toMatchObject({ content: '2', offset: 2, className: 'hljs-number', color: '#24292e' });
+    expect(row[4]).toMatchObject({ content: '..', offset: 4 });
+  });
+  it('preserves RST markers after plain prose, including numeric and bracketed references', () => {
+    const { tokens } = highlightSyntax('Ordinary prose.\n# x\n1. abc\nthis: hi\n[ref]', 'rst');
+    expect(tokens[0]).toHaveLength(1);
+    expect(tokens[0][0]).toMatchObject({ content: 'Ordinary prose.', color: '#24292e' });
+    expect(tokens[1][0]).toMatchObject({ content: '#', color: '#d73a49' });
+    expect(tokens[2][0]).toMatchObject({ content: '1', color: '#d73a49' });
+    expect(tokens[3][1]).toMatchObject({ content: ':', color: '#d73a49' });
+    expect(tokens[4][1]).toMatchObject({ content: 'ref', color: '#22863a' });
+  });
   it('resolves each published language and alias to the same preset', () => {
     expect(codeLanguages).toHaveLength(235);
     expect(languageNames).toHaveLength(332);

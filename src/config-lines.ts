@@ -12,7 +12,7 @@ const optionBoolean = /^(?:yes|no)$/i;
 const startsDigit = /^\d/;
 const word = /^[a-zA-Z_]/;
 
-export function serverConfig(id: string, text: string, parts: Part[]) {
+export function serverConfig(text: string, parts: Part[], id: string) {
   const block = id === 'apache' ? section.exec(text) : null;
   const head = block ?? directive.exec(text);
   if (!head) {

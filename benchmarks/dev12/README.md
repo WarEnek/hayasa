@@ -18,6 +18,8 @@ Prism 1.30.0, Highlight.js 11.12.0 and Shiki 4.6.1 use their standard HTML APIs.
 
 ## Reproduction
 
+Use the benchmark scripts from commit `4fb09a2` for dev.12. Later revisions write results under their own release directory.
+
 Use Node 22.23.2 and a Linux host with Git, npm, taskset and Bubblewrap. Make the immutable Git revisions in manifest.json available locally under ROOT/owner/repository. The corpus script reads Git objects without checking out or running project code. Use the dev.11 and dev.12 npm archives built with the respective lockfiles. Run from the package root with absolute paths to inputs.
 
 ```sh

@@ -15,6 +15,7 @@ cp "$data" "$work/data.json"
   tar xzf "$previous" --strip-components=2 -C base package/dist
   tar xzf "$current" --strip-components=2 -C candidate package/dist
 )
+mkdir -p dev13
 for offset in 0 79 158; do
   engines=(hayasa prism hljs base js wasm)
   if [[ $offset == 79 ]]; then engines=(wasm js base hljs prism hayasa); fi
@@ -24,6 +25,6 @@ for offset in 0 79 158; do
     taskset -c "${CPU:-2,3}" bwrap --unshare-all \
       --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind /lib64 /lib64 \
       --ro-bind "$(which node)" /node --proc /proc --dev /dev \
-      --ro-bind "$work" /bench --chdir /bench /node catalog.mjs "$engine" "$offset" > "dev12/$engine-$offset.json"
+      --ro-bind "$work" /bench --chdir /bench /node catalog.mjs "$engine" "$offset" > "dev13/$engine-$offset.json"
   done
 done

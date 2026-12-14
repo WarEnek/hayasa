@@ -103,7 +103,7 @@ function joinSurrogates(parts: Part[]) {
 function matchesLine(parts: Part[], text: string) {
   let offset = 0;
   for (const { value } of parts) {
-    if (!text.startsWith(value, offset)) {
+    if (value.length === 1 ? text.charCodeAt(offset) !== value.charCodeAt(0) : !text.startsWith(value, offset)) {
       return false;
     }
     offset += value.length;

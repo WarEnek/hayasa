@@ -1,6 +1,11 @@
 # Changes
 
-## 0.2.0-dev.12 � local candidate
+## 0.2.0-dev.13 · local candidate
+
+- Resolve line rules by language and apply whole-token color overrides without splitting the row.
+- Reduce temporary allocations while scanning words and checking context.
+
+## 0.2.0-dev.12 · local candidate
 
 - Stream parsed rows into decoration and skip unused context analysis.
 - Reduce allocations while scanning comments and compact inherited keyword sets at build time.

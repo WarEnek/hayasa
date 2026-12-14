@@ -9,11 +9,12 @@ interface Rule {
   conditions: { read: Reader; value: string }[];
 }
 interface Compiled {
-  rules: Map<string, Rule[]>;
+  rules: Partial<Record<Role, Rule[]>>;
   scope: boolean;
   local: boolean;
   history: boolean;
   contextual: boolean;
+  lineFields: Set<string>;
 }
 // Retain only the compiled rules for languages that have actually been used.
 export type PaintFactory = () => ContextGrammar;
@@ -28,6 +29,7 @@ export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePa
   }
   const compiled = cache.get(grammar) ?? compile(grammar);
   const { rules } = compiled;
+  const row: Lexeme[] = [];
   const protectComments = protectSourceComments(id, lines);
   const state: Context = {
     brackets: [],
@@ -38,32 +40,44 @@ export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePa
     previousOption: '',
     previousEnd: '',
   };
+  function needsPaint(part: Part) {
+    return rules[part.type] ||
+      (compiled.scope && part.type !== 'string' && part.type !== 'comment' && bracket.test(part.value));
+  }
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     // Only selectors that read previous lines need state from an unmatched row.
-    if (!compiled.history && !line.some(part =>
-      rules.has(part.type) ||
-      (compiled.scope && part.type !== 'string' && part.type !== 'comment' && bracket.test(part.value))
-    )) continue;
-    const { atoms: row, text } = lexemes(line, state, compiled);
-    const context = compiled.contextual || compiled.history ? lineContext(row, state, text) : undefined;
+    if (!compiled.history && !line.some(needsPaint)) continue;
+    // RST only carries fence state between lines. Plain prose without a
+    // selector trigger or backtick cannot affect this or any later line.
+    if (line.length === 1 && id === 'rst' && line[0].type === 'identifier' &&
+        !/^\s*[#\d]|[*:\[\]\x60]/.test(line[0].value)) continue;
+    row.length = 0;
+    const text = lexemes(line, state, compiled, row);
+    const context = compiled.contextual || compiled.history
+      ? lineContext(row, state, text, compiled.lineFields)
+      : undefined;
     const view: View = { row, i: 0, context };
-    let changed = false;
+    let split = false;
     for (let j = 0; j < row.length; j++) {
       const atom = row[j];
-      const options = rules.get(atom.type);
-      if (!options || literalEscape(id, line[atom.index]) || (protectComments && atom.type === 'comment')) {
-        continue;
-      }
+      const options = rules[atom.type];
+      if (!options || literalEscape(id, line[atom.index]) || (protectComments && atom.type === 'comment')) continue;
       view.i = j;
-      atom.paint = resolve(options, view);
-      if (atom.paint) {
-        changed = true;
+      const paint = resolve(options, view);
+      if (!paint) continue;
+      const part = line[atom.index];
+      // Whole-token changes need no second pass. Keep partial edits separate
+      // so splitPaint never applies a semantic override twice.
+      if (atom.value.length === part.value.length) {
+        const base = basePaint(part);
+        if (paint !== base) line[atom.index] = { type: part.type, value: part.value, paint: semanticPaint(base, paint) };
+      } else {
+        atom.paint = paint;
+        split = true;
       }
     }
-    if (changed) {
-      lines[i] = splitPaint(line, row, basePaint);
-    }
+    if (split) lines[i] = splitPaint(line, row, basePaint);
   }
 }
 
@@ -87,7 +101,7 @@ function usesContext(id: string, lines: Part[][]) {
   return true;
 }
 function compile(grammar: PaintFactory) {
-  const rules = new Map<string, Rule[]>();
+  const rules: Record<string, Rule[]> = Object.create(null);
   const fields = new Set<string>();
   for (const [type, branches] of Object.entries(grammar())) {
     const list: Rule[] = [];
@@ -104,11 +118,12 @@ function compile(grammar: PaintFactory) {
         list.push({ role, conditions });
       }
     }
-    rules.set(type, list);
+    rules[type] = list;
   }
   const uses = (...keys: string[]) => keys.some(key => fields.has(key));
   const compiled = {
     rules,
+    lineFields: fields,
     contextual: uses('indent', 'indexed', 'update', 'stars', 'assignment', 'parameters'),
     scope: uses('scope', 'block', 'outer'),
     local: uses('owner', 'field', 'quote', 'previousName'),
@@ -253,13 +268,12 @@ function asciiForm(text: string) {
   if (!capitals) return 'word';
   return !lowercase ? 'caps' : text.charCodeAt(0) < 97 ? 'title' : 'camel';
 }
-function lexemes(parts: Part[], state: Context, compiled: Compiled) {
-  const atoms: Lexeme[] = [];
+function lexemes(parts: Part[], state: Context, compiled: Compiled, atoms: Lexeme[]) {
   const local: RowState = { owners: [], quote: '', previous: '', field: '', text: '' };
   for (let index = 0; index < parts.length; index++) {
     const part = parts[index];
     const text = part.value;
-    if (text === ' ' || text === '\t' || !text) {
+    if (!text || text === ' ' || text === '\t') {
       local.text += text;
       continue;
     }
@@ -273,7 +287,7 @@ function lexemes(parts: Part[], state: Context, compiled: Compiled) {
     }
     local.text += text;
   }
-  return { atoms, text: local.text };
+  return local.text;
 
   function append(value: string, offset: number, index: number, type: Role, form = shape(value)) {
     const structural = compiled.scope && type !== 'comment' && type !== 'string';
@@ -282,31 +296,27 @@ function lexemes(parts: Part[], state: Context, compiled: Compiled) {
       if (compiled.local) updateLocal(local, value);
       if (structural) popScope(state, value);
     }
-    atoms.push(createLexeme(state, local, { value, offset, index, type, form }));
+    const depth = state.brackets.length;
+    atoms.push({
+      value,
+      type,
+      form,
+      paint: undefined,
+      start: local.text.length + offset,
+      offset,
+      index,
+      scope: depth ? state.brackets[depth - 1] : 'root',
+      block: depth ? state.blocks[depth - 1] : 'root',
+      outer: depth > 1 ? state.brackets[depth - 2] : 'root',
+      quote: local.quote,
+      owner: local.owners.length ? local.owners[local.owners.length - 1] : '',
+      field: local.field,
+      previousName: local.previous,
+    });
     if (name) {
       if (compiled.local) local.previous = value.toLowerCase();
     } else if (structural) pushScope(state, atoms);
   }
-}
-type Position = Pick<Lexeme, 'value' | 'offset' | 'index' | 'type' | 'form'>;
-function createLexeme(state: Context, local: RowState, { value, offset, index, type, form }: Position): Lexeme {
-  const depth = state.brackets.length;
-  return {
-    value,
-    type,
-    form,
-    paint: undefined,
-    start: local.text.length + offset,
-    offset: offset,
-    index,
-    scope: depth ? state.brackets[depth - 1] : 'root',
-    block: depth ? state.blocks[depth - 1] : 'root',
-    outer: depth > 1 ? state.brackets[depth - 2] : 'root',
-    quote: local.quote,
-    owner: local.owners.length ? local.owners[local.owners.length - 1] : '',
-    field: local.field,
-    previousName: local.previous,
-  };
 }
 function pushScope(state: Context, row: Lexeme[]) {
   const p = row[row.length - 1];
@@ -359,25 +369,27 @@ const member = /\bwith\b/;
 const endMatch = /^\s*\*{3}/;
 const parameter = /\w=/;
 const multiField = /=[^=]*=/;
-function lineContext(row: Lexeme[], state: Context, text: string) {
-  const match = tick.exec(text);
+function lineContext(row: Lexeme[], state: Context, text: string, fields: Set<string>) {
+  const match = fields.has('fence') && tick.exec(text);
   const fence = state.fence;
   if (match) {
     state.fence = fence ? '' : match[1] || 'raw';
   }
-  const assignment = parameter.test(text) ? 'assignment' : 'bare';
+  const assignment = (fields.has('assignment') || fields.has('previousOption')) && parameter.test(text)
+    ? 'assignment'
+    : 'bare';
   const context = {
     prior: state.prior,
     terminator: state.terminator,
     fence: fence || state.fence || 'none',
     indent: separated.test(text) ? 'indented' : 'flush',
-    indexed: digitsInName.test(text) ? 'indexed' : 'simple',
+    indexed: fields.has('indexed') && digitsInName.test(text) ? 'indexed' : 'simple',
     update: member.test(text) ? 'with' : 'plain',
     stars: endMatch.test(text) ? 'stars' : '',
     assignment,
     previousOption: state.previousOption,
     previousEnd: state.previousEnd,
-    parameters: multiField.test(text) ? 'multiple' : 'one',
+    parameters: fields.has('parameters') && multiField.test(text) ? 'multiple' : 'one',
   };
   state.previousOption = assignment;
   state.prior = row[0]?.value.toLowerCase() ?? '';

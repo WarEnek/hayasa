@@ -1,6 +1,6 @@
 # HTML highlighting benchmark
 
-See the [dev.12 uncached catalog comparison](dev12/README.md) for 235 source inputs and [per-language results](dev12/results.md).
+See the [dev.13 uncached benchmark](dev13/README.md) and [results for 235 languages](dev13/results.md). The [dev.12 report](dev12/README.md) covers the preceding release.
 
 ## Previous eight-language benchmark
 
@@ -95,12 +95,12 @@ The [browser runner](browser.mjs) rotates six builds through 12 fresh pages per 
 
 | Chrome (ms) | @warenek/hayasa@0.2.0-dev.10 | @warenek/hayasa@0.2.0-dev.11 | @warenek/hayasa@0.2.0-dev.11 (8 languages) | prismjs@1.30.0 | Prism + Terser | @warenek/hayasa@0.2.0-dev.11 (standalone) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 16 inputs Â· setup + first JS | 29.95 | 27.30 | 8.60 | 14.50 | 13.55 | 8.90 |
-| 16 inputs Â· setup + first pass | 80.70 | 83.55 | 67.25 | 81.60 | 80.45 | 65.25 |
-| 16 inputs Â· warm pass | 19.35 | 19.40 | 18.95 | 28.95 | 28.90 | 17.80 |
-| 9 inputs Â· setup + first JS | 35.95 | 37.80 | 18.20 | 21.75 | 21.95 | 18.30 |
-| 9 inputs Â· setup + first pass | 53.25 | 53.65 | 35.65 | 43.45 | 43.05 | 35.65 |
-| 9 inputs Â· warm pass | 6.00 | 6.40 | 5.95 | 6.50 | 6.55 | 6.20 |
+| 16 inputs · setup + first JS | 29.95 | 27.30 | 8.60 | 14.50 | 13.55 | 8.90 |
+| 16 inputs · setup + first pass | 80.70 | 83.55 | 67.25 | 81.60 | 80.45 | 65.25 |
+| 16 inputs · warm pass | 19.35 | 19.40 | 18.95 | 28.95 | 28.90 | 17.80 |
+| 9 inputs · setup + first JS | 35.95 | 37.80 | 18.20 | 21.75 | 21.95 | 18.30 |
+| 9 inputs · setup + first pass | 53.25 | 53.65 | 35.65 | 43.45 | 43.05 | 35.65 |
+| 9 inputs · warm pass | 6.00 | 6.40 | 5.95 | 6.50 | 6.55 | 6.20 |
 
 ## Eager browser bundle sizes
 
