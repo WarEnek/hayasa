@@ -1,6 +1,6 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.2.0-dev.8",
+  "version": "0.2.0-dev.9",
   "description": "Syntax highlighting for 235 languages with single-language imports and compact Web Worker output",
   "homepage": "https://github.com/WarEnek/hayasa#readme",
   "bugs": {
@@ -93,7 +93,7 @@
     "prepack": "pnpm run build",
     "palettes": "node scripts/palettes.mjs",
     "check:types": "tsc --ignoreConfig --noEmit --strict --module nodenext --target es2022 test/consumer.mts",
-    "check:size": "size-limit",
+    "check:size": "size-limit && node scripts/check-split.mjs",
     "stress": "node scripts/stress.mjs",
     "check:pack": "node scripts/check-pack.mjs && publint artifacts/hayasa.tgz --strict && attw artifacts/hayasa.tgz --profile esm-only --quiet",
     "demo": "pnpm run build && node scripts/demo.mjs",

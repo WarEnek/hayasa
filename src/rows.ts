@@ -112,7 +112,7 @@ function matchesLine(parts: Part[], text: string) {
 }
 
 const plain: Part['type'] = 'identifier';
-const fontStyles = new Map<string, number>([
+const fontStyles = /* @__PURE__ */ new Map<string, number>([
   ['strongEntity', 2],
   ['strongKeyword', 2],
   ['constantLink', 4],
@@ -126,7 +126,7 @@ const fontStyles = new Map<string, number>([
   ['invalidEscape', 1],
   ['invalid', 1],
 ]);
-const stringTypes = new Set([
+const stringTypes = /* @__PURE__ */ new Set([
   'pattern',
   'interpolation',
   'string',
@@ -137,7 +137,7 @@ const stringTypes = new Set([
   'linkQuote',
   'invalidEscape',
 ]);
-const tagTypes = new Set(['entity', 'selector', 'attribute', 'tagDelimiter', 'componentTag']);
+const tagTypes = /* @__PURE__ */ new Set(['entity', 'selector', 'attribute', 'tagDelimiter', 'componentTag']);
 function classification(type: Part['type']): SyntaxToken['className'] {
   if (
     type === 'constantLink' ||

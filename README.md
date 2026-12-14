@@ -10,24 +10,26 @@ console.log(tokens[0].map(token => token.content))
 // [ 'SELECT', ' ', '1' ]
 ```
 
-- **Smaller browser bundles.** The SQL packet encoder measured about 6.4 kB gzip, compared with about 75.6 kB for the full encoder. Size Limit measures each import after bundling and minification.
+- **Smaller browser bundles.** The SQL packet encoder measured about 5.3 kB gzip, compared with about 75.8 kB for the full encoder. Size Limit measures each import after bundling and minification.
 - **Lower memory use.** A worker can send style ranges in a typed array. Read them directly without allocating a token object per span.
 - **Two themes.** Light and dark GitHub colors share the same source offsets. Render code as text nodes.
 
 ## HTML highlighting performance
 
-Hayasa used **40.7% less time than Prism** on the warm 16-input workload in Node 22.23.2. The table shows median milliseconds over 15 processes per engine on a single logical CPU. The first row includes setup. Remaining rows measure repeated rendering.
+Hayasa used **31.8% less time** than Prism on a warm pass through 16 inputs in Node 22.23.2. The first row includes setup. Other rows report repeated rendering across 15 processes per engine.
 
 | Workload (ms) | Hayasa | Prism | Highlight.js | Shiki JS | Shiki WASM | Packet control |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| First JS including setup | **25.818** | 30.390 | 39.542 | 419.887 | 311.756 | 26.936 |
-| All 8 short snippets | **0.285** | 0.448 | 0.819 | 1.669 | 4.291 | 0.456 |
-| All 8 larger files | **9.996** | 16.932 | 25.532 | 58.504 | 202.597 | 16.758 |
-| All 16 inputs | **10.287** | 17.349 | 26.680 | 60.321 | 206.949 | 17.637 |
+| First JS including setup | **25.235** | 29.096 | 38.101 | 404.340 | 293.858 | 26.329 |
+| All 8 short snippets | **0.285** | 0.453 | 0.803 | 1.660 | 4.170 | 0.436 |
+| All 8 larger files | **10.819** | 16.493 | 24.685 | 53.849 | 196.872 | 15.762 |
+| All 16 inputs | **11.620** | 17.040 | 25.498 | 55.469 | 200.849 | 18.874 |
 
-In Chrome 158, the eight-language build rendered the same 16 inputs in 43.15 ms including setup and 12.15 ms after warm-up. Prism took 47.85 ms and 19.95 ms. Prism loaded and rendered the first short JavaScript snippet sooner (7.25 vs 12.25 ms) and had a smaller gzip bundle (11.7 vs 47.6 kB).
+In Chrome 158 the eight-language build won all six timing rows in the final comparison with Prism. The first 16-input pass including setup took 69.85 vs 84.90 ms. The warm pass took 23.00 vs 33.75 ms. Results varied across runs.
 
-Prism also won the first 16-input batch in Node and the first nine-file batch in Chrome. These measurements exclude layout and painting. Grammar coverage and styling differ. The packet control uses Hayasa's packet API. See benchmarks/README.md in the repository for raw results and reproduction steps.
+The eight-language browser bundle shrank from 47.6 to 14.2 kB gzip. Prism used 11.7 kB without theme CSS. The on-demand example in the repository loads 10.36 kB for JavaScript and TypeScript first and 15.07 kB after all eight languages load.
+
+Prism led the first 16-input batch in Node and the nine-file test after four warm-up passes. Timings exclude layout and painting. Grammar coverage and styles differ. The packet control uses Hayasa's packet API. See benchmarks/README.md for Chrome results, raw measurements and reproduction steps.
 
 ## Render HTML
 
@@ -52,7 +54,7 @@ const html = renderHtml({ content: 'let n = 42', theme: 'dark' })
 This is a private development package. With the archive in your project directory, run the command below. Save the example above as `example.mjs` and run `node example.mjs`.
 
 ```sh
-npm install ./warenek-hayasa-0.2.0-dev.8.tgz
+npm install ./warenek-hayasa-0.2.0-dev.9.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+ with JSON import attributes. The archive is ready to use. In a source checkout, run `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm run demo` with Node 26. Open `artifacts/hayasa-demo.html` locally. It runs offline and stays outside the npm package.

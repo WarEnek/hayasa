@@ -46,21 +46,12 @@ export interface Part {
     | 'variable';
   value: string;
 }
-const functional = new Set(
-  'javascript typescript tsx jsx go rust java python c cpp ruby swift kotlin dart scala php csharp zig lua julia shellscript glsl hlsl wgsl c3 r erlang gdscript codeql gn berry haxe objective-c objective-cpp bicep moonbit vala odin bird2 just typespec nim talonscript ts-tags glimmer-js glimmer-ts sql powerquery ada vhdl apex groovy gdshader pascal fsharp vue-vine'.split(
-    ' ',
-  ),
-);
-const checkedOperators = new Set(
-  'javascript typescript tsx jsx go rust java python c cpp swift kotlin dart scala php csharp zig'.split(' '),
-);
+const functional = /* @__PURE__ */ wordSet('tsx jsx go java c cpp ruby swift kotlin dart scala php csharp zig lua julia shellscript glsl hlsl wgsl c3 r erlang gdscript codeql gn berry haxe objective-c objective-cpp bicep moonbit vala odin bird2 just typespec nim talonscript ts-tags glimmer-js glimmer-ts powerquery ada vhdl apex groovy gdshader pascal fsharp vue-vine');
+const checkedOperators = /* @__PURE__ */ wordSet('javascript typescript tsx jsx go rust java python c cpp swift kotlin dart scala php csharp zig');
 const stylesheets = new Set(['css', 'scss', 'less', 'sass', 'stylus', 'qss', 'postcss']);
-const markup = new Set(
-  'xml xsl html html-derivative blade edge erb glimmer-js glimmer-ts templ soy angular-html vue svelte vue-html twig jinja liquid erb jsx tsx astro'.split(
-    ' ',
-  ),
-);
-const json = new Set(['json', 'jsonc', 'json5', 'jsonl']);
+const markup = /* @__PURE__ */ wordSet('xml xsl html html-derivative blade edge erb glimmer-js glimmer-ts templ soy angular-html vue svelte vue-html twig jinja liquid erb jsx tsx astro');
+const json = new Set(['jsonc', 'json5', 'jsonl']);
+const rustOperators = /^(?::|->|\.\.=?|[<>])$/;
 const pythonOperators = /^[<>]+$/;
 const grammarOperators = new Map([
   ['ruby', /^(?:[!=*+%-]+|\/)$/],
@@ -68,7 +59,6 @@ const grammarOperators = new Map([
   ['luau', /^[=:<>+*/-]+$/],
   ['awk', /^[<>!=+*/%^-]+$/],
   ['viml', /^[<>!=+*/%~-]+$/],
-  ['rust', /^(?::|->|\.\.=?|[<>])$/],
   ['matlab', /^[&|]+$/],
   ['gleam', /^[+*/=-]+$/],
   ['cpp', /^[<>]+$/],
@@ -102,7 +92,7 @@ export function decorate(
     return diffLine(text, annotations);
   }
   if (stylesheets.has(id)) {
-    return styleLine(id, tokens, text);
+    return id === 'qss' ? qtStyle(tokens) : styleLine(tokens, text, id, extensionRole);
   }
   // Each parse owns its token objects. Only copy the readonly array for local edits.
   const parts: Part[] = tokens.slice();
@@ -111,6 +101,8 @@ export function decorate(
   }
   if (id === 'python') return pythonParts(parts);
   if (id === 'sql') return sqlParts(parts, text);
+  if (id === 'json') return jsonParts(parts);
+  if (id === 'rust') return rustParts(parts);
   if (markup.has(id)) {
     decorateMarkup(id, parts);
   }
@@ -506,11 +498,7 @@ function markupNames(parts: Part[]) {
 }
 
 const literalStyle = new Set(['string', 'comment']);
-const cssValues = new Set(
-  'absolute relative fixed sticky static inherit initial unset auto block inline inline-block flex grid hidden visible none solid dashed transparent center bold normal nowrap scroll pointer wrap left right top bottom contain cover black red green blue white gray yellow cyan url orange purple pink teal navy silver lime aqua olive maroon fuchsia currentColor'.split(
-    ' ',
-  ),
-);
+const cssValues = /* @__PURE__ */ wordSet('absolute relative fixed sticky static inherit initial unset auto block inline inline-block flex grid hidden visible none solid dashed transparent center bold normal nowrap scroll pointer wrap left right top bottom contain cover black red green blue white gray yellow cyan url orange purple pink teal navy silver lime aqua olive maroon fuchsia currentColor');
 function cssName(inSelector: boolean, previous: string | undefined, value: string): Part['type'] | undefined {
   if (inSelector && previous === '.' && selector.test(value)) {
     return 'typeName';
@@ -566,12 +554,14 @@ const numericSegmentStart = /^\d/;
 const dimension = /^(\d*\.?\d+)(px|em|rem|vh|vw|vmin|vmax|fr|mm|cm|in|pt|pc|ex|ch|ms|s|deg|rad|turn|%)$/i;
 const selectorOp = /^[>+~]$/;
 const hexColor = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
-function styleLine(id: string, tokens: readonly ParsedToken[], text: string): Part[] {
+export function styleLine(
+  tokens: readonly ParsedToken[],
+  text: string,
+  id = 'css',
+  extension?: typeof extensionRole,
+): Part[] {
   let scope = text.includes('{');
   const bare = (id === 'sass' || id === 'stylus') && selector.test(text.trim());
-  if (id === 'qss') {
-    return qtStyle(tokens);
-  }
   const result: Part[] = [];
   for (let i = 0; i < tokens.length; i++) {
     const { type, value } = tokens[i];
@@ -580,7 +570,7 @@ function styleLine(id: string, tokens: readonly ParsedToken[], text: string): Pa
       result.push(tokens[i]);
       continue;
     }
-    let role = id === 'css' && !scope && type !== 'string' && value !== '%' ? undefined : selectorRole(id, tokens, i, scope);
+    let role = id === 'css' && !scope && type !== 'string' && value !== '%' ? undefined : selectorRole(id, tokens, i, scope, extension);
     if (!role && !literalStyle.has(type)) {
       const previous = tokens[i - 1]?.value;
       role = cssName(scope, previous, value);
@@ -777,11 +767,7 @@ function rubyNames(parts: Part[]) {
   }
 }
 
-const pythonBuiltins = new Set(
-  'abs all any ascii bin bool breakpoint bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval exec filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple type vars zip __import__'.split(
-    ' ',
-  ),
-);
+const pythonBuiltins = /* @__PURE__ */ wordSet('abs all any ascii bin bool breakpoint bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval exec filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple type vars zip __import__');
 function pythonName(parts: Part[], index: number, next?: Part) {
   const p = parts[index];
   if (p.type === 'function' && parts[index - 2]?.value !== 'def') {
@@ -1049,7 +1035,7 @@ function parameterBinding(words: Part[], j: number, depth: number, start: number
   }
 }
 
-function selectorRole(id: string, tokens: readonly ParsedToken[], i: number, scope: boolean): Part['type'] | undefined {
+function selectorRole(id: string, tokens: readonly ParsedToken[], i: number, scope: boolean, extension?: typeof extensionRole): Part['type'] | undefined {
   const { type, value } = tokens[i];
   const prev = tokens[i - 1]?.value;
   const next = tokens[i + 1]?.value;
@@ -1068,7 +1054,7 @@ function selectorRole(id: string, tokens: readonly ParsedToken[], i: number, sco
   if (scope && pseudoElement(tokens, i)) {
     return 'typeName';
   }
-  return extensionRole(id, prev, value, next, scope);
+  return extension?.(id, prev, value, next, scope);
 }
 function pseudoElement(tokens: readonly ParsedToken[], i: number) {
   const prev = tokens[i - 1]?.value;
@@ -1135,4 +1121,19 @@ export function pythonParts(parts: Part[]) {
 export function sqlParts(parts: Part[], text: string) {
   sqlIdentifiers(parts, text);
   return text.includes('$') ? parts.flatMap(monetaryLiteral) : parts;
+}
+
+export function rustParts(parts: Part[]) {
+  markOperators(parts, rustOperators);
+  expressions(parts, 'rust');
+  return parts;
+}
+
+export function jsonParts(parts: Part[]) {
+  objectKeys('json', parts);
+  return parts;
+}
+
+function wordSet(words: string) {
+  return new Set(words.split(' '));
 }

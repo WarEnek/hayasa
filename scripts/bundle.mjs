@@ -1,6 +1,7 @@
-import { unlink } from 'node:fs/promises';
+import { unlink, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
+import { dark, light } from '../dist/html-tags.js';
 import { embedded } from '../dist/embedded-presets.js';
 import { languages } from '../lib/lang.js';
 
@@ -49,7 +50,8 @@ await unlink('dist/rules.js');
 
 // Fold private passes into their owner while keeping shared modules external.
 const groups = {
-  engine: ['block-syntax', 'html', 'paint-context', 'regions', 'smcl', 'string-parser', 'wenyan',
+  html: [],
+  engine: ['block-syntax', 'paint-context', 'regions', 'smcl', 'string-parser', 'wenyan',
     'jvm-names', 'language-rules', 'shell-syntax', 'tag-styles', 'token-edits'],
   resolver: ['comments'],
   'structured-lines': ['config-lines'],
@@ -69,3 +71,7 @@ await Promise.all(Object.entries(groups).map(async ([entry, members]) => {
   });
   for (const name of members) await unlink('dist/' + name + '.js');
 }));
+
+// Resolve palette and class boundaries once, before shipping the renderer.
+await writeFile('dist/html-tags.js',
+  'export const dark=' + JSON.stringify(dark) + ',light=' + JSON.stringify(light) + ';');

@@ -9,16 +9,18 @@ import { languages } from '../lib/lang.js';
 
 const directory = new URL('../dist/languages/', import.meta.url);
 const native = new Set(languages.map(({ id }) => id));
-const direct = { javascript: 'javascriptRows', typescript: 'typescriptRows', python: 'pythonRows', sql: 'sqlRows' };
+const direct = new Set(['javascript', 'typescript', 'python', 'sql', 'css', 'html', 'rust', 'json']);
 await mkdir(directory);
 for (const { id } of codeLanguages) {
   if (!/^[a-z0-9_-]+$/.test(id)) throw new Error('Invalid language ID');
-  if (Object.hasOwn(direct, id)) {
+  if (direct.has(id)) {
+    const entry = id === 'javascript' || id === 'typescript' ? 'direct-script' : 'direct';
     await writeFile(new URL(id + '.js', directory), [
-      "import { bindLanguage } from '../language.js';",
+      "import { display } from '../rows.js';",
+      "import { packet } from '../packet.js';",
       "import { renderRows } from '../render-rows.js';",
-      "import { " + direct[id] + " } from '../direct.js';",
-      bindings(direct[id]),
+      `import { ${id}Rows } from '../${entry}.js';`,
+      bindings(id + 'Rows'),
       "",
     ].join('\n'));
     continue;
@@ -26,7 +28,8 @@ for (const { id } of codeLanguages) {
   const grammar = isDocument(id) ? documentGrammar() : isolatedGrammar(id);
   const stream = canStream(grammarFor(id));
   const paint = paintRules[id] ? '() => (' + JSON.stringify(paintRules[id]()) + ')' : 'undefined';
-  const source = `import { bindLanguage } from '../language.js';
+  const source = `import { display } from '../rows.js';
+import { packet } from '../packet.js';
 import { renderRows } from '../render-rows.js';
 import { ${stream ? 'streamRows' : 'visitLines'} } from '../engine.js';
 ${grammar.imports}
@@ -41,17 +44,19 @@ ${bindings('visit')}
   await writeFile(new URL(id + '.js', directory), source);
 }
 
-await writeFile(new URL('../language-entry.d.ts', directory), `import type { bindLanguage } from './language.js';
-type Language = ReturnType<typeof bindLanguage>;
-export declare const highlightSyntax: Language['highlightSyntax'];
-export declare const tokenizeCode: Language['tokenizeCode'];
-export declare function renderHtml(input: Parameters<Language['tokenizeCode']>[0]): string;
+await writeFile(new URL('../language-entry.d.ts', directory), `import type { display } from './rows.js';
+import type { HighlightInput, HighlightPacket } from './packet.js';
+type Input = Omit<HighlightInput, 'language'>;
+export declare function highlightSyntax(code: string, mode?: 'tokens' | 'display'): ReturnType<typeof display>;
+export declare function tokenizeCode(input: Input): HighlightPacket;
+export declare function renderHtml(input: Input): string;
 `);
 
 // A separate binding keeps HTML formatting out of packet-only imports.
 function bindings(visit) {
   return [
-    "export const { highlightSyntax, tokenizeCode } = bindLanguage(" + visit + ");",
+    "export function highlightSyntax(code, mode) { return display(code, " + visit + ", mode); }",
+    "export function tokenizeCode({ content, theme }) { return packet(content, theme, " + visit + "); }",
     "export function renderHtml({ content, theme }) { return renderRows(content, theme, " + visit + "); }",
   ].join('\n');
 }

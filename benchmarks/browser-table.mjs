@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-const { results } = JSON.parse(readFileSync(process.argv[2] ?? new URL('dev8/browser.json', import.meta.url)))
+const { results } = JSON.parse(readFileSync(process.argv[2] ?? new URL('dev9/browser.json', import.meta.url)))
 const names = Object.keys(results.main)
 function median(values) {
   const sorted = values.toSorted((a, b) => a - b)

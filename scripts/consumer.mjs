@@ -27,7 +27,10 @@ const sample = 'const n = 42; // 🐈\r\n"é" <b>foo</b>\n';
 const embedded = new Map([
   ['markdown', '~~~sql\nSELECT * FROM orders;\n~~~'],
   ['hurl', '~~~xml\n<root/>\n~~~'],
-  ['html', '<style>b {color:red}</style><script>let x = 2</script>'],
+  ['rust', 'fn run(x: i32) -> bool { println!("hi"); x > 2 }'],
+  ['json', '{"x": [0, true, false, null], "a": "x&y"}'],
+  ['css', 'a:hover::before { color: #abc; height: 10px; }'],
+  ['html', '<script> /*\r\r\nx */\n</script><style>b {color:red}</style><script>let x = 2</script>'],
   ['astro', '---\nconst a: number = 4;\n---\n<span>{a}</span>'],
 ]);
 const fragments = [

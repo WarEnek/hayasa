@@ -1,25 +1,17 @@
-import { visitParsedLines } from '../lib/core.js';
+import * as css from '../lib/lang/css.js';
+import * as json from '../lib/lang/json.js';
+import * as rust from '../lib/lang/rust.js';
+import { parse, visitParsedLines } from '../lib/core.js';
 import * as python from '../lib/lang/python.js';
 import * as sql from '../lib/lang/sql.js';
 import { parseScript } from '../lib/presets/javascript-runtime.js';
+import { htmlLines } from './html.js';
 import { checkedRow, type RowSource } from './rows.js';
 import { pythonString, sqlLiteral } from './literals.js';
-import { pythonParts, scriptParts, sqlParts } from './parts.js';
+import { jsonParts, type Part, pythonParts, rustParts, scriptParts, sqlParts, styleLine } from './parts.js';
 import { refineScript } from './script-regions.js';
 import { extendSql } from './resolver.js';
 import { sqlBatchLine } from './structured-lines.js';
-
-export const javascriptRows: RowSource = (code, emit) => script(code, emit, 'javascript');
-export const typescriptRows: RowSource = (code, emit) => script(code, emit, 'typescript');
-
-function script(code: string, emit: Parameters<RowSource>[1], id: 'javascript' | 'typescript') {
-  if (!code) return emit(checkedRow(''));
-  parseScript(code, id === 'typescript' ? { typescript: true } : {}, ({ value, tokens, index }) => {
-    if (!index && value.startsWith('#!')) return emit([{ type: 'comment', value }]);
-    emit(checkedRow(value, refineScript(value, scriptParts(id, tokens.slice(), value))));
-  });
-}
-
 
 export const pythonRows: RowSource = (code, emit) => {
   if (!code) return emit(checkedRow(''));
@@ -39,3 +31,37 @@ export const sqlRows: RowSource = (code, emit) => {
     emit(checkedRow(value, sqlBatchLine(value, sqlParts(tokens.slice(), value))));
   });
 };
+
+export const rustRows: RowSource = (code, emit) => {
+  if (!code) return emit(checkedRow(''));
+  visitParsedLines(code, rust, ({ value, tokens }) => emit(checkedRow(value, rustParts(tokens.slice()))));
+};
+
+export const jsonRows: RowSource = (code, emit) => {
+  if (!code) return emit(checkedRow(''));
+  visitParsedLines(code, json, ({ value, tokens }) => emit(checkedRow(value, jsonParts(tokens.slice()))));
+};
+
+export const cssRows: RowSource = (code, emit) => {
+  if (!code) return emit(checkedRow(''));
+  visitParsedLines(code, css, ({ value, tokens }) => emit(checkedRow(value, styleLine(tokens, value))));
+};
+
+export const htmlRows: RowSource = (code, emit) => {
+  const source = code.split(/\r?\n/);
+  const lines = htmlLines(source, embeddedRows);
+  for (let i = 0; i < source.length; i++) emit(checkedRow(source[i], lines[i]));
+};
+
+function embeddedRows(id: string, source: string[]) {
+  const code = source.join('\n');
+  const parsed = id === 'css' ? parse(code, css) : parseScript(code, {});
+  return parsed.lines.map(({ tokens, value }, i): Part[] => {
+    // The enclosing HTML owns row boundaries, including a lone CR before CRLF.
+    const text = source[i] ?? '';
+    if (text !== value) return [{ type: 'identifier', value: text }];
+    if (id === 'css') return styleLine(tokens, text);
+    if (!i && text.startsWith('#!')) return [{ type: 'comment', value: text }];
+    return refineScript(text, scriptParts(id, tokens.slice(), text));
+  });
+}

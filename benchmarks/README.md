@@ -1,47 +1,47 @@
 # HTML highlighting benchmark
 
-Hayasa 0.2.0-dev.8 used **40.7% less time** than Prism for a warm pass over the 16 inputs. It won all 15 paired rounds. In the separate startup test Prism finished the first 16-input pass sooner. The first JS snippet and first nine-file pass favored Hayasa.
+Hayasa 0.2.0-dev.9 took **31.8% less time** than Prism on the warm 16-input workload. It won all 15 paired rounds. In the nine-process comparison the warm pass took 11.44 ms vs 10.18 ms for dev.8. The new release improved the first pass over 16 inputs from 131.08 to 123.91 ms. Prism still led that test at 92.36 ms.
 
 ## Node results
 
 | Workload (ms) | Hayasa | Prism | Highlight.js | Shiki JS | Shiki WASM | Packet control |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| First JS including setup | **25.818** | 30.390 | 39.542 | 419.887 | 311.756 | 26.936 |
-| All 8 short snippets | **0.285** | 0.448 | 0.819 | 1.669 | 4.291 | 0.456 |
-| All 8 larger files | **9.996** | 16.932 | 25.532 | 58.504 | 202.597 | 16.758 |
-| All 16 inputs | **10.287** | 17.349 | 26.680 | 60.321 | 206.949 | 17.637 |
-| javascript (14060 B) | **1.591** | 2.799 | 5.038 | 14.894 | 34.132 | 2.339 |
-| typescript (12378 B) | **1.675** | 4.063 | 4.730 | 8.283 | 23.778 | 3.041 |
-| python (14636 B) | **0.739** | 1.928 | 2.417 | 7.748 | 49.704 | 1.059 |
-| sql (14197 B) | **0.860** | 1.185 | 1.851 | 4.878 | 37.837 | 1.510 |
-| html (13347 B) | **0.969** | 2.088 | 3.223 | 8.834 | 10.425 | 1.806 |
-| css (10467 B) | **0.701** | 0.823 | 2.084 | 3.493 | 26.047 | 1.167 |
-| rust (10220 B) | **0.851** | 1.786 | 1.537 | 3.252 | 16.278 | 1.550 |
-| json (9776 B) | **0.836** | 1.253 | 3.555 | 2.522 | 3.644 | 1.360 |
+| First JS including setup | **25.235** | 29.096 | 38.101 | 404.340 | 293.858 | 26.329 |
+| All 8 short snippets | **0.285** | 0.453 | 0.803 | 1.660 | 4.170 | 0.436 |
+| All 8 larger files | **10.819** | 16.493 | 24.685 | 53.849 | 196.872 | 15.762 |
+| All 16 inputs | **11.620** | 17.040 | 25.498 | 55.469 | 200.849 | 18.874 |
+| javascript (14060 B) | **1.694** | 2.556 | 4.711 | 14.170 | 32.630 | 2.241 |
+| typescript (12378 B) | **1.696** | 3.947 | 4.584 | 8.117 | 23.288 | 2.606 |
+| python (14636 B) | **0.738** | 1.904 | 2.298 | 7.363 | 47.290 | 1.087 |
+| sql (14197 B) | **0.875** | 1.156 | 1.771 | 4.584 | 37.078 | 1.446 |
+| html (13347 B) | **1.026** | 1.978 | 3.231 | 8.629 | 9.998 | 1.674 |
+| css (10467 B) | **0.703** | 0.799 | 2.089 | 3.458 | 25.544 | 1.152 |
+| rust (10220 B) | **0.892** | 1.793 | 1.448 | 3.234 | 15.901 | 1.408 |
+| json (9776 B) | **0.757** | 1.205 | 3.514 | 2.495 | 3.581 | 1.179 |
 
 The packet control decodes Hayasa style ranges and serializes them as HTML. The other Hayasa column uses the direct HTML renderer.
 
 | Suite | Hayasa (ms) | Prism (ms) | Time saved | Rounds won |
 | --- | ---: | ---: | ---: | ---: |
-| [1](dev8/1.json) | 10.287 | 16.857 | 39.0% | 5/5 |
-| [2](dev8/2.json) | 10.196 | 17.311 | 41.1% | 5/5 |
-| [3](dev8/3.json) | 13.530 | 17.438 | 22.4% | 5/5 |
+| [1](dev9/1.json) | 11.393 | 16.622 | 31.5% | 5/5 |
+| [2](dev9/2.json) | 10.660 | 17.040 | 37.4% | 5/5 |
+| [3](dev9/3.json) | 12.013 | 18.987 | 36.7% | 5/5 |
 
-Measured on December 14, 2026 with Node 22.23.2 on Ubuntu 24.04 under WSL2, Intel Core Ultra 7 258V, logical CPU 2. Hayasa 0.2.0-dev.8, Prism 1.30.0, Highlight.js 11.12.0 and Shiki 4.6.1 with JavaScript RegExp or Oniguruma WASM. See the [dev.7 report](dev7.md) for historical results. Use the paired measurements below for release comparisons.
+Measured on December 14, 2026 with Node 22.23.2 on Ubuntu 24.04 under WSL2, Intel Core Ultra 7 258V, logical CPU 2. Hayasa 0.2.0-dev.9, Prism 1.30.0, Highlight.js 11.12.0 and Shiki 4.6.1 with JavaScript RegExp or Oniguruma WASM. See the [dev.8 report](dev8.md) for historical results. Use the paired measurements below for release comparisons.
 
 ## Startup and short sessions
 
-| Workload (ms) | Hayasa 0.2.0-dev.7 | Hayasa 0.2.0-dev.8 | Prism 1.30.0 |
+| Workload (ms) | Hayasa 0.2.0-dev.8 | Hayasa 0.2.0-dev.9 | Prism 1.30.0 |
 | --- | ---: | ---: | ---: |
-| Setup only | 26.034 | 22.538 | 20.608 |
-| Setup + first source file | 38.053 | 33.110 | 38.633 |
-| Setup + all nine files once | 66.836 | 65.872 | 75.372 |
-| Setup + first short JS | 28.150 | 24.541 | 29.057 |
-| Setup + all 16 inputs once | 158.316 | 141.222 | 109.961 |
-| Warm 16-input pass | 10.840 | 10.094 | 16.549 |
-| Warm large CSS | 0.715 | 0.678 | 0.796 |
+| Setup only | 21.741 | 22.127 | 18.681 |
+| Setup + first source file | 32.445 | 32.076 | 35.301 |
+| Setup + all nine files once | 64.092 | 62.660 | 75.974 |
+| Setup + first short JS | 23.710 | 23.663 | 28.298 |
+| Setup + all 16 inputs once | 131.082 | 123.911 | 92.357 |
+| Warm 16-input pass | 10.175 | 11.438 | 16.245 |
+| Warm large CSS | 0.687 | 0.700 | 0.784 |
 
-The [short-session test](short.mjs) rotates the two local archives and Prism through nine fresh processes each on the same CPU. Each row is a median of per-process times. Setup includes dynamic import, grammar registration and renderer creation. First-pass rows add the render times from the start of the list without reference renders or warm-up. For the main set only, four additional passes precede seven timed repeats. Source recovery is checked after timing. The two Hayasa versions must return identical HTML. [Nine-file samples](dev8/short.json) and [16-input samples](dev8/main.json) include the raw per-file times.
+The [short-session test](short.mjs) rotates the two local archives and Prism through nine fresh processes each on the same CPU. Each row is a median of per-process times. Setup includes dynamic import, grammar registration and renderer creation. First-pass rows add the render times from the start of the list without reference renders or warm-up. For the main set only, four additional passes precede seven timed repeats. Source recovery is checked after timing. The two Hayasa versions must return identical HTML. [Nine-file samples](dev9/short.json) and [16-input samples](dev9/main.json) include the raw per-file times.
 
 ```sh
 bash benchmarks/short.sh "$PREVIOUS" "$CANDIDATE" > /tmp/short.json
@@ -55,64 +55,65 @@ Set PREVIOUS and CANDIDATE to the paths of the two package archives.
 
 The [nine validation inputs](holdout.mjs) include two Hayasa source files, single-line JSON, embedded CSS and scripts, Unicode and incomplete TypeScript. These fixtures have been used since dev.6. Five independent processes per engine ran each warm-up configuration.
 
-### [Four warm-up passes](dev8/holdout.json)
+### [Four warm-up passes](dev9/holdout.json)
 
 | Workload (ms) | Hayasa | Prism | Highlight.js | Shiki JS | Shiki WASM | Packet control |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| First JS including setup | **35.277** | 44.768 | 49.555 | 558.455 | 474.425 | 39.218 |
-| All 9 inputs | 9.800 | **2.909** | 7.140 | 11.537 | 30.557 | 11.382 |
-| javascript (8659 B) | 1.612 | 1.540 | 3.140 | 5.328 | 15.843 | **1.469** |
-| typescript (3696 B) | **0.481** | 0.621 | 1.583 | 2.513 | 8.236 | 0.665 |
-| python (456 B) | 0.088 | **0.071** | 0.144 | 0.374 | 0.917 | 0.095 |
-| sql (358 B) | 0.064 | **0.043** | 0.094 | 0.220 | 1.081 | 0.083 |
-| html (286 B) | 0.137 | **0.092** | 0.291 | 1.494 | 1.502 | 0.156 |
-| css (265 B) | 0.073 | **0.035** | 0.104 | 0.343 | 1.135 | 0.095 |
-| rust (342 B) | **0.071** | 0.083 | 0.113 | 0.213 | 0.664 | 0.093 |
-| json (1820 B) | **0.108** | 0.217 | 0.864 | 0.311 | 0.393 | 0.223 |
-| typescript (49 B) | 0.023 | **0.022** | 0.062 | 0.148 | 0.198 | 0.036 |
+| First JS including setup | **42.151** | 49.291 | 50.084 | 649.500 | 503.588 | 44.771 |
+| All 9 inputs | 15.572 | **3.227** | 7.426 | 11.705 | 37.067 | 13.405 |
+| javascript (8659 B) | 9.396 | **1.796** | 3.258 | 5.745 | 18.058 | 5.448 |
+| typescript (3696 B) | 0.711 | 0.696 | 1.683 | 2.727 | 9.625 | **0.675** |
+| python (456 B) | 0.099 | **0.080** | 0.163 | 0.389 | 0.980 | 0.108 |
+| sql (358 B) | 0.075 | **0.048** | 0.096 | 0.216 | 1.124 | 0.088 |
+| html (286 B) | 0.168 | **0.104** | 0.324 | 1.140 | 1.862 | 0.162 |
+| css (265 B) | 0.087 | **0.038** | 0.110 | 0.342 | 1.203 | 0.094 |
+| rust (342 B) | **0.076** | 0.091 | 0.119 | 0.208 | 0.682 | 0.085 |
+| json (1820 B) | **0.143** | 0.217 | 0.933 | 0.297 | 0.401 | 0.222 |
+| typescript (49 B) | 0.033 | **0.023** | 0.067 | 0.148 | 0.203 | 0.036 |
 
-Prism led here. Hayasa's individual passes ranged from about 2 to 30 ms with spikes on different files. Medians for individual files do not add up to the median for a full pass.
+Prism won the nine-file pass after four warm-ups. Medians for individual files do not add up to the median for a full pass.
 
-### [Forty warm-up passes](dev8/steady.json)
+### [Forty warm-up passes](dev9/steady.json)
 
 | Workload (ms) | Hayasa | Prism | Highlight.js | Shiki JS | Shiki WASM | Packet control |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| First JS including setup | **35.155** | 43.773 | 46.802 | 536.315 | 453.383 | 38.726 |
-| All 9 inputs | **1.748** | 2.782 | 6.802 | 10.131 | 29.794 | 2.479 |
-| javascript (8659 B) | **0.896** | 1.505 | 2.762 | 5.299 | 15.127 | 1.145 |
-| typescript (3696 B) | **0.364** | 0.657 | 1.672 | 2.404 | 8.315 | 0.524 |
-| python (456 B) | **0.052** | 0.076 | 0.144 | 0.356 | 0.862 | 0.077 |
-| sql (358 B) | **0.043** | 0.044 | 0.087 | 0.215 | 1.065 | 0.064 |
-| html (286 B) | **0.075** | 0.100 | 0.281 | 0.479 | 0.785 | 0.098 |
-| css (265 B) | 0.041 | **0.038** | 0.100 | 0.301 | 1.159 | 0.055 |
-| rust (342 B) | **0.051** | 0.087 | 0.119 | 0.210 | 0.673 | 0.072 |
-| json (1820 B) | **0.094** | 0.207 | 0.801 | 0.298 | 0.370 | 0.197 |
-| typescript (49 B) | **0.016** | 0.022 | 0.061 | 0.139 | 0.172 | 0.025 |
-
-Hayasa led on the combined set after longer warm-up. Prism retained a small lead on CSS. This sustained result does not predict a short session.
+| First JS including setup | 65.986 | 72.746 | 85.212 | 1068.243 | 806.886 | **65.164** |
+| All 9 inputs | **3.105** | 4.617 | 12.892 | 20.480 | 51.815 | 4.501 |
+| javascript (8659 B) | **1.529** | 2.355 | 5.126 | 11.352 | 28.056 | 2.420 |
+| typescript (3696 B) | **0.690** | 1.045 | 3.343 | 4.931 | 14.777 | 0.914 |
+| python (456 B) | **0.097** | 0.127 | 0.249 | 0.633 | 1.453 | 0.129 |
+| sql (358 B) | 0.079 | **0.074** | 0.149 | 0.365 | 1.751 | 0.111 |
+| html (286 B) | **0.141** | 0.165 | 0.490 | 0.895 | 1.160 | 0.168 |
+| css (265 B) | 0.072 | **0.059** | 0.191 | 0.524 | 1.748 | 0.096 |
+| rust (342 B) | **0.084** | 0.139 | 0.228 | 0.374 | 1.160 | 0.115 |
+| json (1820 B) | **0.163** | 0.312 | 1.444 | 0.598 | 0.642 | 0.325 |
+| typescript (49 B) | **0.030** | 0.038 | 0.098 | 0.264 | 0.303 | 0.046 |
 
 ## Chrome on Windows
 
 The [browser runner](browser.mjs) rotates four minified builds across 12 fresh pages per engine and corpus. Setup measures inline script execution with local code already available. The first pass starts with JavaScript. Each page runs four more warm-up passes and seven timed repeats. The table reports the median across pages using each page's median for the warm row. Timings include UTF-8 encoding and exclude network transfer, DOM layout and painting. The test parses the output outside the timer, checks source recovery and requires identical HTML across Hayasa builds.
 
-| Chrome (ms) | @warenek/hayasa@0.2.0-dev.7 | @warenek/hayasa@0.2.0-dev.8 | @warenek/hayasa@0.2.0-dev.8 (8 languages) | prismjs@1.30.0 |
+| Chrome (ms) | @warenek/hayasa@0.2.0-dev.8 | @warenek/hayasa@0.2.0-dev.9 | @warenek/hayasa@0.2.0-dev.9 (8 languages) | prismjs@1.30.0 |
 | --- | ---: | ---: | ---: | ---: |
-| 16 inputs · setup + first JS | 15.60 | 15.55 | 12.25 | 7.25 |
-| 16 inputs · setup + first pass | 49.70 | 45.80 | 43.15 | 47.85 |
-| 16 inputs · warm pass | 12.90 | 12.45 | 12.15 | 19.95 |
-| 9 inputs · setup + first JS | 23.90 | 21.80 | 19.25 | 12.90 |
-| 9 inputs · setup + first pass | 32.45 | 32.35 | 28.65 | 23.65 |
-| 9 inputs · warm pass | 3.90 | 3.50 | 3.45 | 4.45 |
+| 16 inputs · setup + first JS | 32.55 | 30.65 | 9.05 | 14.05 |
+| 16 inputs · setup + first pass | 88.65 | 87.90 | 69.85 | 84.90 |
+| 16 inputs · warm pass | 21.60 | 23.15 | 23.00 | 33.75 |
+| 9 inputs · setup + first JS | 39.60 | 39.40 | 17.40 | 19.40 |
+| 9 inputs · setup + first pass | 55.30 | 54.10 | 32.85 | 38.10 |
+| 9 inputs · warm pass | 5.65 | 6.00 | 5.65 | 6.75 |
 
-[Chrome 158.0.8127.108 measurements](dev8/browser.json) include gzip sizes of each test bundle. The eight-language Hayasa bundle used 47,594 bytes, down from 76,188 for the full catalog. Prism used 11,736 bytes without theme CSS. Prism won both first snippets and the initial nine-file batch. Hayasa won both warm workloads and the initial 16-input batch.
+[Chrome measurements](dev9/browser.json) include gzip sizes in bytes. The eight-language build uses 14,226 bytes vs 47,594 in dev.8. The full catalog uses 76,030 bytes. Prism uses 11,736 bytes without theme CSS. The timings use eager bundles. The [on-demand example](../examples/on-demand.mjs) loads 10,359 bytes initially for JavaScript and TypeScript and 15,072 bytes in total. Run `node scripts/check-split.mjs` after building to verify both budgets.
 
-## Changes since dev.7
+The focused build won all six rows in this Chrome run. In an [earlier build before splitting the script module](dev9/before-split.json), Prism won the warm nine-file pass by 0.45 ms. These differences can reverse with machine load. Compared with the full dev.8 build in the final run, the focused build used more time for the warm 16-input pass (23.00 vs 21.60 ms).
 
-- Expose a dedicated HTML renderer for each language entry.
-- Scan consecutive words, punctuation, spaces and line endings with a sticky expression. The regular scanner handles comments, templates, JSX and custom grammar hooks. The last token stays pending for context-sensitive lookahead.
-- Forward plain lexer tokens directly to the consumer. Preserve the last significant token across whitespace for member access.
-- Share equivalent opening tags within the fixed theme palette. The renderer retains no source or complete rendered output.
-- Package the embedded grammars once and use static property reads to reduce ESM initialization. Size Limit still checks the existing budgets.
+The main Node, startup and four-warm-up measurements preceded the last split of the two single-language script modules. The full Node entry and all its dependencies are byte-identical. The forty-warm-up run and final Chrome measurements use the updated archive.
+
+## Changes since dev.8
+
+- Give HTML, CSS, Rust and JSON their own imports. HTML retains embedded CSS and JavaScript.
+- Generate tag tables during packaging and omit unused packet functions from HTML imports.
+- Classify ASCII names directly and stop TypeScript detection at the first strong signal.
+- Separate the script entry so bundlers can defer the other six languages.
 
 ## Browser reproduction
 
@@ -149,7 +150,7 @@ HOLDOUT=1 WARMUPS=40 bash benchmarks/linux.sh > "$out/steady.json"
 node benchmarks/table.mjs "$out/steady.json"
 ```
 
-Run `node benchmarks/table.mjs` for the recorded aggregate. The [scorer](score.mjs) checks the original input hashes, Prism version, process counts and warm timing targets. Timing is an explicit local check, outside the normal CI suite.
+Run `node benchmarks/table.mjs benchmarks/dev8/1.json benchmarks/dev8/2.json benchmarks/dev8/3.json` for the recorded aggregate. The [scorer](score.mjs) checks the original input hashes, Prism version, process counts and warm timing targets. Timing is an explicit local check, outside the normal CI suite.
 
 ## Measurement details
 

@@ -1,5 +1,12 @@
 # Changes
 
+## 0.2.0-dev.9 · local candidate
+
+- Resolve HTML tag styles at build time and keep packet code out of HTML imports.
+- Split JavaScript and TypeScript from the other direct imports for deferred loading.
+- Detect TypeScript declarations earlier and classify simple identifiers directly.
+- Isolate CSS, HTML, JSON and Rust imports from the general language engine.
+
 ## 0.2.0-dev.8 · local candidate
 
 - Expose renderHtml on single-language imports for smaller browser bundles.
