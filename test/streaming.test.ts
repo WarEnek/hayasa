@@ -1,7 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { parse, visitParsedLines, type ParsedLine } from '../lib/core.js';
+import { parse, SugarHigh, visitParsedLines, type ParsedLine } from '../lib/core.js';
+import { tokenize } from '../lib/presets/javascript-runtime.js';
 import { decodeRuns, highlightSyntax, tokenizeCode, visitRuns } from '../src/index.js';
 import { tokenizeInWorker } from '../src/guard.js';
+
+describe('script scanner shortcuts', () => {
+  it('respects custom keyword and comment hooks on punctuation', () => {
+    const tokens = tokenize('a+b c', { keywords: new Set(['+', ' ']) });
+    expect(tokens.map(([kind]) => SugarHigh.TokenTypes[kind])).toEqual([
+      'identifier', 'keyword', 'identifier', 'keyword', 'identifier',
+    ]);
+    const custom = tokenize('n!skip!+2', {
+      onCommentStart: char => char === '!',
+      onCommentEnd: (_, char, index, _source, start) => index > start && char === '!',
+    });
+    expect(custom.map(([, value]) => value)).toEqual(['n', '!skip!', '+', '2']);
+  });
+
+  it('distinguishes regex character classes, division and unfinished expressions', () => {
+    const source = 'const Δ = /[a/]+/g; a / 2; let y = /open';
+    const tokens = tokenize(source, {});
+    expect(tokens.map(([, value]) => value).join('')).toBe(source);
+    expect(tokens.filter(([kind]) => SugarHigh.TokenTypes[kind] === 'string').map(([, value]) => value))
+      .toEqual(['/[a/]+/g']);
+    expect(tokens.filter(([, value]) => value === '/')).toHaveLength(2);
+  });
+});
 
 describe('row streaming', () => {
   it.each(['', '\n', '\r\n', '\n\n', '"a\r\nb"\n', 'x\r\r\ny\n', 'x = 1'])(

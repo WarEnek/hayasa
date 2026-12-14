@@ -33,6 +33,14 @@ describe('direct HTML', () => {
     expect(html).toContain('&amp;');
   });
 
+  it('keeps Sass selector styling separate from plain CSS whitespace', () => {
+    const content = '. name';
+    const sass = renderHtml({ content, language: 'sass', theme: 'light' });
+    const css = renderHtml({ content, language: 'css', theme: 'light' });
+    expect(sass).toContain('<span style="color:#6f42c1"> </span>');
+    expect(css).not.toContain('<span style="color:#6f42c1"> </span>');
+  });
+
   it('preserves range boundaries, source and styles across themes', () => {
     const themes: HighlightInput['theme'][] = ['dark', 'light'];
     const examples = new Map([

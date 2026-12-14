@@ -1,10 +1,11 @@
 import { documentLines, isDocument } from './document-syntax.js';
-import { display, type Grammar, type RowSource, visitLines } from './engine.js';
+import { type Grammar, visitLines } from './engine.js';
+import { display, type RowSource } from './rows.js';
 import { codeLanguage } from './language-catalog.js';
 import { paintRules } from './paint-rules.js';
 import { preset } from './presets.js';
 
-export type { SyntaxToken } from './engine.js';
+export type { SyntaxToken } from './rows.js';
 
 export function highlightSyntax(code: string, language: string, mode?: 'tokens' | 'display') {
   const visit = rowsFor(language);

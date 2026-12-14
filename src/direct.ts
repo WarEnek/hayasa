@@ -2,7 +2,7 @@ import { visitParsedLines } from '../lib/core.js';
 import * as python from '../lib/lang/python.js';
 import * as sql from '../lib/lang/sql.js';
 import { parseScript } from '../lib/presets/javascript-runtime.js';
-import { checkedRow, type RowSource } from './engine.js';
+import { checkedRow, type RowSource } from './rows.js';
 import { pythonString, sqlLiteral } from './literals.js';
 import { pythonParts, scriptParts, sqlParts } from './parts.js';
 import { refineScript } from './script-regions.js';

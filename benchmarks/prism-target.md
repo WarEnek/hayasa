@@ -6,7 +6,7 @@ Reduce the median time to render the entire [16-input corpus](README.md) to at m
 
 ## Outcome
 
-The [three suites and separate validation set](README.md) show the scope of the result. Direct HTML saved 20.8–29.8% per suite against Prism and won all 15 paired rounds. The aggregate saving across 15 process medians was 29.9%. The packet control did not meet the same goal. Prism still led on cold start and CSS. On separate non-repeated inputs, Prism led after four warm-up passes and Hayasa after 40.
+The [three suites and separate validation set](dev6.md) show the scope of the result. Direct HTML saved 20.8–29.8% per suite against Prism and won all 15 paired rounds. The aggregate saving across 15 process medians was 29.9%. The packet control did not meet the same goal. Prism still led on cold start and CSS. On separate non-repeated inputs, Prism led after four warm-up passes and Hayasa after 40.
 
 ### Investigation and verification
 

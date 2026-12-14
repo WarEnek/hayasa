@@ -1,4 +1,4 @@
-import { paintKey, syntaxPaint } from './engine.js';
+import { paintKey, syntaxPaint } from './rows.js';
 import { rowsFor } from './highlight.js';
 import type { HighlightInput } from './packet.js';
 import type { Part } from './parts.js';

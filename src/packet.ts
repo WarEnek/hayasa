@@ -1,4 +1,4 @@
-import { paintKey, syntaxPaint, type RowSource, type SyntaxToken } from './engine.js';
+import { paintKey, syntaxPaint, type RowSource, type SyntaxToken } from './rows.js';
 import type { Part } from './parts.js';
 
 export interface HighlightInput {

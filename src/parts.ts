@@ -575,7 +575,12 @@ function styleLine(id: string, tokens: readonly ParsedToken[], text: string): Pa
   const result: Part[] = [];
   for (let i = 0; i < tokens.length; i++) {
     const { type, value } = tokens[i];
-    let role = selectorRole(id, tokens, i, scope);
+    // Sass can assign a selector role even to whitespace following a dot.
+    if (id === 'css' && (type === 'space' || type === 'comment' || (!scope && type === 'sign' && value !== '%'))) {
+      result.push(tokens[i]);
+      continue;
+    }
+    let role = id === 'css' && !scope && type !== 'string' && value !== '%' ? undefined : selectorRole(id, tokens, i, scope);
     if (!role && !literalStyle.has(type)) {
       const previous = tokens[i - 1]?.value;
       role = cssName(scope, previous, value);
@@ -590,7 +595,7 @@ function styleLine(id: string, tokens: readonly ParsedToken[], text: string): Pa
     if (m) {
       result.push({ type: 'number', value: m[1] }, { type: 'operator', value: m[2] });
     } else {
-      result.push({ type: kind, value });
+      result.push(kind === type ? tokens[i] : { type: kind, value });
     }
   }
   return result;

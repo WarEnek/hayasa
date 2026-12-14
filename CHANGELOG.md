@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0-dev.7 · local candidate
+
+- Group private modules at build time to reduce native ESM startup work.
+- Reuse unchanged stylesheet tokens and streamline JavaScript classification.
+- Keep single-language entries separate from the full grammar registry.
+
 ## 0.2.0-dev.6 · local candidate
 
 - Render escaped HTML directly from lexer rows using the new /html entry.
