@@ -1,9 +1,9 @@
-import * as css from '../lib/lang/css.js';
-import * as json from '../lib/lang/json.js';
-import * as rust from '../lib/lang/rust.js';
+import * as cssGrammar from '../lib/lang/css.js';
+import * as jsonGrammar from '../lib/lang/json.js';
+import * as rustGrammar from '../lib/lang/rust.js';
 import { parse, visitParsedLines } from '../lib/core.js';
-import * as python from '../lib/lang/python.js';
-import * as sql from '../lib/lang/sql.js';
+import * as pythonGrammar from '../lib/lang/python.js';
+import * as sqlGrammar from '../lib/lang/sql.js';
 import { parseScript } from '../lib/presets/javascript-runtime.js';
 import { htmlLines } from './html.js';
 import { checkedRow, type RowSource } from './rows.js';
@@ -13,21 +13,60 @@ import { refineScript } from './script-regions.js';
 import { extendSql } from './resolver.js';
 import { sqlBatchLine } from './structured-lines.js';
 
+const css = {
+  keywords: cssGrammar.keywords,
+  onCommentStart: cssGrammar.onCommentStart,
+  onCommentEnd: cssGrammar.onCommentEnd,
+  onLiteral: cssGrammar.onLiteral,
+  tokenize: cssGrammar.tokenize,
+  word: cssGrammar.word,
+};
+
+const json = {
+  keywords: jsonGrammar.keywords,
+  onCommentStart: jsonGrammar.onCommentStart,
+  onCommentEnd: jsonGrammar.onCommentEnd,
+  keys: jsonGrammar.keys,
+};
+
+const sql = {
+  keywords: sqlGrammar.keywords,
+  onCommentStart: sqlGrammar.onCommentStart,
+  onCommentEnd: sqlGrammar.onCommentEnd,
+  caseInsensitive: sqlGrammar.caseInsensitive,
+  typeKeywords: sqlGrammar.typeKeywords,
+  onLiteral: sqlLiteral,
+};
+
+const python = {
+  keywords: pythonGrammar.keywords,
+  onCommentStart: pythonGrammar.onCommentStart,
+  onCommentEnd: pythonGrammar.onCommentEnd,
+  onLiteral: pythonString,
+};
+
+const rust = {
+  keywords: rustGrammar.keywords,
+  onCommentStart: rustGrammar.onCommentStart,
+  onCommentEnd: rustGrammar.onCommentEnd,
+  word: rustGrammar.word,
+};
+
 export const pythonRows: RowSource = (code, emit) => {
   if (!code) return emit(checkedRow(''));
-  visitParsedLines(code, { ...python, onLiteral: pythonString }, ({ value, tokens }) => {
+  visitParsedLines(code, python, ({ value, tokens }) => {
     emit(checkedRow(value, pythonParts(tokens.slice())));
   });
 };
 
-let sqlOptions: typeof sql & { onLiteral: typeof sqlLiteral } | undefined;
+let sqlReady = false;
 export const sqlRows: RowSource = (code, emit) => {
   if (!code) return emit(checkedRow(''));
-  if (!sqlOptions) {
-    sqlOptions = { ...sql, onLiteral: sqlLiteral };
-    extendSql(sqlOptions);
+  if (!sqlReady) {
+    extendSql(sql);
+    sqlReady = true;
   }
-  visitParsedLines(code, sqlOptions, ({ value, tokens }) => {
+  visitParsedLines(code, sql, ({ value, tokens }) => {
     emit(checkedRow(value, sqlBatchLine(value, sqlParts(tokens.slice(), value))));
   });
 };

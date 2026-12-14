@@ -34,3 +34,17 @@ const total = [...sizes.values()].reduce((sum, size) => sum + size, 0);
 console.log('On-demand example, gzip bytes', { initial, total });
 assert.ok(initial <= 11000, 'JS and TS entry exceeds 11 kB');
 assert.ok(total <= 16000, 'All eight languages exceed 16 kB');
+
+// Use the same eager imports, wrapper and output format as the Chrome comparison.
+const languages = ['javascript', 'typescript', 'python', 'sql', 'html', 'css', 'rust', 'json'];
+const imports = languages.map(id => "import { renderHtml as " + id + " } from '@warenek/hayasa/languages/" + id + "'");
+const contents = imports.join('\n') + '\nconst renderers = {' + languages.join(',') +
+  '}\nexport function render(input) { return renderers[input.language](input) }';
+const eager = await build({
+  stdin: { contents, resolveDir: process.cwd() },
+  bundle: true, platform: 'browser', target: 'es2022', minify: true,
+  write: false, format: 'iife', globalName: 'highlighter',
+});
+const combined = gzipSync(eager.outputFiles[0].contents).length;
+console.log('Eight languages in one bundle, gzip bytes', combined);
+assert.ok(combined <= 14200, 'Eight-language renderer exceeds 14.2 kB');

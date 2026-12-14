@@ -1,4 +1,4 @@
-import { unlink, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, unlink, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import { dark, light } from '../dist/html-tags.js';
@@ -51,6 +51,9 @@ await unlink('dist/rules.js');
 // Fold private passes into their owner while keeping shared modules external.
 const groups = {
   html: [],
+  'dialect-names': [],
+  bindings: [],
+  'document-syntax': [],
   engine: ['block-syntax', 'paint-context', 'regions', 'smcl', 'string-parser', 'wenyan',
     'jvm-names', 'language-rules', 'shell-syntax', 'tag-styles', 'token-edits'],
   resolver: ['comments'],
@@ -75,3 +78,21 @@ await Promise.all(Object.entries(groups).map(async ([entry, members]) => {
 // Resolve palette and class boundaries once, before shipping the renderer.
 await writeFile('dist/html-tags.js',
   'export const dark=' + JSON.stringify(dark) + ',light=' + JSON.stringify(light) + ';');
+
+await copyFile('src/node-render.js', 'dist/node-render.js');
+
+// A fixed-option entry has no keyword overrides, callback hooks or key pass.
+const source = await readFile('lib/presets/javascript-runtime.js', 'utf8');
+const fixed = source.replace('const customizable = true', '');
+if (fixed === source) throw Error('Missing script specialization switch');
+await build({
+  define: { customizable: 'false' },
+  stdin: { contents: fixed.replace('export function isLikelyTypeScript', 'function isLikelyTypeScript')
+    .replace('export { tokenize }', '').replace("from '../shared.js'", "from '../lib/shared.js'") },
+  outfile: 'dist/fixed-script.js', bundle: true, packages: 'external', external: ['../lib/shared.js'],
+  minify: true, format: 'esm', target: 'es2022',
+});
+for (const path of ['dist/direct-script.js', 'dist/direct.js']) {
+  const module = await readFile(path, 'utf8');
+  await writeFile(path, module.replace('../lib/presets/javascript-runtime.js', './fixed-script.js'));
+}

@@ -27,6 +27,7 @@ const sample = 'const n = 42; // 🐈\r\n"é" <b>foo</b>\n';
 const embedded = new Map([
   ['markdown', '~~~sql\nSELECT * FROM orders;\n~~~'],
   ['hurl', '~~~xml\n<root/>\n~~~'],
+  ['typescript', 'interface Page<T> { items: readonly T[] }'],
   ['rust', 'fn run(x: i32) -> bool { println!("hi"); x > 2 }'],
   ['json', '{"x": [0, true, false, null], "a": "x&y"}'],
   ['css', 'a:hover::before { color: #abc; height: 10px; }'],
@@ -83,5 +84,26 @@ for (const { id, aliases } of codeLanguages) {
       assert.deepEqual(rows?.map(row => row.map(t => t.content).join('')), content.split(/\r?\n/), id);
     }
   }
+}
+// Cover the direct and deferred Node renderers. A second call must return the
+// same escaped text, including when a previous key was evicted.
+for (const language of ['javascript', 'html', 'markdown', 'rust', 'sql', 'json', 'css']) {
+  const selected = await import('@warenek/hayasa/languages/' + language);
+  for (const n of [63, 64, 65, 32767, 32768, 32769]) {
+    const content = '<x>&\r\n🐈\n'.padEnd(n, ' ');
+    for (const theme of ['dark', 'light']) {
+      const expected = selected.renderHtml({ content, theme });
+      for (let pass = 0; pass < 2; pass++) assert.equal(renderHtml({ content, language, theme }), expected);
+    }
+  }
+}
+const json = await import('@warenek/hayasa/languages/json');
+const variations = ['\ud800', '\ufffd', '\udc00', '\r\r\n', '🐈', '\n\n'];
+for (let i = 0; i < 40; i++) variations.push(String(i));
+for (const variant of [...variations, ...variations.slice(0, 6)]) {
+  const content = JSON.stringify({ value: '<>&'.repeat(32) }) + variant;
+  const input = { content, language: 'json', theme: 'dark' };
+  assert.equal(renderHtml(input), json.renderHtml(input));
+  assert.equal(renderHtml(input), json.renderHtml(input));
 }
 console.log('Installed archive verified for all 235 language modules and 97 aliases, including 11,750 generated cases.');

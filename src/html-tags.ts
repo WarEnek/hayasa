@@ -18,11 +18,13 @@ function tags(theme: 'dark' | 'light') {
     if (fontStyle & 2) css += ';font-weight:bold';
     if (fontStyle & 4) css += ';text-decoration:underline';
     const id = css + className;
-    if (!ids.has(id)) {
-      ids.set(id, html.length);
+    let indexOfTag = ids.get(id);
+    if (indexOfTag === undefined) {
+      indexOfTag = html.length;
+      ids.set(id, indexOfTag);
       html.push('<span style="' + css + '">');
     }
-    index[key] = ids.get(id) ?? 0;
+    index[key] = indexOfTag;
   }
   return { html, index };
 }

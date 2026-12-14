@@ -16,20 +16,9 @@ console.log(tokens[0].map(token => token.content))
 
 ## HTML highlighting performance
 
-Hayasa used **31.8% less time** than Prism on a warm pass through 16 inputs in Node 22.23.2. The first row includes setup. Other rows report repeated rendering across 15 processes per engine.
+In Chrome 158 the eight-language build rendered 16 inputs in **103.40 ms** including setup and 27.35 ms on repeat. Prism took 118.40 and 46.75 ms. The eager bundles measured 14,060 and 11,736 bytes gzip respectively. The on-demand example loads 10,179 bytes initially and 14,840 in total.
 
-| Workload (ms) | Hayasa | Prism | Highlight.js | Shiki JS | Shiki WASM | Packet control |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| First JS including setup | **25.235** | 29.096 | 38.101 | 404.340 | 293.858 | 26.329 |
-| All 8 short snippets | **0.285** | 0.453 | 0.803 | 1.660 | 4.170 | 0.436 |
-| All 8 larger files | **10.819** | 16.493 | 24.685 | 53.849 | 196.872 | 15.762 |
-| All 16 inputs | **11.620** | 17.040 | 25.498 | 55.469 | 200.849 | 18.874 |
-
-In Chrome 158 the eight-language build won all six timing rows in the final comparison with Prism. The first 16-input pass including setup took 69.85 vs 84.90 ms. The warm pass took 23.00 vs 33.75 ms. Results varied across runs.
-
-The eight-language browser bundle shrank from 47.6 to 14.2 kB gzip. Prism used 11.7 kB without theme CSS. The on-demand example in the repository loads 10.36 kB for JavaScript and TypeScript first and 15.07 kB after all eight languages load.
-
-Prism led the first 16-input batch in Node and the nine-file test after four warm-up passes. Timings exclude layout and painting. Grammar coverage and styles differ. The packet control uses Hayasa's packet API. See benchmarks/README.md for Chrome results, raw measurements and reproduction steps.
+In Node 22.23.2 the first 16-input pass took 389.05 ms vs 326.07 ms for Prism. After four warm-up passes over nine files, Hayasa reused style ranges and took 0.65 ms vs 6.54 ms for Prism. These repeat measurements include cache hits. See benchmarks/README.md for methods and raw data.
 
 ## Render HTML
 
@@ -49,12 +38,16 @@ import { renderHtml } from '@warenek/hayasa/languages/javascript'
 const html = renderHtml({ content: 'let n = 42', theme: 'dark' })
 ~~~
 
+### Repeated calls in Node
+
+When Node resolves the `module-sync` condition, the HTML entry loads the general engine on demand. It retains at most 32 numeric style plans with a combined array payload of 128 KiB, plus keys and map overhead. Inputs of 64 through 32,768 UTF-16 units use a SHA-256 digest of the UTF-16LE text, language and theme as a lookup key. Source and HTML strings are never stored in the map. Each call escapes its own input. The cache is shared across calls within a module instance. Browser builds and single-language entries do not use this cache.
+
 ## Try it
 
 This is a private development package. With the archive in your project directory, run the command below. Save the example above as `example.mjs` and run `node example.mjs`.
 
 ```sh
-npm install ./warenek-hayasa-0.2.0-dev.9.tgz
+npm install ./warenek-hayasa-0.2.0-dev.10.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+ with JSON import attributes. The archive is ready to use. In a source checkout, run `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm run demo` with Node 26. Open `artifacts/hayasa-demo.html` locally. It runs offline and stays outside the npm package.

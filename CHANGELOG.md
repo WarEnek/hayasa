@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0-dev.10 · local candidate
+
+- Reuse compact style ranges across repeated Node HTML calls and defer the full catalog until needed.
+- Build a fixed-option script scanner for single-language imports while retaining JSX and TypeScript generics.
+- Check the combined size of eight browser renderers as well as the split example.
+
 ## 0.2.0-dev.9 · local candidate
 
 - Resolve HTML tag styles at build time and keep packet code out of HTML imports.
