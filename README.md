@@ -10,7 +10,7 @@ console.log(tokens[0].map(token => token.content))
 // [ 'SELECT', ' ', '1' ]
 ```
 
-- **Smaller browser bundles.** The SQL packet encoder measured 37.92 kB gzip, compared with 75.41 kB for the full encoder. Size Limit measures each import after bundling and minification.
+- **Smaller browser bundles.** The SQL packet encoder measured about 7.3 kB gzip, compared with about 75.8 kB for the full encoder. Size Limit measures each import after bundling and minification.
 - **Lower memory use.** A worker can send style ranges in a typed array. Read them directly without allocating a token object per span.
 - **Two themes.** Light and dark GitHub colors share the same source offsets. Render code as text nodes.
 
@@ -19,7 +19,7 @@ console.log(tokens[0].map(token => token.content))
 This is a private development package. With the archive in your project directory, run the command below. Save the example above as `example.mjs` and run `node example.mjs`.
 
 ```sh
-npm install ./warenek-hayasa-0.2.0-dev.4.tgz
+npm install ./warenek-hayasa-0.2.0-dev.5.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+ with JSON import attributes. The archive is ready to use. In a source checkout, run `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm run demo` with Node 26. Open `artifacts/hayasa-demo.html` locally. It runs offline and stays outside the npm package.
@@ -54,3 +54,21 @@ The guard falls back to plain text after 1,500 ms or above 262,144 UTF-16 units,
 ## Project
 
 Hayasa is a private fork of [Sugar High 2.8.0](https://github.com/huozhi/sugar-high/tree/sugar-high%402.8.0/packages/sugar-high). Read the [changelog](CHANGELOG.md), [security guidance](SECURITY.md) and [third-party notices](NOTICE.md). The remaining project code is proprietary. See CONTRIBUTING.md and RELEASING.md in the source checkout.
+
+## Editing and background work
+
+For trusted text, import `createIncrementalHighlighter` from `@warenek/hayasa/incremental`. Call `createIncrementalHighlighter('js', 'dark')` once per editor and `update(content)` after each edit. Read `reusedUnits` for the reused UTF-16 prefix and call `reset()` when switching files. The highlighter retains one source prefix and a private copy of its encoded ranges. A change inside that prefix triggers a full scan. Only simple completed JavaScript, TypeScript, Python and SQL lines qualify. Complex prefixes and other languages use ordinary tokenization. This entry includes the full catalog.
+
+For user input, create a session per view and dispose it on unmount.
+
+```js
+import { createWorkerSession } from '@warenek/hayasa/session'
+import HayasaWorker from '@warenek/hayasa/worker?worker'
+
+const session = createWorkerSession(() => new HayasaWorker())
+const result = await session.tokenize(input, { key: 'editor', priority: 1 })
+// Render the source as text if result.status === 'plain'.
+session.dispose()
+```
+
+The Vite example assumes a HighlightInput named input. A session runs one job at a time with the same limits as the guard. Higher priority runs first among waiting jobs. Equal priorities are FIFO. A new request with the same key cancels its predecessor. Active cancellation terminates the worker and discards its cache. Pass an AbortSignal via the signal option for explicit cancellation. Defaults are 32 waiting jobs and 15 seconds idle time. Set maxQueue and idleMs to suit the view. The worker keeps a single incremental highlighter for the last language and theme.

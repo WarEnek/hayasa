@@ -71,7 +71,7 @@ function perlLiteral(c: string, i: number, s: string) {
 }
 
 // The generic SQL grammar uses doubled quotes. A backslash does not end the delimiter search.
-function sqlLiteral(c: string, i: number, s: string) {
+export function sqlLiteral(c: string, i: number, s: string) {
   if (c === '\x60') {
     return matchLength(sqlIdentifier, i, s);
   }
@@ -96,7 +96,7 @@ function matchLength(pattern: RegExp, i: number, s: string) {
   return pattern.test(s) ? pattern.lastIndex - i : 0;
 }
 
-function pythonString(c: string, i: number, s: string) {
+export function pythonString(c: string, i: number, s: string) {
   if (!pythonInitial.test(c)) {
     return 0;
   }

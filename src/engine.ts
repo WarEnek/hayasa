@@ -139,7 +139,7 @@ export function streamRows(code: string, id: string, options: ParseOptions, emit
   else visitParsedLines(code, options, accept);
 }
 
-function checkedRow(text: string, parts?: Part[]): Part[] {
+export function checkedRow(text: string, parts?: Part[]): Part[] {
   if (!parts || !matchesLine(parts, text)) return [{ type: plain, value: text }];
   return parts.length > 1 && surrogatePair.test(text) ? joinSurrogates(parts) : parts;
 }

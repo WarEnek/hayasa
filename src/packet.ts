@@ -14,16 +14,15 @@ export interface HighlightPacket {
   runs: Uint32Array;
 }
 
-export function packet(content: string, theme: HighlightInput['theme'], visit: RowSource): HighlightPacket {
+export function packet(content: string, theme: HighlightInput['theme'], visit: RowSource, prefix?: HighlightPacket): HighlightPacket {
   // A run carries a five-bit index into this packet, independent of earlier requests.
-  const palette = createPalette(theme);
-  let runs = new Uint32Array(Math.max(32, Math.min(content.length >>> 2, 262144)));
-  let count = 0;
+  const palette = createPalette(theme, prefix?.styles.map(style => ({ ...style })));
+  let count = prefix?.runs.length ?? 0;
+  let runs = new Uint32Array(count + Math.max(32, Math.min(Math.ceil(content.length / 3), 393216)));
+  if (prefix) runs.set(prefix.runs);
   function emit(word: number) {
     if (count === runs.length) {
-      const next = new Uint32Array(2 * runs.length);
-      next.set(runs);
-      runs = next;
+      runs = resize(runs, 2 * runs.length);
     }
     runs[count++] = word;
   }
@@ -45,15 +44,27 @@ export function packet(content: string, theme: HighlightInput['theme'], visit: R
     }
     emit(0);
   });
-  return { styles: palette.styles, runs: runs.slice(0, count) };
+  return { styles: palette.styles, runs: count === runs.length ? runs : resize(runs, count) };
+}
+
+// Prefer moving the backing store when supported. Never expose spare capacity
+// in a transferable packet, even when the worker reuses its lexer.
+function resize(words: Uint32Array<ArrayBuffer>, size: number) {
+  const buffer = words.buffer;
+  if (words.length >= 1024 && 'transferToFixedLength' in buffer && typeof buffer.transferToFixedLength === 'function') {
+    return new Uint32Array(buffer.transferToFixedLength(size * 4));
+  }
+  if (size < words.length) return words.slice(0, size);
+  const next = new Uint32Array(size);
+  next.set(words);
+  return next;
 }
 
 const maxLength = 0x07ffffff;
-function createPalette(theme: string) {
-  const styles: HighlightPaint[] = [];
-  const byKey = new Map<Part['type'], number>();
+function createPalette(theme: string, styles: HighlightPaint[] = []) {
+  const byKey: Partial<Record<Part['type'], number>> = Object.create(null);
   function index(key: Part['type']) {
-    const known = byKey.get(key);
+    const known = byKey[key];
     if (known !== undefined) {
       return known;
     }
@@ -67,7 +78,7 @@ function createPalette(theme: string) {
         throw new Error('Too many syntax styles');
       }
     }
-    byKey.set(key, i);
+    byKey[key] = i;
     return i;
   }
   return { styles, index };

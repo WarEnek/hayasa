@@ -7,10 +7,13 @@ const budgets = [
   ['tokenizeCode', 76000],
   ['highlightSyntax', 76000],
   ['parse', 1600, 'lib/core.js'],
+  ['createIncrementalHighlighter', 77000, 'dist/incremental.js'],
+  ['createWorkerSession', 4700, 'dist/session.js'],
+  ['tokenizeCode', 9800, 'dist/languages/typescript.js'],
   ['themes', 850, 'dist/themes.js'],
-  ['tokenizeCode', 38500, 'dist/languages/javascript.js'],
-  ['tokenizeCode', 38500, 'dist/languages/python.js'],
-  ['tokenizeCode', 38500, 'dist/languages/sql.js'],
+  ['tokenizeCode', 9800, 'dist/languages/javascript.js'],
+  ['tokenizeCode', 6200, 'dist/languages/python.js'],
+  ['tokenizeCode', 8800, 'dist/languages/sql.js'],
   ['tokenizeCode', 65000, 'dist/languages/markdown.js'],
 ];
 

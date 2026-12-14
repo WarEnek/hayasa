@@ -1,10 +1,18 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.2.0-dev.4",
+  "version": "0.2.0-dev.5",
   "description": "Syntax highlighting for 235 languages with single-language imports and compact Web Worker output",
   "homepage": "https://github.com/WarEnek/hayasa#readme",
-  "bugs": { "url": "https://github.com/WarEnek/hayasa/issues" },
-  "keywords": ["syntax-highlighting", "web-worker", "code-blocks", "typescript", "sugar-high"],
+  "bugs": {
+    "url": "https://github.com/WarEnek/hayasa/issues"
+  },
+  "keywords": [
+    "syntax-highlighting",
+    "web-worker",
+    "code-blocks",
+    "typescript",
+    "sugar-high"
+  ],
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": [
@@ -65,6 +73,14 @@
     "./worker": {
       "types": "./dist/worker.d.ts",
       "default": "./dist/worker.js"
+    },
+    "./session": {
+      "types": "./dist/session.d.ts",
+      "default": "./dist/session.js"
+    },
+    "./incremental": {
+      "types": "./dist/incremental.d.ts",
+      "default": "./dist/incremental.js"
     }
   },
   "scripts": {
@@ -75,14 +91,18 @@
     "check:types": "tsc --ignoreConfig --noEmit --strict --module nodenext --target es2022 test/consumer.mts",
     "check:size": "size-limit",
     "stress": "node scripts/stress.mjs",
-    "check:pack": "node scripts/check-pack.mjs",
+    "check:pack": "node scripts/check-pack.mjs && publint artifacts/hayasa.tgz --strict && attw artifacts/hayasa.tgz --profile esm-only --quiet",
     "demo": "pnpm run build && node scripts/demo.mjs",
-    "verify": "pnpm test && pnpm run build && pnpm run check:pack && node scripts/demo.mjs"
+    "verify": "pnpm run coverage && pnpm run build && pnpm run check:pack && node scripts/demo.mjs",
+    "coverage": "vitest run --coverage --coverage.include=src/**/*.ts --coverage.include=lib/**/*.js --coverage.reporter=text --coverage.reporter=json-summary --coverage.thresholds.lines=70 --coverage.thresholds.statements=70 --coverage.thresholds.functions=82 --coverage.thresholds.branches=63"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
     "@size-limit/esbuild": "14.3.0",
     "@size-limit/file": "14.3.0",
+    "@vitest/coverage-v8": "4.1.12",
     "esbuild": "0.28.2",
+    "publint": "0.3.25",
     "size-limit": "14.3.0",
     "tm-themes": "1.12.12",
     "typescript": "6.0.2",

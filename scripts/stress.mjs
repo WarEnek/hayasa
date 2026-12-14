@@ -33,6 +33,9 @@ if (task === undefined) {
   const start = performance.now();
   const { runs, styles } = tokenizeCode({ language, content, theme: 'dark' });
   const ms = Math.round(performance.now() - start);
+  // Catch substantial throughput regressions across runner types. The
+  // separate process timeout also bounds startup and packet validation.
+  if (ms > 1000 + Number(size) * 1000) throw new Error(language + ' exceeded time budget at ' + size + ' MiB');
   const peakMiB = Math.round(process.resourceUsage().maxRSS / 1024);
   // A retained whole-file token graph previously consumed over 500 MiB
   // for the JS and SQL fixtures. Leave room for different V8 builds.

@@ -48,13 +48,7 @@ export function structuredLine(id: string, text: string, parts: Part[], index: n
   if (index === 0 && text.startsWith('#!') && hashbang.has(id)) {
     return [{ type: 'comment', value: text }];
   }
-  if (id === 'sql' && sqlBatch.test(text)) {
-    return parts.map((part) =>
-      (part.type === 'identifier' || part.type === 'class') && part.value.toLowerCase() === 'go'
-        ? { type: 'keyword', value: part.value }
-        : part,
-    );
-  }
+  if (id === 'sql') return sqlBatchLine(text, parts);
   if (id === 'matlab' && clearCommand.test(text)) {
     return parts.map((part) =>
       part.type !== 'comment' && part.value !== 'clear' && matlabName.test(part.value)
@@ -587,4 +581,15 @@ function httpLine(text: string): Part[] | undefined {
       { type: 'string', value: header[3] },
     ];
   }
+}
+
+export function sqlBatchLine(text: string, parts: Part[]): Part[] {
+  if (sqlBatch.test(text)) {
+    return parts.map((part) =>
+      (part.type === 'identifier' || part.type === 'class') && part.value.toLowerCase() === 'go'
+        ? { type: 'keyword', value: part.value }
+        : part,
+    );
+  }
+  return parts;
 }

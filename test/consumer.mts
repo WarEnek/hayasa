@@ -1,3 +1,6 @@
+import { createIncrementalHighlighter } from '@warenek/hayasa/incremental';
+import { createWorkerSession } from '@warenek/hayasa/session';
+import type { PacketResult } from '@warenek/hayasa/guard';
 import { type HighlightPacket, tokenizeCode } from '@warenek/hayasa';
 import { codeLanguage } from '@warenek/hayasa/catalog';
 import { parse, type ParseOptions } from '@warenek/hayasa/core';
@@ -61,3 +64,11 @@ visitRuns(packet, source, (line, start, end, paint) => {
   const value: string = source.slice(start, end);
   return [line, value, paint.color];
 });
+
+const incremental = createIncrementalHighlighter('js', 'dark');
+const result: HighlightPacket = incremental.update(source);
+const reused: number = incremental.reusedUnits;
+incremental.reset();
+const session = createWorkerSession(() => new Worker('worker.js'), { idleMs: 500, maxQueue: 10 });
+const pending: Promise<PacketResult> = session.tokenize({ content: source, language, theme: 'dark' }, { key: 'a', priority: 1 });
+session.dispose();

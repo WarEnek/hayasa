@@ -6,6 +6,16 @@ import { themes } from '@warenek/hayasa/themes';
 import { highlightInWorker } from '@warenek/hayasa/guard';
 import { languages } from '@warenek/hayasa/lang';
 
+for (const [entry, names] of Object.entries({
+  '': ['codeLanguage', 'codeLanguages', 'languageNames', 'highlightSyntax', 'tokenizeCode', 'decodeRuns', 'visitRuns'],
+  '/guard': ['limits', 'highlightInWorker', 'tokenizeInWorker'],
+  '/incremental': ['createIncrementalHighlighter'],
+  '/session': ['createWorkerSession'],
+})) {
+  const api = await import('@warenek/hayasa' + entry);
+  assert.deepEqual(Object.keys(api).sort(), names.sort(), entry);
+}
+
 assert.equal(typeof highlightInWorker, 'function');
 assert.ok(themes.dark.keyword !== themes.light.keyword);
 assert.equal(languageNames.length, 332);

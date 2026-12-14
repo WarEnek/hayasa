@@ -36,3 +36,5 @@ export type HighlightOptions = {
  * @return {Array<[number, string]>}
  */
 export function tokenize(code: string, options: HighlightOptions | undefined): Array<[number, string]>;
+
+export function isLikelyTypeScript(code: string): boolean;

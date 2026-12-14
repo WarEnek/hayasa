@@ -4,3 +4,4 @@ dist/
 .npmrc
 .env*
 artifacts/
+coverage/

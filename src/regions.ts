@@ -1,3 +1,4 @@
+import { refineScript, templatePunctuation } from './script-regions.js';
 import { parse } from '../lib/core.js';
 import { lispForms } from './dialect-names.js';
 import { groovyNames, kotlinNames, processNames } from './jvm-names.js';
@@ -7,6 +8,8 @@ import { nativePreset } from './embedded-presets.js';
 import { nixLines, nushellLines } from './shell-syntax.js';
 import { decorateTags } from './tag-styles.js';
 import { applyEdits, type Edit } from './token-edits.js';
+
+export { documentation } from './script-regions.js';
 
 const yamlBlock = /^( *)(?:- +)?(?:[^#:'"{}]+:\s*)?[>|](?:[1-9][+-]?|[+-][1-9]?)?\s*(?:#.*)?$/;
 const indentation = /^\s*/;
@@ -45,12 +48,7 @@ export function refineRegions(id: string, source: string[], lines: Part[][]) {
 // Keep them independent of the full cross-line region registry.
 export function refineSingleRow(id: string, text: string, parts: Part[]) {
   if (id === 'javascript' || id === 'typescript') {
-    if (text.includes('@')) {
-      const row = [parts];
-      documentation(row);
-      parts = row[0];
-    }
-    if (text.includes('\x24{')) templatePunctuation(parts);
+    return refineScript(text, parts);
   } else if (id === 'java' || id === 'c' || id === 'cpp') {
     return formatRow(text, parts, id === 'java' ? escapeSequence : formatSequence, '%');
   }
@@ -81,29 +79,6 @@ function gnStrings(source: string[], lines: Part[][]) {
   for (const [i, line] of lines.entries()) {
     if (source[i].includes('$')) {
       lines[i] = line.flatMap(gnSubstitutions);
-    }
-  }
-}
-function templatePunctuation(parts: Part[]) {
-  let depth = 0;
-  for (const p of parts) {
-    if (p.type !== 'sign') {
-      continue;
-    }
-    if (p.value === '${') {
-      depth++;
-    }
-    if (!depth) {
-      continue;
-    }
-    if (p.value === '{') {
-      depth++;
-    }
-    if (p.value === '}' || p.value === '[' || p.value === ']' || p.value === '${') {
-      p.type = 'string';
-    }
-    if (p.value === '}') {
-      depth--;
     }
   }
 }
@@ -237,23 +212,6 @@ function commentDepth(parts: Part[], open: string, initial: number) {
   }
   return depth;
 }
-const docTag = /(?:^|\s)(@[a-zA-Z][\w-]*(?:\.[\w-]+)*)(?:[ \t]+(\{[^{}]*\}))?/g;
-const docLine = /^\s*(?:\/\*\*|\*)/;
-export function documentation(lines: Part[][]) {
-  for (const [row, parts] of lines.entries()) {
-    for (let i = parts.length - 1; i >= 0; i--) {
-      const part = parts[i];
-      if (part.type !== 'comment' || !part.value.includes('@') || !docLine.test(part.value)) {
-        continue;
-      }
-      const spans = docParts(part.value);
-      if (spans) {
-        lines[row] = parts.slice(0, i).concat(spans, lines[row].slice(i + 1));
-      }
-    }
-  }
-}
-
 const nodeName = /^[\p{L}_][\p{L}\p{N}_-]*$/u;
 function kdlNodes(lines: Part[][]) {
   let depth = 0;
@@ -452,37 +410,6 @@ function embeddedParts(part: Part, language: string): Part[] {
     decorateTags(language, [result]);
   }
   return result;
-}
-
-const namedTag = /^@(?:template|param|arg|argument|typeParam|property|prop|typedef)$/;
-const documentedName = /^[ \t]+([\w$]+)\b/;
-function docParts(value: string) {
-  const spans: Part[] = [];
-  let pos = 0;
-  for (const m of value.matchAll(docTag)) {
-    const start = m.index + m[0].indexOf('@');
-    spans.push({ type: 'comment', value: value.slice(pos, start) }, { type: 'keyword', value: m[1] });
-    pos = start + m[1].length;
-    if (m[2]) {
-      const end = m.index + m[0].length;
-      spans.push({ type: 'comment', value: value.slice(pos, end - m[2].length) }, { type: 'typeName', value: m[2] });
-      pos = end;
-    }
-    if (namedTag.test(m[1])) {
-      const name = documentedName.exec(value.slice(pos));
-      if (name) {
-        spans.push(
-          { type: 'comment', value: name[0].slice(0, -name[1].length) },
-          { type: m[1] === '@typedef' ? 'typeName' : 'identifier', value: name[1] },
-        );
-        pos += name[0].length;
-      }
-    }
-  }
-  if (pos) {
-    spans.push({ type: 'comment', value: value.slice(pos) });
-    return spans;
-  }
 }
 
 const headerName = /^"([a-zA-Z][\w-]*)(:\s*)(.*)"$/;

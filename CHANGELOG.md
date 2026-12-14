@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0-dev.5 · local candidate
+
+- Split the JavaScript, TypeScript, SQL and Python browser entries.
+- Add opt-in incremental packets and a reusable worker session.
+- Check package exports, declaration resolution and coverage before release.
+
 ## 0.2.0-dev.4 · local candidate
 
 - Add an offline playground and an executable quick start.

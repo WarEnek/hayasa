@@ -45,7 +45,7 @@ jobs:
           cache: false
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm audit --audit-level moderate
-      - run: pnpm test
+      - run: pnpm run coverage
       - run: pnpm run build
       - run: node scripts/demo.mjs
       - run: pnpm run stress

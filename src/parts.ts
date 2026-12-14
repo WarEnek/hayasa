@@ -61,13 +61,13 @@ const markup = new Set(
   ),
 );
 const json = new Set(['json', 'jsonc', 'json5', 'jsonl']);
+const pythonOperators = /^[<>]+$/;
 const grammarOperators = new Map([
   ['ruby', /^(?:[!=*+%-]+|\/)$/],
   ['lua', /^[=+*/-]+$/],
   ['luau', /^[=:<>+*/-]+$/],
   ['awk', /^[<>!=+*/%^-]+$/],
   ['viml', /^[<>!=+*/%~-]+$/],
-  ['python', /^[<>]+$/],
   ['rust', /^(?::|->|\.\.=?|[<>])$/],
   ['matlab', /^[&|]+$/],
   ['gleam', /^[+*/=-]+$/],
@@ -107,10 +107,10 @@ export function decorate(
   // Each parse owns its token objects. Only copy the readonly array for local edits.
   const parts: Part[] = tokens.slice();
   if (id === 'typescript' || id === 'javascript') {
-    expressions(parts, id);
-    scriptBindings(parts, text);
-    return parts;
+    return scriptParts(id, parts, text);
   }
+  if (id === 'python') return pythonParts(parts);
+  if (id === 'sql') return sqlParts(parts, text);
   if (markup.has(id)) {
     decorateMarkup(id, parts);
   }
@@ -142,9 +142,6 @@ function finishLine(id: string, parts: Part[], text: string) {
   }
   if (id === 'wasm') {
     return instructions(parts);
-  }
-  if (id === 'sql' && text.includes('$')) {
-    return parts.flatMap(monetaryLiteral);
   }
   return parts;
 }
@@ -431,14 +428,14 @@ function expressions(parts: Part[], id: string) {
     if (typed && next?.value === '?' && after?.value === ':') {
       optionalMember(part, next, after);
     }
-    if (!declarations.has(parts[index - 2]?.value)) {
+    if (typed && !declarations.has(parts[index - 2]?.value)) {
       memberType(id, part, next, after);
     }
     primitive(id, part, next);
     if (operators && part.type === 'sign' && operator.test(part.value)) {
       part.type = 'operator';
     }
-    callName(id, part, next, after);
+    if (next?.value === '(' || id === 'rust') callName(id, part, next, after);
     expressionRole(id, parts, index, next);
     after = next;
     next = part;
@@ -735,9 +732,6 @@ function specialNames(id: string, parts: Part[], text: string) {
   if (id === 'pascal') {
     pascalNumbers(parts);
   }
-  if (id === 'sql') {
-    sqlIdentifiers(parts);
-  }
   if (id === 'nim') {
     nimCalls(parts);
   }
@@ -922,11 +916,21 @@ function scriptBindings(parts: Part[], text: string) {
   if (!(params || text.includes('const'))) {
     return;
   }
+  if (!params && !text.includes(',') && !text.includes('[') && !text.includes('{')) {
+    let binding = false;
+    for (const part of parts) {
+      if (part.type === 'space' || part.type === 'comment') continue;
+      if (binding && part.type === 'identifier') part.type = 'class';
+      binding = part.type === 'keyword' && part.value === 'const';
+    }
+    return;
+  }
   const words = parts.filter((p) => p.type !== 'space' && p.type !== 'comment');
   if (params) {
     parameterNames(words);
   }
-  for (const [i, part] of words.entries()) {
+  for (let i = 0; i < words.length; i++) {
+    const part = words[i];
     if (part.type === 'keyword' && part.value === 'const') {
       constNames(words, i + 1);
     }
@@ -1128,4 +1132,22 @@ function monetaryLiteral(p: Part): Part | Part[] {
     { type: 'sign', value: '$' },
     { type: 'number', value: p.value.slice(1) },
   ];
+}
+
+export function scriptParts(id: string, parts: Part[], text: string) {
+  expressions(parts, id);
+  scriptBindings(parts, text);
+  return parts;
+}
+
+export function pythonParts(parts: Part[]) {
+  markOperators(parts, pythonOperators);
+  expressions(parts, 'python');
+  return parts;
+}
+
+export function sqlParts(parts: Part[], text: string) {
+  sqlIdentifiers(parts);
+  expressions(parts, 'sql');
+  return text.includes('$') ? parts.flatMap(monetaryLiteral) : parts;
 }

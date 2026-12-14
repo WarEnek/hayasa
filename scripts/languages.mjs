@@ -9,9 +9,19 @@ import { languages } from '../lib/lang.js';
 
 const directory = new URL('../dist/languages/', import.meta.url);
 const native = new Set(languages.map(({ id }) => id));
+const direct = { javascript: 'javascriptRows', typescript: 'typescriptRows', python: 'pythonRows', sql: 'sqlRows' };
 await mkdir(directory);
 for (const { id } of codeLanguages) {
   if (!/^[a-z0-9_-]+$/.test(id)) throw new Error('Invalid language ID');
+  if (Object.hasOwn(direct, id)) {
+    await writeFile(new URL(id + '.js', directory), [
+      "import { bindLanguage } from '../language.js';",
+      "import { " + direct[id] + " } from '../direct.js';",
+      "export const { highlightSyntax, tokenizeCode } = bindLanguage(" + direct[id] + ");",
+      "",
+    ].join('\n'));
+    continue;
+  }
   const grammar = isDocument(id) ? documentGrammar() : isolatedGrammar(id);
   const stream = canStream(grammarFor(id));
   const paint = paintRules[id] ? '() => (' + JSON.stringify(paintRules[id]()) + ')' : 'undefined';
