@@ -4,7 +4,7 @@ Hayasa is a private fork of [Sugar High 2.8.0](https://github.com/huozhi/sugar-h
 
 ## Install
 
-For a local development build, run `pnpm install --frozen-lockfile` and `npm pack` in the checkout. In a separate project, use `npm install ./warenek-hayasa-0.2.0-dev.0.tgz` with the path to that archive. The package ships ESM and TypeScript declarations. Use a modern bundler or Node.js 22.12+ with JSON import attributes.
+For a local development build, run `pnpm install --frozen-lockfile` and `npm pack` in the checkout. In a separate project, use `npm install ./warenek-hayasa-0.2.0-dev.1.tgz` with the path to that archive. The package ships ESM and TypeScript declarations. Use a modern bundler or Node.js 22.12+ with JSON import attributes.
 
 ## Usage
 
@@ -34,6 +34,12 @@ Use text nodes to render token content. Keep the source locally when transferrin
 The general lexer emits directly into a line builder, avoiding an intermediate array of token pairs during parsing. The public tokenizer still returns pairs. Custom tokenizers feed the same builder. The TypeScript layer adds language presets, embedded regions, contextual color rules and compact worker packets. There are no runtime dependencies. After a tm-themes upgrade, run `pnpm palettes` to refresh the checked-in foreground values. The build checks them for drift.
 
 Run `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm run build` and `npm pack` from the repository root. For language changes, update the catalog and presets, then add focused tests for token meaning and source preservation. The package is configured for restricted npm access only.
+
+## Browser bundle size
+
+Use named ESM imports with a tree-shaking bundler. Importing only `decodeRuns` or `codeLanguage` from the root lets the bundler drop the highlighter. The explicit `/decode` and `/catalog` paths also work in unbundled environments. Keep the full highlighter in the worker when the main thread only needs to decode packets.
+
+The build runs `pnpm run check:size` on individual browser imports with esbuild and gzip. The checks use ES2022 output and byte limits in [scripts/check-size.mjs](scripts/check-size.mjs). Keep module initialization local to each module. A module with observable startup effects must be declared in package.json before adding it.
 
 ## Local development checks
 

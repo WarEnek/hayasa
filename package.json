@@ -1,9 +1,10 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.2.0-dev.0",
+  "version": "0.2.0-dev.1",
   "description": "Hayasa — syntax highlighting for 235 languages with compact worker output, based on Sugar High",
   "license": "UNLICENSED",
   "type": "module",
+  "sideEffects": false,
   "files": [
     "dist",
     "lib",
@@ -41,12 +42,14 @@
   },
   "scripts": {
     "test": "vitest run",
-    "build": "node scripts/palettes.mjs --check && tsc -p tsconfig.json && pnpm run check:types",
+    "build": "node scripts/palettes.mjs --check && tsc -p tsconfig.json && pnpm run check:types && pnpm run check:size",
     "prepack": "pnpm run build",
     "palettes": "node scripts/palettes.mjs",
-    "check:types": "tsc --ignoreConfig --noEmit --strict --module nodenext --target es2022 test/consumer.mts"
+    "check:types": "tsc --ignoreConfig --noEmit --strict --module nodenext --target es2022 test/consumer.mts",
+    "check:size": "node scripts/check-size.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "typescript": "6.0.2",
     "vitest": "^3.2.6",
     "tm-themes": "1.12.12"
