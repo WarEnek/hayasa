@@ -1,26 +1,37 @@
 import { unlink } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
+import { embedded } from '../dist/embedded-presets.js';
 import { languages } from '../lib/lang.js';
 
 // The high-level resolver only uses canonical IDs and grammar options.
-const native = languages.filter(lang => lang.config);
-const imports = native.map(({ id }, i) => "import * as p" + i + " from '../lib/lang/" + id + ".js'");
-const configs = native.map(({ id }, i) => "{id:'" + id + "',config:p" + i + "}");
-const contents = [
-  ...imports,
-  "import { createResolver } from './resolver.js';",
-  "import { extensions } from './rules.js';",
-  "export const preset = createResolver(extensions, [" + configs.join(',') + "]);",
-].join('\n');
+function registry(entries, includeEmbedded) {
+  const imports = ["import { createResolver } from './resolver.js';"];
+  const configs = [];
+  for (const { id, config } of entries) {
+    const name = 'p' + configs.length;
+    imports.push("import * as " + name + " from '../lib/lang/" + id + ".js';");
+    // Static property reads let esbuild skip the namespace getters.
+    const props = Object.keys(config).map(key => key + ':' + name + '.' + key);
+    configs.push("{id:'" + id + "',config:{" + props.join(',') + "}}");
+  }
+  if (includeEmbedded) {
+    imports.push("import { embedded } from './embedded-presets.js';", "import { extensions } from './rules.js';");
+    imports.push("export const preset = createResolver(extensions, [...embedded," + configs.join(',') + "]);");
+  } else {
+    imports.push("export const embedded = [" + configs.join(',') + "];",
+      "export const nativePreset = createResolver({}, embedded);");
+  }
+  return imports.join('\n');
+}
 
-// These modules are also used by embedded or direct grammars. Keep a single instance.
-const embedded = ['css', 'html', 'javascript', 'kotlin', 'php', 'python', 'ruby', 'typescript', 'sql'];
-const shared = new Map(['./resolver.js', '../lib/core.js', '../lib/shared.js', '../lib/presets/javascript-runtime.js',
-  ...embedded.map(id => '../lib/lang/' + id + '.js')].map(path => [resolve('dist', path), path]));
-await build({
-  stdin: { contents, resolveDir: 'dist' }, outfile: 'dist/presets.js',
-  bundle: true, format: 'esm', target: 'es2022', charset: 'utf8', minify: true,
+const native = languages.filter(lang => lang.config && !embedded.some(entry => entry.id === lang.id));
+// Reuse the embedded grammars in both the document and full language paths.
+// Keep the tokenizer and shared scanner outside both bundles.
+const shared = new Map(['./resolver.js', '../lib/core.js', '../lib/shared.js',
+  '../lib/presets/javascript-runtime.js'].map(path => [resolve('dist', path), path]));
+const common = {
+  bundle: true, format: 'esm', target: 'es2022', charset: 'utf8', minify: true, allowOverwrite: true,
   plugins: [{
     name: 'shared',
     setup(api) {
@@ -30,7 +41,10 @@ await build({
       });
     },
   }],
-});
+};
+await build({ ...common, stdin: { contents: registry(embedded, false), resolveDir: 'dist' }, outfile: 'dist/embedded-presets.js' });
+shared.set(resolve('dist/embedded-presets.js'), './embedded-presets.js');
+await build({ ...common, stdin: { contents: registry(native, true), resolveDir: 'dist' }, outfile: 'dist/presets.js' });
 await unlink('dist/rules.js');
 
 // Fold private passes into their owner while keeping shared modules external.

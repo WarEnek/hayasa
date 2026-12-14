@@ -1,3 +1,4 @@
+import { renderHtml } from '@warenek/hayasa/html';
 import assert from 'node:assert/strict';
 import { codeLanguages, codeLanguage, languageNames } from '@warenek/hayasa/catalog';
 import { highlightSyntax, tokenizeCode } from '@warenek/hayasa/full';
@@ -48,6 +49,7 @@ for (const { id, aliases } of codeLanguages) {
     const content = Array.from({ length: random(55) }, () => fragments[random(fragments.length)]).join('');
     const theme = i % 2 ? 'dark' : 'light';
     const packet = selected.tokenizeCode({ content, theme });
+    assert.equal(selected.renderHtml({ content, theme }), renderHtml({ content, language: id, theme }), id);
     assert.deepEqual(packet, tokenizeCode({ content, language: id, theme }), id);
     const rows = decodeRuns(packet, content);
     assert.ok(rows, id);
@@ -73,6 +75,7 @@ for (const { id, aliases } of codeLanguages) {
     for (const theme of ['dark', 'light']) {
       const packet = selected.tokenizeCode({ content, theme });
       assert.deepEqual(packet, tokenizeCode({ content, language: id, theme }), id);
+      assert.equal(selected.renderHtml({ content, theme }), renderHtml({ content, language: id, theme }), id);
       const rows = decodeRuns(packet, content);
       assert.deepEqual(rows?.map(row => row.map(t => t.content).join('')), content.split(/\r?\n/), id);
     }

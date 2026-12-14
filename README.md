@@ -10,24 +10,24 @@ console.log(tokens[0].map(token => token.content))
 // [ 'SELECT', ' ', '1' ]
 ```
 
-- **Smaller browser bundles.** The SQL packet encoder measured about 6.5 kB gzip, compared with about 75.8 kB for the full encoder. Size Limit measures each import after bundling and minification.
+- **Smaller browser bundles.** The SQL packet encoder measured about 6.4 kB gzip, compared with about 75.6 kB for the full encoder. Size Limit measures each import after bundling and minification.
 - **Lower memory use.** A worker can send style ranges in a typed array. Read them directly without allocating a token object per span.
 - **Two themes.** Light and dark GitHub colors share the same source offsets. Render code as text nodes.
 
 ## HTML highlighting performance
 
-Hayasa took **13.66 ms** to render 16 inputs after warm-up, using **22.6% less time than Prism** in this run. It had the lowest median for each of the eight larger examples and for the first JavaScript snippet including setup.
+Hayasa used **40.7% less time than Prism** on the warm 16-input workload in Node 22.23.2. The table shows median milliseconds over 15 processes per engine on a single logical CPU. The first row includes setup. Remaining rows measure repeated rendering.
 
 | Workload (ms) | Hayasa | Prism | Highlight.js | Shiki JS | Shiki WASM | Packet control |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| First JS including setup | **27.786** | 31.139 | 42.293 | 434.337 | 310.782 | 31.313 |
-| All 8 short snippets | **0.309** | 0.460 | 0.860 | 1.673 | 4.419 | 0.491 |
-| All 8 larger files | **12.344** | 17.164 | 26.076 | 59.031 | 210.595 | 17.836 |
-| All 16 inputs | **13.656** | 17.653 | 26.916 | 61.093 | 214.751 | 20.137 |
+| First JS including setup | **25.818** | 30.390 | 39.542 | 419.887 | 311.756 | 26.936 |
+| All 8 short snippets | **0.285** | 0.448 | 0.819 | 1.669 | 4.291 | 0.456 |
+| All 8 larger files | **9.996** | 16.932 | 25.532 | 58.504 | 202.597 | 16.758 |
+| All 16 inputs | **10.287** | 17.349 | 26.680 | 60.321 | 206.949 | 17.637 |
 
-Lower is faster. Node 22.23.2 on one logical CPU, three suites and 15 processes per configuration. Hayasa uses the direct HTML entry. The packet control serializes the same output through the worker packet API. Grammar coverage and styles differ across engines.
+In Chrome 158, the eight-language build rendered the same 16 inputs in 43.15 ms including setup and 12.15 ms after warm-up. Prism took 47.85 ms and 19.95 ms. Prism loaded and rendered the first short JavaScript snippet sooner (7.25 vs 12.25 ms) and had a smaller gzip bundle (11.7 vs 47.6 kB).
 
-For a one-off batch, results depend on the files. In a separate comparison including setup, Hayasa took 70.45 ms for nine source files versus 78.87 ms for Prism. Prism took 101.80 ms for the first pass over all 16 benchmark inputs versus 165.55 ms for Hayasa. See benchmarks/README.md in the repository for all runs and reproduction steps.
+Prism also won the first 16-input batch in Node and the first nine-file batch in Chrome. These measurements exclude layout and painting. Grammar coverage and styling differ. The packet control uses Hayasa's packet API. See benchmarks/README.md in the repository for raw results and reproduction steps.
 
 ## Render HTML
 
@@ -39,12 +39,20 @@ import { renderHtml } from '@warenek/hayasa/html'
 const html = renderHtml({ content: 'let n = 42', language: 'js', theme: 'dark' })
 ~~~
 
+When the language is known at build time, each of the 235 language entries exports its own renderer. This lets bundlers omit unrelated grammars.
+
+~~~js
+import { renderHtml } from '@warenek/hayasa/languages/javascript'
+
+const html = renderHtml({ content: 'let n = 42', theme: 'dark' })
+~~~
+
 ## Try it
 
 This is a private development package. With the archive in your project directory, run the command below. Save the example above as `example.mjs` and run `node example.mjs`.
 
 ```sh
-npm install ./warenek-hayasa-0.2.0-dev.7.tgz
+npm install ./warenek-hayasa-0.2.0-dev.8.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+ with JSON import attributes. The archive is ready to use. In a source checkout, run `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm run demo` with Node 26. Open `artifacts/hayasa-demo.html` locally. It runs offline and stays outside the npm package.

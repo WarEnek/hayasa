@@ -1,9 +1,14 @@
 // Non-repeated inputs reserved for validation after optimization.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+
+function fixture(file, source) {
+  const local = new URL(file, import.meta.url)
+  return readFileSync(existsSync(local) ? local : new URL(source, import.meta.url), 'utf8')
+}
 
 const files = {
-  javascript: readFileSync('shared.js', 'utf8'),
-  typescript: readFileSync('decode.ts', 'utf8'),
+  javascript: fixture('shared.js', '../lib/shared.js'),
+  typescript: fixture('decode.ts', '../src/decode.ts'),
   python: `from collections import Counter
 from pathlib import Path
 

@@ -1,5 +1,12 @@
 # Changes
 
+## 0.2.0-dev.8 · local candidate
+
+- Expose renderHtml on single-language imports for smaller browser bundles.
+- Link embedded language definitions once during packaging.
+- Scan ordinary JavaScript and TypeScript runs together, preserving markup and template boundaries.
+- Remove an intermediate scanner callback and reuse equivalent HTML opening tags.
+
 ## 0.2.0-dev.7 · local candidate
 
 - Group private modules at build time to reduce native ESM startup work.

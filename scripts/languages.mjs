@@ -16,8 +16,9 @@ for (const { id } of codeLanguages) {
   if (Object.hasOwn(direct, id)) {
     await writeFile(new URL(id + '.js', directory), [
       "import { bindLanguage } from '../language.js';",
+      "import { renderRows } from '../render-rows.js';",
       "import { " + direct[id] + " } from '../direct.js';",
-      "export const { highlightSyntax, tokenizeCode } = bindLanguage(" + direct[id] + ");",
+      bindings(direct[id]),
       "",
     ].join('\n'));
     continue;
@@ -26,15 +27,16 @@ for (const { id } of codeLanguages) {
   const stream = canStream(grammarFor(id));
   const paint = paintRules[id] ? '() => (' + JSON.stringify(paintRules[id]()) + ')' : 'undefined';
   const source = `import { bindLanguage } from '../language.js';
+import { renderRows } from '../render-rows.js';
 import { ${stream ? 'streamRows' : 'visitLines'} } from '../engine.js';
 ${grammar.imports}
 const grammar = {
   id: ${JSON.stringify(id)}, paint: ${paint},
   ${grammar.options}
 };
-export const { highlightSyntax, tokenizeCode } = bindLanguage((code, emit) =>
-  ${stream ? 'streamRows(code, grammar.id, grammar.preset(grammar.id), emit)' : 'visitLines(code, grammar, emit)'}
-);
+const visit = (code, emit) =>
+  ${stream ? 'streamRows(code, grammar.id, grammar.preset(grammar.id), emit)' : 'visitLines(code, grammar, emit)'};
+${bindings('visit')}
 `;
   await writeFile(new URL(id + '.js', directory), source);
 }
@@ -43,7 +45,16 @@ await writeFile(new URL('../language-entry.d.ts', directory), `import type { bin
 type Language = ReturnType<typeof bindLanguage>;
 export declare const highlightSyntax: Language['highlightSyntax'];
 export declare const tokenizeCode: Language['tokenizeCode'];
+export declare function renderHtml(input: Parameters<Language['tokenizeCode']>[0]): string;
 `);
+
+// A separate binding keeps HTML formatting out of packet-only imports.
+function bindings(visit) {
+  return [
+    "export const { highlightSyntax, tokenizeCode } = bindLanguage(" + visit + ");",
+    "export function renderHtml({ content, theme }) { return renderRows(content, theme, " + visit + "); }",
+  ].join('\n');
+}
 
 // Fences can select any language. Keep all lexical presets but only the
 // document's own context paint table, matching the full renderer.

@@ -10,7 +10,7 @@ import type { LanguageName } from '@warenek/hayasa/sugar-high';
 import { highlightSyntax } from '@warenek/hayasa/full';
 import { highlightInWorker, tokenizeInWorker } from '@warenek/hayasa/guard';
 import { themes } from '@warenek/hayasa/themes';
-import { tokenizeCode as sql } from '@warenek/hayasa/languages/sql';
+import { renderHtml as renderSql, tokenizeCode as sql } from '@warenek/hayasa/languages/sql';
 // Exercise the published declarations through package exports, including
 // every low-level language module, without skipLibCheck.
 
@@ -75,3 +75,5 @@ const pending: Promise<PacketResult> = session.tokenize({ content: source, langu
 session.dispose();
 
 const html: string = renderHtml({ content: source, language, theme: 'dark' });
+
+const sqlHtml: string = renderSql({ content: 'SELECT 1', theme: 'dark' });

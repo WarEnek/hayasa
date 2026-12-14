@@ -5,6 +5,33 @@ import { decodeRuns, highlightSyntax, tokenizeCode, visitRuns } from '../src/ind
 import { tokenizeInWorker } from '../src/guard.js';
 
 describe('script scanner shortcuts', () => {
+  it('preserves spaces, line endings and the token pending at EOF', () => {
+    const result = tokenize('a   + b\r\n  c', {});
+    expect(result.map(([, value]) => value)).toEqual(['a', ' ', '  ', '+', ' ', 'b', '\r\n', '  ', 'c']);
+    expect(result.map(([type]) => SugarHigh.TokenTypes[type])).toEqual([
+      'identifier', 'space', 'space', 'sign', 'space', 'identifier', 'break', 'space', 'identifier',
+    ]);
+  });
+
+  it('keeps tag and type argument lookahead after ordinary runs', () => {
+    const source = 'let v = pair<Map, X>(id); return <a title="a">{x + 2}</a>';
+    const tokens = tokenize(source, {});
+    expect(tokens.map(([, value]) => value).join('')).toBe(source);
+    expect(tokens.filter(([type]) => SugarHigh.TokenTypes[type] === 'entity').map(([, value]) => value))
+      .toEqual(['a', 'a']);
+    expect(tokens.filter(([type]) => SugarHigh.TokenTypes[type] === 'class').map(([, value]) => value))
+      .toEqual(['Map', 'X', '2']);
+  });
+
+  it('keeps property context across whitespace but resets it on comments', () => {
+    const parsed = parse('obj. \r\nmember obj./*x*/name', {
+      onCommentStart: (c, next) => c === '/' && next === '*',
+      onCommentEnd: (prev, c) => prev === '*' && c === '/',
+    });
+    expect(parsed.lines[1].tokens[0]).toEqual({ type: 'property', value: 'member' });
+    expect(parsed.lines[1].tokens.at(-1)).toEqual({ type: 'identifier', value: 'name' });
+  });
+
   it('respects custom keyword and comment hooks on punctuation', () => {
     const tokens = tokenize('a+b c', { keywords: new Set(['+', ' ']) });
     expect(tokens.map(([kind]) => SugarHigh.TokenTypes[kind])).toEqual([
