@@ -1,6 +1,5 @@
 import { parse } from '../lib/core.js';
-import dark from 'tm-themes/themes/github-dark.json' with { type: 'json' };
-import light from 'tm-themes/themes/github-light.json' with { type: 'json' };
+import palettes from './palettes.json' with { type: 'json' };
 import { cairoBlocks, delimitedRows } from './block-syntax.js';
 import { documentLines, isDocument } from './document-syntax.js';
 import { htmlLines } from './html.js';
@@ -14,7 +13,6 @@ import { stringParser } from './string-parser.js';
 import { structuredLine } from './structured-lines.js';
 import { wenyanLines } from './wenyan.js';
 
-const palettes = { dark: palette(dark), light: palette(light) };
 const docLanguages = new Set(['typescript', 'javascript', 'jsx', 'tsx', 'codeql']);
 const numericSegment = /^\d+(?:\.\d+)?$/;
 const numeric = /^\d/;
@@ -80,7 +78,10 @@ export function highlightLines(code: string, id: string | undefined): Part[][] {
   }
   return source.map((text, index) => {
     const parts = lines[index];
-    return parts && matchesLine(parts, text) ? parts : [{ type: plain, value: text }];
+    if (!parts || !matchesLine(parts, text)) {
+      return [{ type: plain, value: text }];
+    }
+    return parts.length > 1 && surrogatePair.test(text) ? joinSurrogates(parts) : parts;
   });
 }
 
@@ -100,6 +101,24 @@ export function paintKey({ type, value, paint }: Part) {
 export function syntaxPaint(key: Part['type'], theme: string) {
   const colors = theme === 'dark' ? palettes.dark : palettes.light;
   return { color: colors[key], className: classification(key), fontStyle: fontStyles.get(key) };
+}
+
+// Some presets classify UTF-16 code units separately. Never put the two
+// halves of a scalar in different DOM nodes, even when their styles differ.
+const surrogatePair = /[\uD800-\uDBFF][\uDC00-\uDFFF]/;
+function joinSurrogates(parts: Part[]) {
+  const result: Part[] = [];
+  for (const part of parts) {
+    let value = part.value;
+    if (!value) continue;
+    const previous = result.at(-1);
+    if (previous && /^[\uDC00-\uDFFF]/.test(value) && /[\uD800-\uDBFF]$/.test(previous.value)) {
+      result[result.length - 1] = { ...previous, value: previous.value + value[0] };
+      value = value.slice(1);
+    }
+    if (value) result.push(value === part.value ? part : { ...part, value });
+  }
+  return result;
 }
 
 function matchesLine(parts: Part[], text: string) {
@@ -262,72 +281,6 @@ function classification(type: Part['type']): SyntaxToken['className'] {
     return 'hljs-number';
   }
   return undefined;
-}
-
-interface Theme {
-  colors: { 'editor.foreground': string };
-  tokenColors: { scope?: string | string[]; settings: { foreground?: string } }[];
-}
-function palette(theme: Theme) {
-  const base = theme.colors['editor.foreground'];
-  function color(scope: string) {
-    return (
-      theme.tokenColors.find((rule) =>
-        typeof rule.scope === 'string' ? rule.scope === scope : rule.scope?.includes(scope),
-      )?.settings.foreground ?? base
-    );
-  }
-  return {
-    plainNumber: base,
-    operatorNumber: color('keyword'),
-    stringNumber: color('string'),
-    strongEntity: color('entity'),
-    strongKeyword: color('keyword'),
-    constantLink: color('constant'),
-    keywordLink: color('keyword'),
-    deletion: color('invalid.illegal'),
-    pattern: color('string.regexp'),
-    number: color('constant'),
-    keyword: color('keyword'),
-    heading: color('constant'),
-    link: color('string.other.link'),
-    quote: color('entity.name.tag'),
-    encoded: color('constant'),
-    controlWord: color('constant'),
-    implicitKeyword: base,
-    declarationKeyword: color('entity'),
-    linkTarget: color('entity'),
-    bold: base,
-    italic: base,
-    function: color('entity'),
-    typeName: color('entity'),
-    attribute: color('entity'),
-    componentTag: color('constant'),
-    destination: base,
-    linkQuote: color('string'),
-    interpolation: base,
-    invalidEscape: color('invalid.illegal'),
-    invalid: color('invalid.illegal'),
-    tagDelimiter: base,
-    iri: color('entity'),
-    operator: color('keyword'),
-    added: color('entity.name.tag'),
-    removed: color('keyword'),
-    key: color('constant'),
-    selector: color('entity.name.tag'),
-    yamlKey: color('entity.name.tag'),
-    variable: color('variable'),
-    string: color('string'),
-    comment: color('comment'),
-    property: color('meta.property-name'),
-    class: color('constant'),
-    entity: color('entity.name.tag'),
-    identifier: base,
-    sign: base,
-    space: base,
-    break: base,
-    jsxliterals: base,
-  };
 }
 
 function hurlPayload(format: string, source: string[], lines: Part[][], start: number, i: number) {

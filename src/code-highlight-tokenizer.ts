@@ -1,16 +1,21 @@
-import { highlightLines, paintKey, syntaxPaint } from './highlight.js';
+import { highlightLines, paintKey, syntaxPaint, type SyntaxToken } from './highlight.js';
 import { codeLanguage } from './language-catalog.js';
 import type { Part } from './parts.js';
-import type { SyntaxToken } from './highlight.js';
 
 export interface HighlightInput {
   content: string;
   language: string;
   theme: 'light' | 'dark';
 }
+
 export type HighlightPaint = Pick<SyntaxToken, 'color' | 'className' | 'fontStyle'>;
 
-export function tokenizeCode({ content, language, theme }: HighlightInput) {
+export interface HighlightPacket {
+  styles: HighlightPaint[];
+  runs: Uint32Array;
+}
+
+export function tokenizeCode({ content, language, theme }: HighlightInput): HighlightPacket {
   const id = codeLanguage(language);
   if (!id) {
     return { styles: [], runs: new Uint32Array() };

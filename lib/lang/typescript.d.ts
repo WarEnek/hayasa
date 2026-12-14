@@ -1,1 +1,1 @@
-export function tokenize(code: any, options: any): [number, string][];
+export function tokenize(code: string, options: import('../core.js').ParseOptions): [number, string][];

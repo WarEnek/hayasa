@@ -1,0 +1,49 @@
+// Exercise the published declarations through package exports, including
+// every low-level language module, without skipLibCheck.
+import { type HighlightPacket, tokenizeCode } from '@warenek/hayasa';
+import { codeLanguage } from '@warenek/hayasa/catalog';
+import { parse, type ParseOptions } from '@warenek/hayasa/core';
+import { decodeRuns } from '@warenek/hayasa/decode';
+import type { LanguageName } from '@warenek/hayasa/sugar-high';
+
+const presets = {
+  c: import('@warenek/hayasa/lang/c'),
+  cpp: import('@warenek/hayasa/lang/cpp'),
+  csharp: import('@warenek/hayasa/lang/csharp'),
+  css: import('@warenek/hayasa/lang/css'),
+  diff: import('@warenek/hayasa/lang/diff'),
+  dockerfile: import('@warenek/hayasa/lang/dockerfile'),
+  elixir: import('@warenek/hayasa/lang/elixir'),
+  glsl: import('@warenek/hayasa/lang/glsl'),
+  go: import('@warenek/hayasa/lang/go'),
+  graphql: import('@warenek/hayasa/lang/graphql'),
+  hcl: import('@warenek/hayasa/lang/hcl'),
+  html: import('@warenek/hayasa/lang/html'),
+  java: import('@warenek/hayasa/lang/java'),
+  javascript: import('@warenek/hayasa/lang/javascript'),
+  json: import('@warenek/hayasa/lang/json'),
+  kotlin: import('@warenek/hayasa/lang/kotlin'),
+  lua: import('@warenek/hayasa/lang/lua'),
+  markdown: import('@warenek/hayasa/lang/markdown'),
+  php: import('@warenek/hayasa/lang/php'),
+  plaintext: import('@warenek/hayasa/lang/plaintext'),
+  powershell: import('@warenek/hayasa/lang/powershell'),
+  python: import('@warenek/hayasa/lang/python'),
+  ruby: import('@warenek/hayasa/lang/ruby'),
+  rust: import('@warenek/hayasa/lang/rust'),
+  shell: import('@warenek/hayasa/lang/shell'),
+  sql: import('@warenek/hayasa/lang/sql'),
+  svelte: import('@warenek/hayasa/lang/svelte'),
+  swift: import('@warenek/hayasa/lang/swift'),
+  toml: import('@warenek/hayasa/lang/toml'),
+  typescript: import('@warenek/hayasa/lang/typescript'),
+  vue: import('@warenek/hayasa/lang/vue'),
+  yaml: import('@warenek/hayasa/lang/yaml'),
+  zig: import('@warenek/hayasa/lang/zig'),
+} satisfies Record<LanguageName, Promise<ParseOptions>>;
+
+const source = 'const x = 1';
+parse(source, await presets.javascript);
+const language = codeLanguage('js') ?? 'javascript';
+const packet: HighlightPacket = tokenizeCode({ content: source, language, theme: 'dark' });
+decodeRuns(packet, source);

@@ -99,6 +99,7 @@ export type ParseOptions = {
   onLiteral?: (curr: string, index: number, code: string) => number | null | undefined
   /** Separator after a key; the word or quoted string before it is a property. */
   keys?: ':' | '='
+  templateStrings?: boolean
   jsx?: boolean
   regex?: boolean
   caseInsensitive?: boolean

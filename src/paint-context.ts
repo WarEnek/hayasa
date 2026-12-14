@@ -34,7 +34,8 @@ export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePa
     const { atoms: row, text } = lexemes(line, state);
     const view: View = { row, i: 0, context: lineContext(row, state, text) };
     let changed = false;
-    for (const [j, atom] of row.entries()) {
+    for (let j = 0; j < row.length; j++) {
+      const atom = row[j];
       const options = rules.get(atom.type);
       if (!options || literalEscape(id, line[atom.index]) || (protectComments && atom.type === 'comment')) {
         continue;
@@ -118,7 +119,8 @@ function matches(rule: Rule, view: View) {
 function splitPaint(parts: Part[], row: Lexeme[], basePaint: BasePaint) {
   const result: Part[] = [];
   let i = 0;
-  for (const [index, part] of parts.entries()) {
+  for (let index = 0; index < parts.length; index++) {
+    const part = parts[index];
     let cursor = 0;
     const paint = basePaint(part);
     while (i < row.length && row[i].index === index) {
@@ -217,22 +219,25 @@ function wordPattern(part: Part) {
 function lexemes(parts: Part[], state: Context) {
   const atoms: Lexeme[] = [];
   const local: RowState = { owners: [], quote: '', previous: '', field: '', text: '' };
-  for (const [index, part] of parts.entries()) {
+  for (let index = 0; index < parts.length; index++) {
+    const part = parts[index];
     const pattern = wordPattern(part);
     pattern.lastIndex = 0;
     let match = pattern.exec(part.value);
     while (match) {
       const value = match[0];
+      const isName = letter.test(value);
       const structural = part.type !== 'comment' && part.type !== 'string';
-      updateLocal(local, value);
-      if (structural) {
-        popScope(state, value);
+      if (!isName) {
+        updateLocal(local, value);
+        if (structural) popScope(state, value);
       }
       atoms.push(createLexeme(state, local, { value, offset: match.index, index, type: part.type }));
-      if (letter.test(value)) {
+      if (isName) {
         local.previous = value.toLowerCase();
+      } else if (structural) {
+        pushScope(state, atoms);
       }
-      pushScope(state, atoms);
       match = pattern.exec(part.value);
     }
     local.text += part.value;
@@ -241,6 +246,7 @@ function lexemes(parts: Part[], state: Context) {
 }
 type Position = Pick<Lexeme, 'value' | 'offset' | 'index' | 'type'>;
 function createLexeme(state: Context, local: RowState, { value, offset, index, type }: Position): Lexeme {
+  const depth = state.brackets.length;
   return {
     value,
     type,
@@ -248,18 +254,18 @@ function createLexeme(state: Context, local: RowState, { value, offset, index, t
     start: local.text.length + offset,
     offset: offset,
     index,
-    scope: state.brackets.at(-1) ?? 'root',
-    block: state.blocks.at(-1) ?? 'root',
-    outer: state.brackets.at(-2) ?? 'root',
+    scope: depth ? state.brackets[depth - 1] : 'root',
+    block: depth ? state.blocks[depth - 1] : 'root',
+    outer: depth > 1 ? state.brackets[depth - 2] : 'root',
     quote: local.quote,
-    owner: local.owners.at(-1) ?? '',
+    owner: local.owners.length ? local.owners[local.owners.length - 1] : '',
     field: local.field,
     previousName: local.previous,
   };
 }
 function pushScope(state: Context, row: Lexeme[]) {
   const p = row[row.length - 1];
-  if (p.type !== 'comment' && p.type !== 'string' && separators.has(p.value)) {
+  if (separators.has(p.value)) {
     state.brackets.push(p.value);
     state.blocks.push(row[0].value.toLowerCase());
   }

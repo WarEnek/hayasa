@@ -4,17 +4,18 @@ Hayasa is a private fork of [Sugar High 2.8.0](https://github.com/huozhi/sugar-h
 
 ## Install
 
-Use the tarball from the private GitHub release with `npm install ./warenek-hayasa-0.1.0.tgz`. Once the restricted package is available to your npm account, use `npm install @warenek/hayasa@0.1.0`. The package ships ESM and TypeScript declarations. Use a modern bundler or Node.js 22.12+ with JSON import attributes.
+For a local development build, run `pnpm install --frozen-lockfile` and `npm pack` in the checkout. In a separate project, use `npm install ./warenek-hayasa-0.2.0-dev.0.tgz` with the path to that archive. The package ships ESM and TypeScript declarations. Use a modern bundler or Node.js 22.12+ with JSON import attributes.
 
 ## Usage
 
 ```ts
-import { codeLanguage, highlightSyntax, tokenizeCode } from '@warenek/hayasa'
+import { codeLanguage, decodeRuns, highlightSyntax, tokenizeCode } from '@warenek/hayasa'
 
 const content = 'const total: number = 42'
 const language = codeLanguage('ts') ?? 'typescript'
 const { tokens } = highlightSyntax(content, language, 'display')
-const { styles, runs } = tokenizeCode({ content, language, theme: 'dark' })
+const packet = tokenizeCode({ content, language, theme: 'dark' })
+const rows = decodeRuns(packet, content)
 ```
 
 Use text nodes to render token content. Keep the source locally when transferring the worker packet. The caller owns scheduling, caching and UI rendering.
@@ -24,15 +25,23 @@ Use text nodes to render token content. Keep the source locally when transferrin
 - `codeLanguages`, `languageNames` and `codeLanguage(name)` expose the [catalog](src/languages.json). Names are case-sensitive. Unknown names resolve to undefined.
 - `highlightSyntax(source, language, mode)` returns rows of tokens with UTF-16 offsets, light foreground and a dark CSS variable. The default mode preserves token boundaries. Display mode merges adjacent equivalent styles. Unknown languages retain plain text.
 - `tokenizeCode({ content, language, theme })` returns a palette and a Uint32Array. A zero word ends a line. For other words, `word >>> 5` gives UTF-16 length and `word & 31` selects a style. Consume line endings from the original source. Unknown languages return empty arrays.
+- `decodeRuns(packet, source)` reconstructs styled rows with UTF-16 offsets. An empty packet means unsupported language. Invalid lengths, color values, palette indices and line boundaries return undefined. Pair each packet with its exact source revision. A packet cannot detect all edits that preserve length.
+- Import catalog helpers from `@warenek/hayasa/catalog` or `decodeRuns` from `@warenek/hayasa/decode` to keep the parser out of the main thread. The catalog and its alias arrays are read-only.
 - `@warenek/hayasa/core` exposes the low-level parser, tokenizer and renderer. The `/lang`, `/lang/*` and `/sugar-high` entry points retain the upstream presets and HTML API. Use the root entry point for the full catalog.
 
 ## Architecture and development
 
-The general lexer emits directly into a line builder, avoiding an intermediate array of token pairs during parsing. The public tokenizer still returns pairs. Custom tokenizers feed the same builder. The TypeScript layer adds language presets, embedded regions, contextual color rules and compact worker packets. Only tm-themes is required at runtime.
+The general lexer emits directly into a line builder, avoiding an intermediate array of token pairs during parsing. The public tokenizer still returns pairs. Custom tokenizers feed the same builder. The TypeScript layer adds language presets, embedded regions, contextual color rules and compact worker packets. There are no runtime dependencies. After a tm-themes upgrade, run `pnpm palettes` to refresh the checked-in foreground values. The build checks them for drift.
 
 Run `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm run build` and `npm pack` from the repository root. For language changes, update the catalog and presets, then add focused tests for token meaning and source preservation. The package is configured for restricted npm access only.
 
-## Local measurements
+## Local development checks
+
+The development build preserved light and dark packets for 1,944 inputs compared with Hayasa 0.1.0. Two examples had updated raw token boundaries to keep UTF-16 surrogate pairs intact. Display tokens matched in both. A separate 11,750 generated inputs exercised reconstruction, offsets and Unicode across the catalog. These checks measure source fidelity and compatibility. They cannot establish syntax correctness for arbitrary input.
+
+Three local Chrome 158 sessions compared worker packet creation with 0.1.0 using 18 alternating rounds per session. For the 303-file corpus the median time dropped by 3.3–4.8% across sessions. Results for the 235-example catalog varied in direction. The minified packet entry fell from 79,146 to 75,567 bytes gzip. Measurements exclude DOM rendering and worker transport.
+
+## Historical measurements for 0.1.0
 
 Chrome 158 on Windows, warmed renderer, 18 timed rounds in rotating order after three warm-ups. Median milliseconds per corpus. Catalog rounds average three passes. The baseline is Sugar High 2.8.0 with the existing application rules. Parse timings use the language presets directly. Packet timings include contextual coloring and encoding for dark mode. They exclude transport and DOM rendering.
 

@@ -1,7 +1,7 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.1.0",
-  "description": "Hayasa \u2014 syntax highlighting for 235 languages with compact worker output, based on Sugar High",
+  "version": "0.2.0-dev.0",
+  "description": "Hayasa — syntax highlighting for 235 languages with compact worker output, based on Sugar High",
   "license": "UNLICENSED",
   "type": "module",
   "files": [
@@ -29,19 +29,27 @@
     "./sugar-high": {
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
+    },
+    "./catalog": {
+      "types": "./dist/language-catalog.d.ts",
+      "default": "./dist/language-catalog.js"
+    },
+    "./decode": {
+      "types": "./dist/decode.d.ts",
+      "default": "./dist/decode.js"
     }
   },
   "scripts": {
     "test": "vitest run",
-    "build": "tsc -p tsconfig.json",
-    "prepack": "pnpm run build"
-  },
-  "dependencies": {
-    "tm-themes": "1.12.12"
+    "build": "node scripts/palettes.mjs --check && tsc -p tsconfig.json && pnpm run check:types",
+    "prepack": "pnpm run build",
+    "palettes": "node scripts/palettes.mjs",
+    "check:types": "tsc --ignoreConfig --noEmit --strict --module nodenext --target es2022 test/consumer.mts"
   },
   "devDependencies": {
     "typescript": "6.0.2",
-    "vitest": "^3.2.6"
+    "vitest": "^3.2.6",
+    "tm-themes": "1.12.12"
   },
   "repository": {
     "type": "git",
