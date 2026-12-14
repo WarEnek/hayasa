@@ -21,6 +21,8 @@ Measured on December 14, 2026 with Node 22.23.2 on Ubuntu 24.04 under WSL2, Inte
 
 The five warm corpus medians ranged from 14.9 to 22.8 ms for Hayasa and 15.9 to 17.1 ms for Prism. The ranges overlap. These synthetic samples represent repeated code patterns across eight languages. Results can vary with input, processor and runtime.
 
+See the [open performance task](prism-target.md) for the gap to Prism, profiling priorities and acceptance criteria.
+
 ## How to reproduce
 
 Build the archive from the repository root using Node 26 and the pinned pnpm version.
