@@ -1,7 +1,10 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.2.0-dev.3",
-  "description": "Hayasa — syntax highlighting for 235 languages with compact worker output, based on Sugar High",
+  "version": "0.2.0-dev.4",
+  "description": "Syntax highlighting for 235 languages with single-language imports and compact Web Worker output",
+  "homepage": "https://github.com/WarEnek/hayasa#readme",
+  "bugs": { "url": "https://github.com/WarEnek/hayasa/issues" },
+  "keywords": ["syntax-highlighting", "web-worker", "code-blocks", "typescript", "sugar-high"],
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": [
@@ -10,7 +13,9 @@
   "files": [
     "dist",
     "lib",
-    "NOTICE.md"
+    "NOTICE.md",
+    "CHANGELOG.md",
+    "SECURITY.md"
   ],
   "exports": {
     ".": {
@@ -71,11 +76,13 @@
     "check:size": "size-limit",
     "stress": "node scripts/stress.mjs",
     "check:pack": "node scripts/check-pack.mjs",
-    "verify": "pnpm test && pnpm run build && pnpm run check:pack"
+    "demo": "pnpm run build && node scripts/demo.mjs",
+    "verify": "pnpm test && pnpm run build && pnpm run check:pack && node scripts/demo.mjs"
   },
   "devDependencies": {
     "@size-limit/esbuild": "14.3.0",
     "@size-limit/file": "14.3.0",
+    "esbuild": "0.28.2",
     "size-limit": "14.3.0",
     "tm-themes": "1.12.12",
     "typescript": "6.0.2",

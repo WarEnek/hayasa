@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0-dev.4 · local candidate
+
+- Add an offline playground and an executable quick start.
+- Include security guidance and the changelog in the archive. Check release notes and documentation links before staging.
+- The runtime API is unchanged. Existing dev.3 callers need no migration.
+
 ## 0.2.0-dev.3 · local candidate
 
 - Stream completed rows in JavaScript, TypeScript, SQL, JSON, Python, Rust, C#, C, C++ and Java. Preserve lexical state and keep the full path for cross-line post-processing.

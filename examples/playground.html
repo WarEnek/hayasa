@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' blob:; worker-src blob:">
+<title>Hayasa · Syntax playground</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101518;color:#ecf3f0;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1180px;margin:6vh auto;padding:24px}header,nav,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,footer{justify-content:space-between}strong{font-size:23px;letter-spacing:-1px}strong:before{content:'✳';color:#9be6b7;margin-right:10px}
+small,footer,label{font-size:13px;color:#a9bfba}small{border:1px solid #435650;padding:4px 12px;border-radius:20px}
+h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.05em;line-height:1.1;margin:50px 0 12px}p{color:#b1c4bf;margin:0 0 32px}
+button,select{font:inherit;background:#222d30;color:#effbf5;border:1px solid #405150;padding:9px 15px;border-radius:8px;cursor:pointer}
+button{color:#a5efc4}button:hover{background:#32423e}label{display:flex;align-items:center;gap:10px}nav label{font-size:15px}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:22px 0}
+article{min-width:0;background:#182124;border:1px solid #344243;border-radius:12px;overflow:hidden}
+h2{font:600 12px system-ui;letter-spacing:.1em;text-transform:uppercase;margin:0;padding:15px 20px;color:#b3c7c3;border-bottom:1px solid #344243}
+textarea,pre{display:block;width:100%;height:clamp(270px,38vh,480px);margin:0;padding:20px;border:0;resize:none;overflow:auto;font:15px/1.75 Consolas,monospace;white-space:pre;tab-size:2}
+textarea{background:#131a1d;color:#e7efec}pre{background:#0d1117;color:#e6edf3}pre.light{background:white;color:#24292e}
+:focus-visible{outline:2px solid #95e6b9;outline-offset:-3px}output{color:#a5efc4}
+@media(max-width:760px){section{grid-template-columns:1fr}main{margin:auto;padding:16px}pre,textarea{height:230px}h1{margin-top:30px}}
+</style>
+<main>
+<header><strong>Hayasa</strong><small>Offline playground</small></header>
+<h1>Try syntax highlighting</h1>
+<p>Edit the source or choose a language and load its example. Your code stays in this tab.</p>
+<nav aria-label="Preview controls">
+<label>Language <select id="language"></select></label>
+<label>Preview <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+<button type="button" id="sample">Load example</button>
+</nav>
+<section>
+<article><h2><label for="source">Source code</label></h2><textarea id="source" wrap="off" spellcheck="false"></textarea></article>
+<article><h2>Highlighted output</h2><pre id="preview" aria-label="Highlighted output" tabindex="0"></pre></article>
+</section>
+<footer><output id="status" aria-live="polite"></output><span id="catalog"></span></footer>
+</main>
+<script>/* playground */</script>
+</html>

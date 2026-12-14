@@ -47,6 +47,7 @@ jobs:
       - run: pnpm audit --audit-level moderate
       - run: pnpm test
       - run: pnpm run build
+      - run: node scripts/demo.mjs
       - run: pnpm run stress
 
   build:

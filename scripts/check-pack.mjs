@@ -35,15 +35,30 @@ try {
   assert.ok(archive.size <= 180000, 'Tarball exceeds 180 kB');
   const files = new Set(archive.files.map(file => file.path));
   for (const file of files) {
-    assert.match(file, /^(?:package\.json|README\.md|NOTICE\.md|(?:lib|dist)\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:js|d\.ts)|dist\/(?:languages|palettes)\.json)$/);
+    assert.match(file, /^(?:package\.json|README\.md|NOTICE\.md|SECURITY\.md|CHANGELOG\.md|(?:lib|dist)\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:js|d\.ts)|dist\/(?:languages|palettes)\.json)$/);
   }
   for (const file of ['NOTICE.md', 'README.md', 'dist/worker.js', 'dist/index.d.ts']) assert.ok(files.has(file), file);
+  const readme = readFileSync('README.md', 'utf8');
+  assert.ok(readme.includes('npm install ./' + archive.filename), 'README installation command is stale');
+  const sample = readFileSync('examples/quickstart.mjs', 'utf8');
+  assert.ok(readme.includes(sample.trim()), 'README and quick start differ');
+  const changes = readFileSync('CHANGELOG.md', 'utf8');
+  assert.equal(changes.match(/^## (\S+)/m)?.[1], archive.version, 'Missing release notes');
+  for (const doc of ['README.md', 'CHANGELOG.md', 'SECURITY.md', 'NOTICE.md']) {
+    assert.ok(files.has(doc), doc);
+    for (const [, target] of readFileSync(doc, 'utf8').matchAll(/\]\(([^)#\s]+)/g)) {
+      if (!target.startsWith('https://')) assert.ok(files.has(target), doc + ' links to missing ' + target);
+    }
+  }
   const path = join('artifacts', archive.filename);
   const digest = createHash('sha256').update(readFileSync(path)).digest('hex');
   console.log(archive.size, 'bytes', files.size, 'files', digest);
   copyFileSync(path, join(temp, 'package.tgz'));
   writeFileSync(join(temp, 'package.json'), '{"private":true,"type":"module"}');
   npm(['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', './package.tgz'], temp);
+  copyFileSync('examples/quickstart.mjs', join(temp, 'quickstart.mjs'));
+  const output = execFileSync(process.execPath, ['quickstart.mjs'], { cwd: temp, encoding: 'utf8', timeout: 10000 });
+  assert.equal(output.trim(), "[ 'SELECT', ' ', '1' ]");
   copyFileSync('test/consumer.mts', join(temp, 'consumer.mts'));
   execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '--ignoreConfig', '--strict', '--noEmit',
     '--target', 'es2022', '--module', 'nodenext', join(temp, 'consumer.mts')], { stdio: 'inherit' });
