@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0-dev.15 · local candidate
+
+- Read adjacent values in the script expression loop to avoid repeated V8 deoptimizations.
+- Decorate parser-owned rows in place and specialize standalone JavaScript rendering.
+- Compare four browser bundle configurations in isolated Node processes.
+
 ## 0.2.0-dev.14 · local candidate
 
 - Reuse context records within each document and read the original source rows directly.

@@ -12,12 +12,14 @@ import { keywords } from '../lib/lang/sql.js';
 
 // A closed HTML entry can discard rules for unrelated dialects. The public
 // lexer, the per-language imports and the full catalog keep their normal APIs.
-const languages = ['javascript', 'typescript', 'python', 'sql', 'html', 'css', 'rust', 'json'];
+const single = process.argv.includes('--javascript');
+const languages = single ? ['javascript'] : ['javascript', 'typescript', 'python', 'sql', 'html', 'css', 'rust', 'json'];
 const entry = [
   "import { javascriptRows, typescriptRows } from './dist/direct-script.js';",
-  "import { pythonRows, cssRows, htmlRows, rustRows, jsonRows, sqlRows } from './dist/direct.js';",
+  single ? '' : "import { pythonRows, cssRows, htmlRows, rustRows, jsonRows, sqlRows } from './dist/direct.js';",
   "import { renderRows } from './dist/render-rows.js';",
-  'const rows = { __proto__: null, ' + languages.map(id => id + ':' + id + 'Rows').join(',') + ' };',
+  single ? '' : 'const rows = { __proto__: null, ' + languages.map(id => id + ':' + id + 'Rows').join(',') + ' };',
+  single ? 'export function renderHtml({ content, theme }) { return renderRows(content, theme, javascriptRows); }' :
   'export function renderHtml({ language, content, theme }) { return renderRows(content, theme, rows[language]); }',
 ].join('\n');
 
@@ -34,7 +36,13 @@ const result = await build({
         const source = await readFile(path, 'utf8');
         const name = basename(path);
         if (path.startsWith(resolve('dist/runtime'))) throw new Error('Run pnpm build to rebuild from clean sources');
-        const specialized = specialize(name, source);
+        let specialized = specialize(name, source);
+        if (single && name === 'parts.js') {
+          specialized = specialized
+            .replaceAll("(id==='javascript'||id==='typescript')", 'true')
+            .replaceAll("(id==='typescript')", 'false')
+            .replace(/id === '(typescript|rust)'/g, 'false');
+        }
         // Fail closed if an upstream refactor changes a paired rewrite.
         if (name === 'core.js' || name === 'sql.js' || name === 'direct.js' || name === 'shared.js') {
           assert.notEqual(specialized, source, 'Review eight-language specialization of ' + name);
@@ -56,17 +64,25 @@ const { code } = await minify(source, {
   mangle: { properties: { builtins: true, regex: privateFields } },
 });
 assert.ok(code);
-await writeFile('dist/eight.js', code);
-await writeFile('dist/eight.d.ts', "export { renderHtml } from './render.js';\n");
-const marker = /export\{([\w$]+) as renderHtml\};$/;
-assert.match(code, marker);
-const globalScript = 'var Hayasa=(()=>{"use strict";' + code.replace(marker, 'return{renderHtml:$1}})();');
-await mkdir('artifacts', { recursive: true });
-await writeFile('artifacts/hayasa-eight.global.js', globalScript);
-await writeFile('artifacts/hayasa-eight.js', code);
-const sizes = [code, globalScript].map(text => gzipSync(text).length);
-console.log('Standalone eight-language modules, gzip bytes (ESM, classic)', sizes);
-assert.ok(Math.max(...sizes) < 11600, 'Standalone bundle must stay below the minified Prism baseline');
+if (single) {
+  await mkdir('artifacts', { recursive: true });
+  await writeFile('artifacts/hayasa-javascript.mjs', code);
+  const size = gzipSync(code).length;
+  console.log('JavaScript HTML gzip bytes', size);
+  assert.ok(size <= 5800, 'Standalone JavaScript exceeds 5.8 kB gzip');
+} else {
+  await writeFile('dist/eight.js', code);
+  await writeFile('dist/eight.d.ts', "export { renderHtml } from './render.js';\n");
+  const marker = /export\{([\w$]+) as renderHtml\};$/;
+  assert.match(code, marker);
+  const globalScript = 'var Hayasa=(()=>{"use strict";' + code.replace(marker, 'return{renderHtml:$1}})();');
+  await mkdir('artifacts', { recursive: true });
+  await writeFile('artifacts/hayasa-eight.global.js', globalScript);
+  await writeFile('artifacts/hayasa-eight.js', code);
+  const sizes = [code, globalScript].map(text => gzipSync(text).length);
+  console.log('Standalone eight-language modules, gzip bytes (ESM, classic)', sizes);
+  assert.ok(Math.max(...sizes) < 11600, 'Standalone bundle exceeds the 11.6 kB gzip budget');
+}
 
 // Only built-in grammar options are reachable here. SQL folds its extended
 // keywords at build time. CSS never needs the Sass/Less selector callbacks.
@@ -76,9 +92,11 @@ function specialize(name, source) {
     case 'html-tags.js':
       return palette('light', light) + palette('dark', dark);
     case 'render-rows.js':
-      return source.replaceAll('if (plan)', 'if (false)');
+      return source.replaceAll('if (plan)', 'if (false)')
+        .replace('if (!visit)', single ? 'if (false)' : 'if (!visit)');
     case 'parts.js':
-      return source
+      // All scanners bundled here allocate a fresh array per line.
+      return source.replaceAll('isOwned(tokens) ? tokens : tokens.slice()', 'tokens')
         .replace(/id === '(swift|ruby|erlang|glsl|just|tsx|json5|sass|stylus|less)'/g, 'false')
         .replaceAll("id !== 'less'", 'true')
         .replaceAll("id === 'css'", 'true')
@@ -115,7 +133,13 @@ function palette(name, tags) {
   const ids = [...new Set(roles.map(role => tags.index[role]))];
   assert.ok(ids.every(Number.isInteger));
   const index = roles.map(role => ids.indexOf(tags.index[role]));
-  return 'export const ' + name + '=' + JSON.stringify({ index, html: ids.map(i => tags.html[i]) }) + ';';
+  const colors = ids.map(i => {
+    const match = /^<span style="color:#([0-9a-f]{6})">$/.exec(tags.html[i]);
+    assert.ok(match);
+    return match[1];
+  });
+  return 'export const ' + name + '={index:' + JSON.stringify(index) +
+    ',html:"' + colors.join(' ') + '".split(" ").map(c=>\'<span style="color:#\'+c+\'">\')};';
 }
 
 // Only rewrite literal role names, never token values, keywords or regexes.

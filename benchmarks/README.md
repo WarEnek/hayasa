@@ -1,6 +1,6 @@
 # HTML highlighting benchmark
 
-See the [dev.14 uncached benchmark](dev14/README.md) and [results for 235 languages](dev14/results.md). The [dev.13 report](dev13/README.md) covers the preceding release.
+See the [four dev.15 configurations](dev15/README.md), the [dev.14 uncached benchmark](dev14/README.md) and [results for 235 languages](dev14/results.md). The [dev.13 report](dev13/README.md) covers the preceding release.
 
 ## Previous eight-language benchmark
 

@@ -278,7 +278,7 @@ function lexemes(parts: Part[], state: Context, compiled: Compiled, atoms: Lexem
   for (let index = 0; index < parts.length; index++) {
     const part = parts[index];
     const text = part.value;
-    if (!text || text === ' ' || text === '\t') {
+    if (!text || text === ' ' || text === '\t' || (part.type === 'space' && !/\S/.test(text))) {
       local.length += text.length;
       continue;
     }
@@ -288,13 +288,13 @@ function lexemes(parts: Part[], state: Context, compiled: Compiled, atoms: Lexem
     } else {
       const pattern = wordPattern(part);
       pattern.lastIndex = 0;
-      for (let match; (match = pattern.exec(text));) append(match[0], match.index, index, part.type);
+      for (let match; (match = pattern.exec(text));) append(match[0], match.index, index, part.type, asciiForm(match[0]) ?? shape(match[0]));
     }
     local.length += text.length;
   }
 
   atoms.length = count;
-  function append(value: string, offset: number, index: number, type: Role, form = shape(value)) {
+  function append(value: string, offset: number, index: number, type: Role, form: string) {
     const structural = compiled.scope && type !== 'comment' && type !== 'string';
     const name = form === 'word' || form === 'camel' || form === 'title' || form === 'caps';
     if (!name) {

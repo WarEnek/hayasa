@@ -63,6 +63,7 @@ try {
   copyFileSync('test/consumer.mts', join(temp, 'consumer.mts'));
   execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '--ignoreConfig', '--strict', '--noEmit',
     '--target', 'es2022', '--module', 'nodenext', join(temp, 'consumer.mts')], { stdio: 'inherit' });
+  copyFileSync('artifacts/hayasa-javascript.mjs', join(temp, 'hayasa-javascript.mjs'));
   copyFileSync('scripts/consumer.mjs', join(temp, 'consumer.mjs'));
   execFileSync(process.execPath, [join(temp, 'consumer.mjs')], { timeout: 60000, stdio: 'inherit' });
   copyFileSync(path, 'artifacts/hayasa.tgz');

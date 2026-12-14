@@ -125,8 +125,14 @@ await copyFile('src/node-render.js', 'dist/node-render.js');
 
 // A fixed-option entry has no keyword overrides, callback hooks or key pass.
 const source = await readFile('lib/presets/javascript-runtime.js', 'utf8');
-const fixed = source.replace('const customizable = true', '');
-if (fixed === source) throw Error('Missing script specialization switch');
+// The fixed scanner and its nested type-argument scans always have a sink.
+const fixed = source.replace('const customizable = true', '')
+  .replace('if (emit) emit(type, current)\n      else tokens.push([type, current])', 'emit(type, current)')
+  .replace('const mergedOptions = customizable ? resolveHighlightOptions(options) : DefaultOptions',
+    'const mergedOptions = { onCommentStart: isCommentStart_Js, onCommentEnd: isCommentEnd_Js }');
+assert.ok(!fixed.includes('const customizable = true'));
+assert.ok(!fixed.includes('else tokens.push([type, current])'));
+assert.ok(fixed.includes('const mergedOptions = { onCommentStart:'));
 await build({
   define: { customizable: 'false' },
   stdin: { contents: fixed.replace('export function isLikelyTypeScript', 'function isLikelyTypeScript')

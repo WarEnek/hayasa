@@ -82,6 +82,16 @@ const quoted = /^["']/;
 const selector = /^[a-zA-Z][\w-]*$/;
 const identifier = /^[\p{L}_$][\p{L}\d_$]*$/u;
 
+// A built-in parser transfers a fresh array with each row. Keep a copy
+// fallback for readonly providers with a frozen token array.
+export function ownedTokens(tokens: readonly ParsedToken[]): Part[] {
+  return isOwned(tokens) ? tokens : tokens.slice();
+}
+
+function isOwned(tokens: readonly ParsedToken[]): tokens is ParsedToken[] {
+  return !Object.isFrozen(tokens);
+}
+
 export function decorate(
   id: string,
   tokens: readonly ParsedToken[],
@@ -94,8 +104,7 @@ export function decorate(
   if (stylesheets.has(id)) {
     return id === 'qss' ? qtStyle(tokens) : styleLine(tokens, text, id, extensionRole);
   }
-  // Each parse owns its token objects. Only copy the readonly array for local edits.
-  const parts: Part[] = tokens.slice();
+  const parts = ownedTokens(tokens);
   if (id === 'typescript' || id === 'javascript') {
     return scriptParts(id, parts, text);
   }
@@ -418,8 +427,11 @@ function expressions(parts: Part[], id: string) {
       part.type = 'operator';
     }
     if (next?.value === '(' || id === 'rust') callName(id, part, next, after);
-    if (script) scriptRole(id, parts, index);
-    else expressionRole(id, parts, index, next);
+    if (script) {
+      // Keep array access in this loop. Passing rows from different parsers
+      // through scriptRole repeatedly deoptimizes its indexed loads in V8.
+      scriptRole(id, part, parts[index - 1]?.value, parts[index - 2]?.value, parts[index - 3]?.value);
+    } else expressionRole(id, parts, index, next);
     after = next;
     next = part;
   }
@@ -799,37 +811,32 @@ function rubyBlock(parts: Part[]) {
   }
 }
 const declarations = new Set(['let', 'var', 'const']);
-function scriptRole(id: string, parts: Part[], index: number) {
-  const p = parts[index];
-  if (p.value === '>' && parts[index - 1]?.value === '=') {
+function scriptRole(id: string, p: Part, previous?: string, twoBack?: string, threeBack?: string) {
+  if (p.value === '>' && previous === '=') {
     p.type = 'operator';
   }
   if (
     id === 'typescript' &&
     p.value === ':' &&
-    (parts[index - 1]?.value === ')' || declarations.has(parts[index - 3]?.value))
+    (previous === ')' || declarations.has(threeBack ?? ''))
   ) {
     p.type = 'keyword';
   }
-  scriptIdentifiers(id, parts, index);
-}
-function scriptIdentifiers(id: string, parts: Part[], index: number) {
-  const p = parts[index];
   if (id === 'javascript') {
-    if (p.type === 'property' && parts[index - 1]?.value === '.') {
+    if (p.type === 'property' && previous === '.') {
       p.type = 'identifier';
     }
     if (p.type === 'class' && typeIdentifier.test(p.value) && lowercase.test(p.value)) {
       p.type = 'identifier';
     }
-    if (p.value === '*' && parts[index - 2]?.value === 'import') {
+    if (p.value === '*' && twoBack === 'import') {
       p.type = 'class';
     }
   }
-  if (id === 'tsx' && p.type === 'property' && parts[index - 1]?.value === '.') {
+  if (id === 'tsx' && p.type === 'property' && previous === '.') {
     p.type = 'identifier';
   }
-  if (id === 'tsx' && p.type === 'typeName' && parts[index - 2]?.value === 'default') {
+  if (id === 'tsx' && p.type === 'typeName' && twoBack === 'default') {
     p.type = 'identifier';
   }
 }

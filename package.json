@@ -1,6 +1,6 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.2.0-dev.14",
+  "version": "0.2.0-dev.15",
   "description": "Syntax highlighting for 235 languages with single-language imports and compact Web Worker output",
   "homepage": "https://github.com/WarEnek/hayasa#readme",
   "bugs": {
@@ -95,7 +95,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "build": "node scripts/clean.mjs && node scripts/palettes.mjs --check && tsc -p tsconfig.json && node scripts/languages.mjs && node scripts/bundle.mjs && node scripts/eight.mjs && node scripts/runtime.mjs && pnpm run check:types && pnpm run check:size",
+    "build": "node scripts/clean.mjs && node scripts/palettes.mjs --check && tsc -p tsconfig.json && node scripts/languages.mjs && node scripts/bundle.mjs && node scripts/eight.mjs && node scripts/eight.mjs --javascript && node scripts/runtime.mjs && pnpm run check:types && pnpm run check:size",
     "prepack": "pnpm run build",
     "palettes": "node scripts/palettes.mjs",
     "check:types": "tsc --ignoreConfig --noEmit --strict --module nodenext --target es2022 test/consumer.mts",

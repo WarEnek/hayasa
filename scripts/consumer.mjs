@@ -1,3 +1,4 @@
+import { renderHtml as renderScript } from './hayasa-javascript.mjs';
 import { renderHtml as renderEight } from '@warenek/hayasa/eight';
 import { renderHtml } from '@warenek/hayasa/html';
 import assert from 'node:assert/strict';
@@ -112,7 +113,7 @@ for (const variant of [...variations, ...variations.slice(0, 6)]) {
 }
 
 const generated = {
-  javascript: ['/** @property {string} label */\nexport class Data0 {}', 'export function nth0(a) { return a[0] + 0; }', 'const value0 = <a href="#">0</a>;'],
+  javascript: ['\n// 0\n/* 0 */', '/*0', 'fn<Map<A0, B>>(arg)', '<div>{x0', '/** @property {string} label */\nexport class Data0 {}', 'export function nth0(a) { return a[0] + 0; }', 'const value0 = <a href="#">0</a>;'],
   typescript: ['interface Box0<T> { item: T, index: 0 }', 'const fn0 = <T,>(x: T) => x;'],
   python: ['def f0(x):\n    return x + 0', 'message = \x22\x22\x22unfinished 0'],
   sql: ["SELECT comment, property FROM events WHERE id = 0;", "select id, status from orders where id = 0;", "select 'incomplete 0;"],
@@ -128,6 +129,7 @@ for (const [language, samples] of Object.entries(generated)) {
     for (const theme of ['light', 'dark']) {
       const expected = selected.renderHtml({ content, theme });
       const input = { content, language, theme };
+      if (language === 'javascript') assert.equal(renderScript(input), expected, language);
       assert.equal(renderEight(input), expected, language);
       assert.equal(renderHtml(input), expected, language);
       assert.equal(renderHtml(input), expected, language);

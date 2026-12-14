@@ -1,0 +1,12 @@
+{"language":"javascript","mib":1,"ms":128,"peakMiB":76,"bytes":1398108}
+{"language":"javascript","mib":5,"ms":578,"peakMiB":94,"bytes":6990508}
+{"language":"javascript","mib":10,"ms":1128,"peakMiB":118,"bytes":13981016}
+{"language":"sql","mib":1,"ms":61,"peakMiB":73,"bytes":904652}
+{"language":"sql","mib":5,"ms":266,"peakMiB":85,"bytes":4523272}
+{"language":"sql","mib":10,"ms":468,"peakMiB":101,"bytes":9046544}
+{"language":"json","mib":1,"ms":6,"peakMiB":64,"bytes":24}
+{"language":"json","mib":5,"ms":20,"peakMiB":68,"bytes":24}
+{"language":"json","mib":10,"ms":51,"peakMiB":73,"bytes":24}
+{"language":"markdown","mib":1,"ms":43,"peakMiB":75,"bytes":762600}
+{"language":"markdown","mib":5,"ms":182,"peakMiB":98,"bytes":3813004}
+{"language":"markdown","mib":10,"ms":326,"peakMiB":133,"bytes":7626000}

@@ -53,9 +53,13 @@ export function commentRules(id: string, marker: string): ParseOptions {
   if (id === 'viml') {
     return vimComments();
   }
+  // Most tokens cannot open a comment. Filter them before checking
+  // column positions and multi-character delimiters.
+  const initials = '*/:cC!' + line.join('') + blocks.flat().join('');
   return {
     commentEnds: ['\n', ...blocks.map(pair => pair[1])],
     onCommentStart: (current, next, index, text) => {
+      if (!initials.includes(current)) return 0;
       if (columnComment(id, current, next, index, text)) {
         return 1;
       }

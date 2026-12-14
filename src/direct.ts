@@ -8,7 +8,7 @@ import { parseScript } from '../lib/presets/javascript-runtime.js';
 import { htmlLines } from './html.js';
 import { checkedRow, type RowSource } from './rows.js';
 import { pythonString, sqlLiteral } from './literals.js';
-import { jsonParts, type Part, pythonParts, rustParts, scriptParts, sqlParts, styleLine } from './parts.js';
+import { ownedTokens, jsonParts, type Part, pythonParts, rustParts, scriptParts, sqlParts, styleLine } from './parts.js';
 import { refineScript } from './script-regions.js';
 import { extendSql } from './resolver.js';
 import { sqlBatchLine } from './structured-lines.js';
@@ -55,7 +55,7 @@ const rust = {
 export const pythonRows: RowSource = (code, emit) => {
   if (!code) return emit(checkedRow(''));
   visitParsedLines(code, python, ({ value, tokens }) => {
-    emit(checkedRow(value, pythonParts(tokens.slice())));
+    emit(checkedRow(value, pythonParts(ownedTokens(tokens))));
   });
 };
 
@@ -67,18 +67,18 @@ export const sqlRows: RowSource = (code, emit) => {
     sqlReady = true;
   }
   visitParsedLines(code, sql, ({ value, tokens }) => {
-    emit(checkedRow(value, sqlBatchLine(value, sqlParts(tokens.slice(), value))));
+    emit(checkedRow(value, sqlBatchLine(value, sqlParts(ownedTokens(tokens), value))));
   });
 };
 
 export const rustRows: RowSource = (code, emit) => {
   if (!code) return emit(checkedRow(''));
-  visitParsedLines(code, rust, ({ value, tokens }) => emit(checkedRow(value, rustParts(tokens.slice()))));
+  visitParsedLines(code, rust, ({ value, tokens }) => emit(checkedRow(value, rustParts(ownedTokens(tokens)))));
 };
 
 export const jsonRows: RowSource = (code, emit) => {
   if (!code) return emit(checkedRow(''));
-  visitParsedLines(code, json, ({ value, tokens }) => emit(checkedRow(value, jsonParts(tokens.slice()))));
+  visitParsedLines(code, json, ({ value, tokens }) => emit(checkedRow(value, jsonParts(ownedTokens(tokens)))));
 };
 
 export const cssRows: RowSource = (code, emit) => {
@@ -101,6 +101,6 @@ function embeddedRows(id: string, source: string[]) {
     if (text !== value) return [{ type: 'identifier', value: text }];
     if (id === 'css') return styleLine(tokens, text);
     if (!i && text.startsWith('#!')) return [{ type: 'comment', value: text }];
-    return refineScript(text, scriptParts(id, tokens.slice(), text));
+    return refineScript(text, scriptParts(id, ownedTokens(tokens), text));
   });
 }
