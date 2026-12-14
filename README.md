@@ -14,6 +14,19 @@ console.log(tokens[0].map(token => token.content))
 - **Lower memory use.** A worker can send style ranges in a typed array. Read them directly without allocating a token object per span.
 - **Two themes.** Light and dark GitHub colors share the same source offsets. Render code as text nodes.
 
+## HTML highlighting performance
+
+Hayasa rendered 16 inputs across eight languages in **17.84 ms** after warm-up, **3.1× as fast as Shiki JS** on this corpus. Prism had the lowest overall median. Hayasa recorded the lowest medians on the larger TypeScript, Python, HTML and Rust inputs.
+
+| Workload (ms) | Hayasa | Prism | Highlight.js | Shiki JS | Shiki WASM |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First JS including setup | 34.310 | **29.808** | 37.466 | 396.445 | 299.683 |
+| All 8 short snippets | 0.470 | **0.425** | 0.765 | 1.649 | 4.135 |
+| All 8 larger files | 16.915 | **15.884** | 23.604 | 53.266 | 195.561 |
+| All 16 inputs | 17.842 | **16.310** | 24.394 | 55.043 | 199.578 |
+
+Lower is faster. Node 22.23.2 on one logical CPU, five fresh processes per configuration. The first row includes imports and language setup. Warm rows include HTML serialization. Output styles and grammar coverage differ. The source repository includes per-language results, inputs and reproduction steps in `benchmarks/README.md`.
+
 ## Try it
 
 This is a private development package. With the archive in your project directory, run the command below. Save the example above as `example.mjs` and run `node example.mjs`.
