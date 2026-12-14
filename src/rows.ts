@@ -2,7 +2,6 @@ import palettes from './palettes.json' with { type: 'json' };
 import type { Part } from './parts.js';
 
 const numericSegment = /^\d+(?:\.\d+)?$/;
-const numeric = /^\d/;
 
 export interface SyntaxToken {
   content: string;
@@ -70,7 +69,7 @@ export function paintKey({ type, value, paint }: Part) {
   }
   if (
     (type === 'property' && numericSegment.test(value)) ||
-    ((type === 'class' || type === 'identifier') && numeric.test(value))
+    ((type === 'class' || type === 'identifier') && value.charCodeAt(0) >= 48 && value.charCodeAt(0) <= 57)
   ) {
     return 'number';
   }

@@ -16,7 +16,7 @@ console.log(tokens[0].map(token => token.content))
 
 ## HTML highlighting performance
 
-The dev.13 catalog benchmark measures uncached HTML rendering on 235 inputs. See benchmarks/dev13/results.md for matched subsets, individual languages and losses. No single renderer wins every comparison.
+The dev.14 catalog benchmark measures uncached HTML rendering on 235 inputs. See benchmarks/dev14/results.md for matched subsets, individual languages and losses. No single renderer wins every comparison.
 
 The earlier dev.11 benchmark below uses a different workload and includes cache reuse in Node.
 
@@ -26,7 +26,7 @@ In Node 22.23.2 the first pass through 16 inputs took 48.363 ms versus 119.015 m
 
 ## Eight languages for the browser
 
-Use the standalone module for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. It includes both themes and loads all eight grammars immediately. The module is 11,515 bytes gzip when served directly. Bundling it again can change its size. The classic script in the build artifacts exposes the same function as `Hayasa.renderHtml`.
+Use the standalone module for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. It includes both themes and loads all eight grammars immediately. The module is 11,572 bytes gzip when served directly. Bundling it again can change its size. The classic script in the build artifacts exposes the same function as `Hayasa.renderHtml`.
 
 ~~~js
 import { renderHtml } from '@warenek/hayasa/eight'
@@ -63,7 +63,7 @@ When Node resolves the `module-sync` condition, the HTML entry loads the general
 This is a private development package. With the archive in your project directory, run the command below. Save the example above as `example.mjs` and run `node example.mjs`.
 
 ```sh
-npm install ./warenek-hayasa-0.2.0-dev.13.tgz
+npm install ./warenek-hayasa-0.2.0-dev.14.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+ with JSON import attributes. The archive is ready to use. In a source checkout, run `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm run demo` with Node 26. Open `artifacts/hayasa-demo.html` locally. It runs offline and stays outside the npm package.

@@ -5,6 +5,16 @@ import { codeLanguages, languageNames } from '../src/language-catalog.js';
 import { preset } from '../src/presets.js';
 
 describe('Sugar High language coverage', () => {
+  it('resets paint and lookahead when alternating long and short rows', () => {
+    const inputs = ['S(2 .. A_7)', 'n', '', 'F(9)', 'n'];
+    const rows = highlightSyntax(inputs.join('\r\n'), 'ada').tokens;
+    for (const [index, text] of inputs.entries()) {
+      const [single] = highlightSyntax(text, 'ada').tokens;
+      const start = inputs.slice(0, index).reduce((n, value) => n + value.length + 2, 0);
+      expect(rows[index]).toEqual(single.map(token => ({ ...token, offset: token.offset + start })));
+    }
+  });
+
   it('keeps numeric semantics when another Ada token needs a partial color override', () => {
     const [row] = highlightSyntax("S(2 .. S'Last);", 'ada').tokens;
     expect(row[2]).toMatchObject({ content: '2', offset: 2, className: 'hljs-number', color: '#24292e' });

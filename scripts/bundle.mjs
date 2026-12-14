@@ -107,6 +107,16 @@ await Promise.all(Object.entries(groups).map(async ([entry, members]) => {
   for (const name of members) await unlink('dist/' + name + '.js');
 }));
 
+// Pack static word lists in private bundles. Public presets retain their
+// original exports. Only single words without escapes can use this encoding.
+for (const entry of ['presets', 'embedded-presets', 'engine']) {
+  const path = 'dist/' + entry + '.js';
+  const source = await readFile(path, 'utf8');
+  const packed = source.replace(/new Set\(\[(?:"[\w@-]+",){3,}"[\w@-]+"\]\)/g, match =>
+    'new Set("' + JSON.parse(match.slice(8, -1)).join(' ') + '".split(" "))');
+  await writeFile(path, packed);
+}
+
 // Resolve palette and class boundaries once, before shipping the renderer.
 await writeFile('dist/html-tags.js',
   'export const dark=' + JSON.stringify(dark) + ',light=' + JSON.stringify(light) + ';');

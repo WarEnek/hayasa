@@ -23,13 +23,17 @@ type BasePaint = (part: Part) => Role;
 
 // Resolve colors from the original tokens. Never feed an override back into
 // parsing (particularly for embedded languages and incomplete literals).
-export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePaint, grammar?: PaintFactory) {
+export function applyContextPaint(id: string, source: string[], lines: Part[][], basePaint: BasePaint, grammar?: PaintFactory) {
   if (!grammar || !usesContext(id, lines)) {
     return;
   }
   const compiled = cache.get(grammar) ?? compile(grammar);
   const { rules } = compiled;
   const row: Lexeme[] = [];
+  const view: View = { row, i: 0, context: undefined };
+  // Reuse slots only within this call. The active row must end at its
+  // own length for lookahead, even when the previous row was longer.
+  const pool: Lexeme[] = [];
   const protectComments = protectSourceComments(id, lines);
   const state: Context = {
     brackets: [],
@@ -52,12 +56,17 @@ export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePa
     // selector trigger or backtick cannot affect this or any later line.
     if (line.length === 1 && id === 'rst' && line[0].type === 'identifier' &&
         !/^\s*[#\d]|[*:\[\]\x60]/.test(line[0].value)) continue;
-    row.length = 0;
-    const text = lexemes(line, state, compiled, row);
-    const context = compiled.contextual || compiled.history
-      ? lineContext(row, state, text, compiled.lineFields)
+    // INI only carries fence state. In ABAP the only prior-word selector
+    // tests for "get", which the leading comment marker rules out.
+    if (line.length === 1 && line[0].type === 'comment' && (id === 'abap' || id === 'ini') &&
+        /^[*";#]/.test(line[0].value)) {
+      state.prior = '';
+      continue;
+    }
+    lexemes(line, state, compiled, row, pool);
+    view.context = compiled.contextual || compiled.history
+      ? lineContext(row, state, source[i] ?? '', compiled.lineFields)
       : undefined;
-    const view: View = { row, i: 0, context };
     let split = false;
     for (let j = 0; j < row.length; j++) {
       const atom = row[j];
@@ -134,10 +143,14 @@ function compile(grammar: PaintFactory) {
 }
 
 function resolve(rules: Rule[], view: View) {
-  for (const rule of rules) {
-    if (matches(rule, view)) {
-      return rule.role;
+  alternatives: for (let k = 0; k < rules.length; k++) {
+    const rule = rules[k];
+    const conditions = rule.conditions;
+    for (let j = 0; j < conditions.length; j++) {
+      const test = conditions[j];
+      if (test.read(view) !== test.value) continue alternatives;
     }
+    return rule.role;
   }
 }
 
@@ -145,15 +158,6 @@ const escapedClass = /^\\[dDwWsSbB]$/;
 function literalEscape(id: string, part: Part) {
   return id === 'regexp' && escapedClass.test(part.value);
 }
-function matches(rule: Rule, view: View) {
-  for (const { read, value } of rule.conditions) {
-    if (read(view) !== value) {
-      return false;
-    }
-  }
-  return true;
-}
-
 function splitPaint(parts: Part[], row: Lexeme[], basePaint: BasePaint) {
   const result: Part[] = [];
   let i = 0;
@@ -217,21 +221,21 @@ const close = new Map([
   [']', '['],
   ['}', '{'],
 ]);
-interface Lexeme {
-  value: string;
-  type: Role;
+class Lexeme {
+  value!: string;
+  type!: Role;
   paint?: Role;
-  form: string;
-  offset: number;
-  start: number;
-  index: number;
-  scope: string;
-  block: string;
-  outer: string;
-  quote: string;
-  owner: string;
-  field: string;
-  previousName: string;
+  form!: string;
+  offset!: number;
+  start!: number;
+  index!: number;
+  scope!: string;
+  block!: string;
+  outer!: string;
+  quote!: string;
+  owner!: string;
+  field!: string;
+  previousName!: string;
 }
 interface Context {
   brackets: string[];
@@ -247,7 +251,7 @@ interface RowState {
   quote: string;
   previous: string;
   field: string;
-  text: string;
+  length: number;
 }
 
 function wordPattern(part: Part) {
@@ -268,13 +272,14 @@ function asciiForm(text: string) {
   if (!capitals) return 'word';
   return !lowercase ? 'caps' : text.charCodeAt(0) < 97 ? 'title' : 'camel';
 }
-function lexemes(parts: Part[], state: Context, compiled: Compiled, atoms: Lexeme[]) {
-  const local: RowState = { owners: [], quote: '', previous: '', field: '', text: '' };
+function lexemes(parts: Part[], state: Context, compiled: Compiled, atoms: Lexeme[], pool: Lexeme[]) {
+  let count = 0;
+  const local: RowState = { owners: [], quote: '', previous: '', field: '', length: 0 };
   for (let index = 0; index < parts.length; index++) {
     const part = parts[index];
     const text = part.value;
     if (!text || text === ' ' || text === '\t') {
-      local.text += text;
+      local.length += text.length;
       continue;
     }
     const form = asciiForm(text);
@@ -285,10 +290,10 @@ function lexemes(parts: Part[], state: Context, compiled: Compiled, atoms: Lexem
       pattern.lastIndex = 0;
       for (let match; (match = pattern.exec(text));) append(match[0], match.index, index, part.type);
     }
-    local.text += text;
+    local.length += text.length;
   }
-  return local.text;
 
+  atoms.length = count;
   function append(value: string, offset: number, index: number, type: Role, form = shape(value)) {
     const structural = compiled.scope && type !== 'comment' && type !== 'string';
     const name = form === 'word' || form === 'camel' || form === 'title' || form === 'caps';
@@ -297,31 +302,34 @@ function lexemes(parts: Part[], state: Context, compiled: Compiled, atoms: Lexem
       if (structural) popScope(state, value);
     }
     const depth = state.brackets.length;
-    atoms.push({
-      value,
-      type,
-      form,
-      paint: undefined,
-      start: local.text.length + offset,
-      offset,
-      index,
-      scope: depth ? state.brackets[depth - 1] : 'root',
-      block: depth ? state.blocks[depth - 1] : 'root',
-      outer: depth > 1 ? state.brackets[depth - 2] : 'root',
-      quote: local.quote,
-      owner: local.owners.length ? local.owners[local.owners.length - 1] : '',
-      field: local.field,
-      previousName: local.previous,
-    });
+    const atom = (pool[count] ??= new Lexeme());
+    atoms[count++] = atom;
+    atom.value = value;
+    atom.type = type;
+    atom.form = form;
+    atom.paint = undefined;
+    atom.start = local.length + offset;
+    atom.offset = offset;
+    atom.index = index;
+    if (compiled.scope) {
+      atom.scope = depth ? state.brackets[depth - 1] : 'root';
+      atom.block = depth ? state.blocks[depth - 1] : 'root';
+      atom.outer = depth > 1 ? state.brackets[depth - 2] : 'root';
+    }
+    if (compiled.local) {
+      atom.quote = local.quote;
+      atom.owner = local.owners.length ? local.owners[local.owners.length - 1] : '';
+      atom.field = local.field;
+      atom.previousName = local.previous;
+    }
     if (name) {
       if (compiled.local) local.previous = value.toLowerCase();
-    } else if (structural) pushScope(state, atoms);
+    } else if (structural) pushScope(state, atoms, value);
   }
 }
-function pushScope(state: Context, row: Lexeme[]) {
-  const p = row[row.length - 1];
-  if (separators.has(p.value)) {
-    state.brackets.push(p.value);
+function pushScope(state: Context, row: Lexeme[], value: string) {
+  if (separators.has(value)) {
+    state.brackets.push(value);
     state.blocks.push(row[0].value.toLowerCase());
   }
 }

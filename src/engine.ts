@@ -36,7 +36,7 @@ export function visitLines(code: string, grammar: Grammar | undefined, emit: (pa
     return;
   }
 
-  const source = code.split(lineBreak);
+  const source = code.split(code.includes('\r') ? lineBreak : '\n');
   let index = 0;
   function checked(parts?: Part[]) {
     if (index < source.length) emit(checkedRow(source[index++], parts));
@@ -46,12 +46,12 @@ export function visitLines(code: string, grammar: Grammar | undefined, emit: (pa
     document(id, source, (lang, body) => embeddedSource(lang, body, preset),
       paint ? (row) => buffered.push(row) : checked);
     if (paint) {
-      applyContextPaint(id, buffered, paintKey, paint);
+      applyContextPaint(id, source, buffered, paintKey, paint);
       for (const parts of buffered) checked(parts);
     }
   } else {
     const lines = syntaxLines(id, code, source, preset);
-    applyContextPaint(id, lines, paintKey, paint);
+    applyContextPaint(id, source, lines, paintKey, paint);
     for (const parts of lines) checked(parts);
   }
   while (index < source.length) checked();

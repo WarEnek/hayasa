@@ -54,6 +54,7 @@ export function commentRules(id: string, marker: string): ParseOptions {
     return vimComments();
   }
   return {
+    commentEnds: ['\n', ...blocks.map(pair => pair[1])],
     onCommentStart: (current, next, index, text) => {
       if (columnComment(id, current, next, index, text)) {
         return 1;
@@ -67,18 +68,6 @@ export function commentRules(id: string, marker: string): ParseOptions {
       for (const separator of line) {
         if (current === separator[0] && text.startsWith(separator, index)) {
           return 1;
-        }
-      }
-      return 0;
-    },
-    onCommentEnd: (_prev, current, index, text) => {
-      if (current === '\n') {
-        return 1;
-      }
-      for (let i = 0; i < blocks.length; i++) {
-        const end = blocks[i][1];
-        if (current === end[end.length - 1] && text.endsWith(end, index + 1)) {
-          return i + 2;
         }
       }
       return 0;

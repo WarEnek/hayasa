@@ -105,6 +105,7 @@ export function createResolver(extensions: Extensions, languages: readonly Nativ
     const grammar: ParseOptions = { ...(abstractBases.has(base) ? {} : preset(base)) };
     addKeywords(grammar, base, words);
     if (marker && id !== 'terraform') {
+      grammar.commentEnds = undefined;
       Object.assign(grammar, commentRules(id, marker));
     }
     if (base === 'config') {

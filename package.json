@@ -1,6 +1,6 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.2.0-dev.13",
+  "version": "0.2.0-dev.14",
   "description": "Syntax highlighting for 235 languages with single-language imports and compact Web Worker output",
   "homepage": "https://github.com/WarEnek/hayasa#readme",
   "bugs": {

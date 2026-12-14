@@ -36,7 +36,7 @@ const result = await build({
         if (path.startsWith(resolve('dist/runtime'))) throw new Error('Run pnpm build to rebuild from clean sources');
         const specialized = specialize(name, source);
         // Fail closed if an upstream refactor changes a paired rewrite.
-        if (name === 'sql.js' || name === 'direct.js' || name === 'shared.js') {
+        if (name === 'core.js' || name === 'sql.js' || name === 'direct.js' || name === 'shared.js') {
           assert.notEqual(specialized, source, 'Review eight-language specialization of ' + name);
         }
         return { contents: dirname(path) === resolve('dist') && name !== 'fixed-script.js' ? encodeRoles(specialized) : specialized };
@@ -87,6 +87,9 @@ function specialize(name, source) {
         .replaceAll('typedScript.has(id)', "(id==='typescript')")
         .replaceAll('capitalizedCalls.has(id)', "(id==='javascript'||id==='typescript')")
         .replace('extension?.(id, prev, value, next, scope)', 'undefined');
+    case 'core.js':
+      // All eight built-in presets use callback-based comment handling.
+      return source.replace('options?.commentEnds?.[+commentType - 1]', 'undefined');
     case 'shared.js':
       return source.replace(/const TokenTypes =[\s\S]*?function assemble/,
         SugarHigh.TokenTypes.map((role, i) => 'const T_' + role.toUpperCase().replace('JSXLITERALS', 'JSX_LITERALS') + '=' + i + ';').join('\n') +

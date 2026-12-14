@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0-dev.14 · local candidate
+
+- Reuse context records within each document and read the original source rows directly.
+- Scan fixed comment endings with string search and retain callbacks for nested syntax.
+- Compare uncached HTML rendering with Prism in alternating order as well as isolated processes.
+
 ## 0.2.0-dev.13 · local candidate
 
 - Resolve line rules by language and apply whole-token color overrides without splitting the row.

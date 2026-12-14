@@ -4,6 +4,31 @@ import { tokenize } from '../lib/presets/javascript-runtime.js';
 import { decodeRuns, highlightSyntax, tokenizeCode, visitRuns } from '../src/index.js';
 import { tokenizeInWorker } from '../src/guard.js';
 
+describe('fixed comment delimiters', () => {
+  it.each(['/*/', '/**/', '/* one */', '/*', '/*\r\nend */', '/*😀\n*/', '/*open'])(
+    'preserves callback boundaries for %j',
+    body => {
+      const code = body + ' next';
+      const onCommentStart = (current: string, next: string) => current === '/' && next === '*';
+      const expected = parse(code, {
+        onCommentStart,
+        onCommentEnd: (previous, current) => previous === '*' && current === '/',
+      });
+      expect(parse(code, { onCommentStart, commentEnds: ['*/'] })).toEqual(expected);
+    },
+  );
+
+  it('uses the callback for kinds without a fixed end', () => {
+    const parsed = parse('!left! #right\r\nend', {
+      commentEnds: ['\n'],
+      onCommentStart: c => c === '#' ? 1 : c === '!' ? 2 : 0,
+      onCommentEnd: (_, c) => c === '!' ? 2 : 0,
+    });
+    expect(parsed.lines[0].tokens.filter(p => p.type === 'comment').map(p => p.value)).toEqual(['!left!', '#right']);
+    expect(parsed.lines[1].value).toBe('end');
+  });
+});
+
 describe('script scanner shortcuts', () => {
   it('preserves spaces, line endings and the token pending at EOF', () => {
     const result = tokenize('a   + b\r\n  c', {});

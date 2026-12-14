@@ -4,7 +4,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const manifest = JSON.parse(readFileSync(new URL('./dev12/manifest.json', import.meta.url)));
+const extra = process.argv[4] === '--extra';
+const manifest = JSON.parse(readFileSync(new URL(
+  extra ? './dev14/extra.json' : './dev12/manifest.json', import.meta.url,
+)));
 const [root, output] = process.argv.slice(2);
 const data = {};
 for (const [id, [url, revision, path, bytes, hash]] of Object.entries(manifest)) {
@@ -18,7 +21,7 @@ for (const [id, [url, revision, path, bytes, hash]] of Object.entries(manifest))
   if (id === 'vue-html') text = text.split('<template>')[1].split('</template>')[0];
   text = text.replaceAll('\r\n', '\n');
   const chars = Array.from(text);
-  if (chars.length > 16000) {
+  if (!extra && chars.length > 16000) {
     const prefix = chars.slice(0, 16000).join('');
     text = prefix.includes('\n') ? prefix.slice(0, prefix.lastIndexOf('\n')) : prefix;
   }

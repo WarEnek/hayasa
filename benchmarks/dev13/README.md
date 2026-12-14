@@ -24,6 +24,8 @@ The run-to-run table uses the same raw measurements as the main table. Its total
 
 ## Reproduction
 
+Use the benchmark scripts at commit `f666d8f` to reproduce the dev.13 report.
+
 Use Node 22.23.2 and a Linux host with Git, npm, taskset and Bubblewrap. Make the immutable Git revisions in benchmarks/dev12/manifest.json available locally under ROOT/owner/repository. The corpus script reads Git objects without checking out or running project code. Use the dev.12 and dev.13 npm archives built with the respective lockfiles. Run from the package root with absolute paths to inputs.
 
 ```sh

@@ -43,9 +43,10 @@ for (const [id, c] of Object.entries(components))
   for (const alias of [id, ...[c.alias].flat().filter(Boolean)]) prismIds.set(alias, id);
 const ids = Object.keys(data);
 const manifest = require('./manifest.json');
+const extra = process.argv[4] === '--extra';
 if (
-  ids.length !== 235 ||
-  langs.some(({ id }) => createHash('sha256').update(data[id]).digest('hex') !== manifest[id][4])
+  ids.length !== (extra ? 96 : 235) ||
+  Object.keys(manifest).some(id => createHash('sha256').update(data[id]).digest('hex') !== manifest[id][4])
 )
   throw Error('Corpus mismatch');
 const names = (id) => [id, aliases[id], ...langs.find((l) => l.id === id).aliases].filter(Boolean);
@@ -56,7 +57,7 @@ const prim = (id) =>
         .map((s) => prismIds.get(s))
         .find(Boolean);
 const [, , engine, start] = process.argv;
-if (engine === 'prism') load([...new Set(ids.map(prim).filter(Boolean))]);
+if (engine === 'prism' || engine === 'paired') load([...new Set(ids.map(prim).filter(Boolean))]);
 let shiki;
 if (engine === 'js' || engine === 'wasm') {
   shiki = await createHighlighter({
@@ -67,20 +68,20 @@ if (engine === 'js' || engine === 'wasm') {
   for (const id of ids) await shiki.loadLanguage(id);
 }
 
-function renderer(id) {
+function renderer(id, mode = engine) {
   const input = { language: id, content: data[id], theme: 'dark' };
   const { content } = input;
-  if (engine === 'base') return () => old(input);
-  if (engine === 'hayasa') {
+  if (mode === 'base') return () => old(input);
+  if (mode === 'hayasa') {
     for (const theme of ['dark', 'light']) {
       if (old({ ...input, theme }) !== current({ ...input, theme })) throw Error('Changed HTML for ' + id);
     }
     return () => current(input);
   }
-  if (engine === 'prism') {
+  if (mode === 'prism') {
     const lang = prim(id);
     if (lang) return () => Prism.highlight(content, Prism.languages[lang], lang);
-  } else if (engine === 'hljs') {
+  } else if (mode === 'hljs') {
     // Highlight.js maps v to Verilog.
     const language = id === 'v' ? undefined : names(id).find(name => hl.getLanguage(name));
     if (language) return () => hl.highlight(content, { language }).value;
@@ -90,17 +91,6 @@ function renderer(id) {
 }
 
 const offset = Number(start);
-const cases = [];
-for (const id of ids.slice(offset).concat(ids.slice(0, offset))) {
-  const fn = renderer(id);
-  if (!fn) continue;
-  const html = fn();
-  if (textOf(parseFragment(html)).replaceAll('\u00a0', ' ') !== data[id].replaceAll('\u00a0', ' ')) {
-    throw Error('Source mismatch for ' + id + ' in ' + engine);
-  }
-  cases.push({ id, fn, count: 1, times: [] });
-}
-
 let sink = 0;
 function measure(fn, count) {
   const start = performance.now();
@@ -108,15 +98,68 @@ function measure(fn, count) {
   return ((performance.now() - start) * 1000) / count;
 }
 
-// Warm the entire catalog before sampling. All calls still parse fresh input.
-for (let pass = 0; pass < 5; pass++) {
-  for (const item of cases) {
-    const us = measure(item.fn, 1);
-    item.count = Math.min(200, Math.max(1, Math.ceil(500 / us)));
+if (engine === 'paired') {
+  runPaired();
+} else {
+  runIsolated();
+}
+
+function runPaired() {
+  const pairs = [];
+  for (const id of ids.slice(offset).concat(ids.slice(0, offset))) {
+    const prism = renderer(id, 'prism');
+    if (!prism) continue;
+    const hayasa = renderer(id, 'hayasa');
+    for (const fn of [hayasa, prism]) {
+      if (textOf(parseFragment(fn())).replaceAll('\u00a0', ' ') !== data[id].replaceAll('\u00a0', ' ')) {
+        throw Error('Paired source mismatch for ' + id);
+      }
+    }
+    pairs.push({ id, render: [hayasa, prism], count: 1, times: [[], []] });
   }
+  // Both renderers process the same number of copies. Alternate the first
+  // renderer each pass and each file to balance scheduling drift.
+  for (let pass = -6; pass < 18; pass++) {
+    for (const [index, pair] of pairs.entries()) {
+      const first = (index + pass + offset) & 1;
+      const a = measure(pair.render[first], pair.count);
+      const b = measure(pair.render[1 - first], pair.count);
+      if (pass < 0) {
+        pair.count = Math.min(200, Math.max(1, Math.ceil(1000 / (a + b))));
+      } else {
+        pair.times[first].push(+a.toFixed(3));
+        pair.times[1 - first].push(+b.toFixed(3));
+      }
+    }
+  }
+  if (pairs.length !== (extra ? 96 : 135) || !sink) throw Error('Incomplete paired run');
+  console.log(JSON.stringify(Object.fromEntries(pairs.map(({ id, times }) => [id, times]))));
 }
-for (let pass = 0; pass < 9; pass++) {
-  for (const item of cases) item.times.push(+measure(item.fn, item.count).toFixed(3));
+
+function runIsolated() {
+  const cases = [];
+  const matched = process.argv[4] === '--matched';
+  for (const id of ids.slice(offset).concat(ids.slice(0, offset))) {
+    if (matched && !prim(id)) continue;
+    const fn = renderer(id);
+    if (!fn) continue;
+    const html = fn();
+    if (textOf(parseFragment(html)).replaceAll('\u00a0', ' ') !== data[id].replaceAll('\u00a0', ' ')) {
+      throw Error('Source mismatch for ' + id + ' in ' + engine);
+    }
+    cases.push({ id, fn, count: 1, times: [] });
+  }
+
+  // Warm the entire catalog before sampling. All calls still parse fresh input.
+  for (let pass = 0; pass < 5; pass++) {
+    for (const item of cases) {
+      const us = measure(item.fn, 1);
+      item.count = Math.min(200, Math.max(1, Math.ceil(500 / us)));
+    }
+  }
+  for (let pass = 0; pass < 9; pass++) {
+    for (const item of cases) item.times.push(+measure(item.fn, item.count).toFixed(3));
+  }
+  if (!sink) throw Error('Empty output');
+  console.log(JSON.stringify(Object.fromEntries(cases.map(({ id, times }) => [id, times]))));
 }
-if (!sink) throw Error('Empty output');
-console.log(JSON.stringify(Object.fromEntries(cases.map(({ id, times }) => [id, times]))));

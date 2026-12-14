@@ -88,6 +88,8 @@ export type DisplayOptions = {
 export type ParseOptions = {
   keywords?: Set<string>
   typeKeywords?: Set<string>
+  /** Fixed delimiters indexed by positive comment kind minus one. Other kinds use onCommentEnd. */
+  commentEnds?: readonly string[]
   onCommentStart?: (curr: string, next: string, index: number, code: string) => number | boolean
   onCommentEnd?: (
     prev: string,

@@ -1,0 +1,674 @@
+{
+  "actionscript-3": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/ActionScript/FooBar.as",
+    475,
+    "0cb4b8d319c9a5f652149aba1eff92b01dbbfedb8e4d9e3c8da94138af5f374a"
+  ],
+  "apache": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/ApacheConf/filenames/apache2.conf",
+    17828,
+    "2f057c45ae92645e3682a3816a96e57caa85874802e7c1204586e0c53ecf531a"
+  ],
+  "apex": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Apex/AccountTrigger.trigger",
+    1013,
+    "d281a19d37a50f6fea20980794755bac0757b65937c6e20a5a44ac3a4025031c"
+  ],
+  "apl": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/APL/hashbang",
+    144,
+    "5a0afc2b3a653745d318f68e99fcb32421e92e45751ad2396c2cd13a7a2d8402"
+  ],
+  "applescript": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/AppleScript/center.applescript",
+    1396,
+    "d460eb5885366e476212bc48387ac3b3b20aa0caf75b7e2d440b64aecd2f3305"
+  ],
+  "asciidoc": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/AsciiDoc/list.asc",
+    115,
+    "101485014413c9c76f3837882db294413174b965a0a587702ed2008035a778f6"
+  ],
+  "bat": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Batchfile/filenames/mvnw.cmd",
+    7697,
+    "7ba5a79e1082c47e648fe3ca7bb23b967b6307093d778a0202540683e77ac3ea"
+  ],
+  "bicep": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Bicep/101-container-registry.bicep",
+    890,
+    "717f5f067081a8c7c119a0f93559d22a0135418f79c04d21e57964931c0ef1fc"
+  ],
+  "bsl": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/1C Enterprise/Catalog.\u0418\u0441\u0445\u043e\u0434\u044f\u0449\u0438\u0435\u041f\u0438\u0441\u044c\u043c\u0430.Form.\u0424\u043e\u0440\u043c\u0430\u042d\u043b\u0435\u043c\u0435\u043d\u0442\u0430.Form.Module.bsl",
+    16826,
+    "a443b68908470640d6ed8fc33b8196cad5cda69c03c8f1d35f194816f2b94024"
+  ],
+  "c": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/C/2D.C",
+    2986,
+    "25adedbf7ab857a136fdc41368369f4e9c9231ce6b20ec4c1efb059f3df422ed"
+  ],
+  "clojure": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Clojure/build.boot",
+    324,
+    "85e607034e220a63df8d1acdcc5283d97e4d9bdeb065f3ecfc73779a4b8c3788"
+  ],
+  "cmake": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/CMake/sample1.cmake",
+    335,
+    "b546fcd5dcba798ce0e7447d64288216e5faa1ec3e07e3692a08f5a95415b6ce"
+  ],
+  "cobol": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/COBOL/hello_world.cbl",
+    107,
+    "3a8bd055e94b28f0eef7cf922c34cd7e48012a5830e6562a73fc4e15ddb9f651"
+  ],
+  "coffee": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/CoffeeScript/browser.coffee",
+    1795,
+    "e111da19ceccfc4982fa2423bc853befc007a7a55551f3b2c67c494ec92ca7b2"
+  ],
+  "common-lisp": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Common Lisp/array.l",
+    4843,
+    "500a3b14f4ba2e960ff6a7fb43e0acd535009d19ee5fef131d3b6a50a9d0a94d"
+  ],
+  "coq": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Rocq Prover/Computation.v",
+    2956,
+    "c8d7c362367077e11a2dfb4960cdc058679bb5caa6a785e47f406593c7b4d9a7"
+  ],
+  "cpp": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/C++/16F88.h",
+    1694,
+    "c2ea121ca46950f30bcdbfc62c43c4a496b06e402844ed1529fe27ae551332c0"
+  ],
+  "crystal": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Crystal/declare_var_spec.cr",
+    1717,
+    "9064a3b2260142a93ccfd19fc08c017b095f97e979fb2527c6b8c0834a563177"
+  ],
+  "csharp": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/C#/AssemblyInfo.cs",
+    971,
+    "9a0adfda566dbf1f470acc4af668cc63828762e9a579509eb4dae519bb89e56a"
+  ],
+  "cypher": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Cypher/graphgems.cyp",
+    5529,
+    "5ca96edd2a8f425465201aed724b30e2cfa325dd37b509558ffdcce65cc84d81"
+  ],
+  "d": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/D/aa.d",
+    11010,
+    "906b2a078e5b0bc9308e9510e96385d694f7f50426a2125638b54e4d7df60cac"
+  ],
+  "dart": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Dart/addressbook.pb.dart",
+    7981,
+    "8efff5a9cd43a8ddae33020b994517b720c9e75929c0cbc98dbb084701cd57d4"
+  ],
+  "dax": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/DAX/function-definitions.dax",
+    2112,
+    "f7ad5e1663d116ec619a0c2611911a85697b5a94c154132b6eaa0cf85d6ec83f"
+  ],
+  "elixir": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Elixir/atom.ex",
+    566,
+    "e3c2629a737a9f7dcfae513871a0aec2f913986785553a113b70f447f05a8ff9"
+  ],
+  "elm": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Elm/QuickSort.elm",
+    1381,
+    "ce0ecfa18481f39b15cb10e0552e4d02b98254ea86fae9f82d65c6fa101086b9"
+  ],
+  "erb": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/HTML+ERB/fishbowl.html.erb.deface",
+    1407,
+    "6b5502ba918668ec657b47a1ff4064cb18857b84efdd4e39ca432abaac3e7b12"
+  ],
+  "erlang": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Erlang/170-os-daemons.es",
+    728,
+    "f3bdd76dbcb5a7b7b269ca1874e1511b9216b8b1e1d4e8752113e04302682229"
+  ],
+  "fortran-fixed-form": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Fortran/bug-185631.f",
+    153,
+    "d93d301c9e0f516cd002746ce7667c7dd9acc778e3eb653d6f6020b59f4f3466"
+  ],
+  "fortran-free-form": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Fortran/m_fftw.fpp",
+    12243,
+    "1fc8328caf8c1927fce38c6c133695eb3539454875a3cc17279291ec575312f7"
+  ],
+  "fsharp": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/F#/Combinators.fs",
+    1740,
+    "2506819de3169b1feedcba3c0c86b8c551cb5a243bcce4ecf5c72d20ae4617fa"
+  ],
+  "gdscript": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/GDScript/example.gd",
+    834,
+    "6609589e3dd151c9dacf1c066e955a3291ae5ce2d522295b2d19ae31b68937f5"
+  ],
+  "gherkin": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Gherkin/tables.feature",
+    598,
+    "8a29f24c249af6d9df22e561e642bebcc30a18e178ddc5afd2e822a4af3984e3"
+  ],
+  "glsl": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/GLSL/blend_120.glslf",
+    1479,
+    "157373d96f9bcce63f352a4e896ae5aa0675bc90257ffd2ccc6246b083f09e91"
+  ],
+  "gn": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/GN/BUILD.2.gn",
+    1007,
+    "2db2f2bf3366d90af7ce8955c05b323198bfc96b62f001d9a53d173083c9661f"
+  ],
+  "go": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Go/gen-go-linguist-thrift.go",
+    354,
+    "15e07fe304dfa74a1921afe0259202e57b12e71591c29e69c08d053d07d6d262"
+  ],
+  "graphql": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/GraphQL/kitchen-sink.graphql",
+    1072,
+    "531a89053f040af6730075826b621247e661678c4db313484ae261d8755ae5ea"
+  ],
+  "handlebars": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Handlebars/basic.handlebars",
+    91,
+    "ec99edf0a8dd08fb1d8365c28ced8c85e12fbe409da7bc93d1b1abd422b879a8"
+  ],
+  "haskell": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Haskell/Hello.hs",
+    98,
+    "5781bc7245845bd8b12294dbf880fbea08416f67551a8299c90bf070486f7599"
+  ],
+  "hcl": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/HCL/example.nomad",
+    12390,
+    "a08cc118d6b9714d809a7254a8125d4b2fb112d82b122e5e4213630763bdb640"
+  ],
+  "hlsl": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/HLSL/accelerated_surface_win.hlsl",
+    745,
+    "1502e86d8c0a9c47ba0340f317f162803c77f0e96b7a66c78bf6cefe8499d443"
+  ],
+  "html": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/HTML/example.xht",
+    502,
+    "9d07d42ecd70f492c0073eb83d78dd436a8fb1962090b39a9887fcfbcb9b02bd"
+  ],
+  "ini": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/INI/defaults.properties",
+    3296,
+    "a6bc9c72b6822fd8ce1e98e2ce004848496646c3635b113a610a94690d1a116d"
+  ],
+  "java": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Java/clojure-type.java",
+    20353,
+    "02240c0cb64886d995d90478618fd559bd3551857d5d9a18cb17dc2a5ba14a3c"
+  ],
+  "javascript": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/JavaScript/axios.es",
+    285,
+    "c71468e9a42e2cf9f71e697037125e47e73659cd3d2c1c97561259c69386371c"
+  ],
+  "json": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/JSON/2ea73365-b6f1-4bd1-a454-d57a67e50684.yy",
+    457,
+    "d6a9c2aa7c91de9674cbaadacd659f6a895010a06ebe13e65ea5e31120226671"
+  ],
+  "json5": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/JSON5/example.json5",
+    542,
+    "053d59d8aef47030ecaff13f8c0cadab03c61aad906d447f30259a2daaabc61a"
+  ],
+  "julia": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Julia/julia",
+    1163,
+    "45f7d038824c2bf427d18fd15304602943604d3decf83ccbc1503e9a0565089c"
+  ],
+  "kusto": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Kusto/application_consent_or_assignment.kql",
+    11318,
+    "ece6484cc23be2f2d6eb107883b157c7484d9f4f3d93f24c055b3be0aa8bac8f"
+  ],
+  "latex": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/TeX/beispiel.toc",
+    421,
+    "de0e9f72c4d2dc8ee7af3a7bfa1c0113b02c3922d546ee199a68fed23fff0322"
+  ],
+  "liquid": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Liquid/template.liquid",
+    2882,
+    "9d31759f5b51067bedd731dba730969f491b605921373f48451d08773aab309b"
+  ],
+  "lua": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Lua/h-counter.pd_lua",
+    503,
+    "18fe9619806602e0ce8c633286657c3db763dbec6427f5b9793ba78125de9752"
+  ],
+  "markdown": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Markdown/bunyan.1.ronn",
+    6054,
+    "4959253118a6a4629ff0a9d336399cbac5179096cec7cba04be931260077a73c"
+  ],
+  "matlab": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/MATLAB/adapting_structural_model.m",
+    2246,
+    "f8ec417bcf5339d1e5b8a28dd82aea8b0f6ee4884d8ea95271dcbac04706151d"
+  ],
+  "mermaid": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Mermaid/class-diagram.mermaid",
+    385,
+    "e5e0bdd16d85a266f57df33fa6aada972d2987abb6b0c74d97bdcf24434092f8"
+  ],
+  "nim": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Nim/config.nims",
+    11131,
+    "4508051921c5734ddd1e009635083204d4b3347eeefe441018be1429c3ea0500"
+  ],
+  "objective-c": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Objective-C/cocoa_monitor.m",
+    12630,
+    "d5c18ffa39af8e8eedabb8adeee508fd78e76f7ce8a82607d32bf03dc4b40ed6"
+  ],
+  "ocaml": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/OCaml/common.ml",
+    342,
+    "71e54ce0e78b1a3e3545e77ae4ddad98a064d04bf3f276e41c453a2e94d705c7"
+  ],
+  "pascal": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Pascal/custforms.pp",
+    4571,
+    "258ec8a3c0a44c7a296a2512d23973024cdbf5c9df5e68212064c8b54698086b"
+  ],
+  "perl": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Perl/Any.pm",
+    2001,
+    "3e1d34f338fb02a908e60498a8e8616e531c843a75f5d5f73d399462047cf513"
+  ],
+  "php": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/PHP/Client.php",
+    13214,
+    "908018aed0d37dafead0b94dadf27886466c93800ec238d83ebb251638c9450a"
+  ],
+  "plsql": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/PLSQL/myobject.sql",
+    307,
+    "4eec0a7cde0f3a8f5c7cf514ec8663889fd85b852a985db4fc49788f2d3f9514"
+  ],
+  "powerquery": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Power Query/q_MxToolboxScore_SOAR3.pq",
+    1574,
+    "2525463f13e5892422722d6446621f77c14264e5f0dc8ee0aadc2e36af51b316"
+  ],
+  "powershell": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/PowerShell/history.ps1",
+    1731,
+    "d9cc0c64a6874fe9246f752e212a373b79b495b59d4aa50cefb918ae491fa7c6"
+  ],
+  "prolog": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Prolog/dleak-report",
+    172,
+    "59d0d161454c4d8010a3f161298b8d7436b3a759a47b7d9f46914c019904a636"
+  ],
+  "puppet": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Puppet/apacheinit.pp",
+    11601,
+    "e263e24d72c22d09752759cc968cd0c59dd53ad0e6aa835e0661b5ad45eec601"
+  ],
+  "purescript": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/PureScript/Control.Arrow.purs",
+    911,
+    "de0121ad499df3c286bce0f082fadf5765eebce9bd5bda55e707f40df116a757"
+  ],
+  "python": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Python/action.cgi",
+    2012,
+    "f465aa47c9fe97cd35114a85f50a7e7f9004088211b488061d9f6727f274ffbf"
+  ],
+  "racket": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Racket/99-bottles-of-beer.scrbl",
+    583,
+    "b068ad0801b7db131ac2c87d06d641f856c28fcd773a8fe6dfb575cd7db0f1f9"
+  ],
+  "razor": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/HTML+Razor/Index.razor",
+    2789,
+    "7c1c8cde5070af32eea8e0ee8a3bc8cf96b46e436308da4a865ac6ab125a7ff3"
+  ],
+  "regexp": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Regular Expression/modeline-emacs.regexp",
+    142,
+    "4a4ed4e309d953e1b1f65ecad8082704ee69b12ad7c7c2d7d58310494d98040b"
+  ],
+  "ruby": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Ruby/filenames/Appraisals",
+    105,
+    "fcc68c3c0a5b575787c2a10fb0a39715aa56d77f3e9cc7f4d8b95066b93b67b8"
+  ],
+  "rust": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Rust/main.rs",
+    159,
+    "253119c741cc543bb203a0de3540e13abcf71e50a8b952aa58ab49b87c8a255a"
+  ],
+  "sas": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/SAS/data.sas",
+    324,
+    "6be687646a9363f06994c6694d6f5a5fdc7d939aa00c98f749b3a3076dd07a41"
+  ],
+  "scala": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Scala/99-bottles-of-beer",
+    891,
+    "64f1d16aa4b659142ea5768bfa4ca5fd4fab252a95f7b11696c844f51323b830"
+  ],
+  "scheme": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Scheme/asteroids.sps",
+    12040,
+    "06d1b4a9a8cfc2b5d13aa24549f93b6934850a55529ccb14a5eb4fe1f931bc14"
+  ],
+  "shellscript": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Shell/filenames/9fs",
+    1308,
+    "536fe06888dd16621cb2ab9e2b013552269c3ae0248fb9b372690053035a8001"
+  ],
+  "smalltalk": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Smalltalk/baselineDependency.st",
+    213,
+    "e7d360c0d00074f00fe425ec4d5aa80422d6a8600b5b122d40bc962fce3c153c"
+  ],
+  "sparql": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/SPARQL/foaf.sparql",
+    152,
+    "a99a2636f13e412f1f6f925ec9bf270b38691ba6a621a670b32296b4333e8b6a"
+  ],
+  "sql": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/SQL/AvailableInSearchSel.prc",
+    463,
+    "399e5a8f9a9562d5cecb93036db459a02d941291209b83000a4a6378c6b5e7b9"
+  ],
+  "stata": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Stata/common.doh",
+    61,
+    "1ba47714d4464f9350c9b801b6a1645fd59a192d48d8fb866ad3b1d781f0ad86"
+  ],
+  "swift": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Swift/section-11.swift",
+    142,
+    "f281adee9d03fcaf8df1281443047da4b4020ceb7625a1d1a2e6974a0e67052b"
+  ],
+  "tcl": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Tcl/constraints.sdc",
+    959,
+    "8a604a5175bd77f697bc782ef5264f25bcd1bf26c6afff85aec3c29ffe87e204"
+  ],
+  "tex": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/TeX/problemset.cls",
+    13953,
+    "21604867e42d3f9265c5c331f8009f622bfb2fd4df42be3011f7c08bfa574084"
+  ],
+  "toml": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/TOML/filenames/Cargo.lock",
+    17959,
+    "2849bc3f120ddb2f2287e6921715e4c00010cda2d42a6d1f351b60966580af23"
+  ],
+  "tsx": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/TSX/import.tsx",
+    14041,
+    "0acd007e0508239334b4c0c371642fcdd6ed09484ad597f6f3f904ae78ddb520"
+  ],
+  "turtle": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Turtle/gnd-record.ttl",
+    8979,
+    "0cb9c5ab4d554f99cd73ae0575616213c9d4e743883fecc926cf325c1312edca"
+  ],
+  "typescript": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/TypeScript/bin.ts",
+    5244,
+    "a24d9678156928a52522e007f5f1e8aab73532d927eb95d76481652b9810222c"
+  ],
+  "v": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/V/json.v",
+    680,
+    "5376b6f31f237207b5659554f082d26248cd83e72aff5ae2819b93680a173884"
+  ],
+  "verilog": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Verilog/control.v",
+    6015,
+    "f3b042ad770a822d730f51d15423e82f39ab710181674dfe2e088850ba3a88f1"
+  ],
+  "viml": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Vim script/textobj-rubyblock.vba",
+    6618,
+    "a98c9a68238febae3bbe5ad9bae0fe8aaafb4bd39fa40a7c0687a2ab53d92a33"
+  ],
+  "wasm": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/WebAssembly/add.wat",
+    296,
+    "d485378bc63a9d1115b3712adc6fea7376c6c203170924196502ad6f613775cc"
+  ],
+  "wikitext": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Wikitext/README.wiki",
+    20547,
+    "11e3ef5c7849579a73d20aa9dcebe61288c6ee42d211dc0906004e514150f09b"
+  ],
+  "wolfram": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Wolfram Language/configure-jupyter.wls",
+    16195,
+    "11267bbaed9954515bdcde4ec426f866e74891d7db24fa1dc370659a58439577"
+  ],
+  "xml": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/XML/01_top.ncl",
+    474,
+    "ba896569572e062329002fd1a26d7f187cd9eb45fa8e081626a1287d29de60c7"
+  ],
+  "yaml": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/YAML/filenames/glide.lock",
+    319,
+    "2b38d1d69fb65e1ba78af3d35efd0767d1aeeae54a766c90453475318da70cae"
+  ],
+  "zig": [
+    "https://github.com/github-linguist/linguist",
+    "ebda35ed17a8c60935e25f0a9845507b1417e479",
+    "samples/Zig/build.zig.zon",
+    106,
+    "bbebac9e32da3564084777bf770ba37b6cd040089ecd5a6668348878ae263f51"
+  ]
+}
