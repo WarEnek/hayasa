@@ -3,6 +3,10 @@ import { corpus, languages } from './corpus.mjs'
 
 async function load(name) {
   if (name === 'Hayasa') {
+    const { renderHtml } = await import('@warenek/hayasa/html')
+    return ({ language, content }) => renderHtml({ language, content, theme: 'dark' })
+  }
+  if (name === 'Packet control') {
     const { tokenizeCode, visitRuns } = await import('@warenek/hayasa')
     return ({ language, content }) => {
       const packet = tokenizeCode({ content, language, theme: 'dark' })
@@ -69,7 +73,9 @@ function pass() {
   }
   return times
 }
-for (let i = 0; i < 4; i++) pass()
+const warmups = Number(process.env.WARMUPS ?? 4)
+assert(Number.isSafeInteger(warmups) && warmups >= 0)
+for (let i = 0; i < warmups; i++) pass()
 const samples = Array.from({ length: 7 }, pass)
 
 // Parse outside timed sections so validation cannot warm up the first import.
@@ -81,5 +87,9 @@ function text(node) {
 for (const [index, html] of expected.entries()) {
   assert.match(html, /<span[ >]/)
   assert.equal(text(parseFragment(html)), corpus[index].content, corpus[index].language)
+}
+if (process.argv[2] === 'Hayasa') {
+  const control = await load('Packet control')
+  for (const [index, input] of corpus.entries()) assert.equal(control(input), expected[index])
 }
 console.log(JSON.stringify({ cold, samples, bytes: expected.map(html => Buffer.byteLength(html)) }))

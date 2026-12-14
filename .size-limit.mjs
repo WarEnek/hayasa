@@ -8,6 +8,7 @@ const budgets = [
   ['highlightSyntax', 76000],
   ['parse', 1600, 'lib/core.js'],
   ['createIncrementalHighlighter', 77000, 'dist/incremental.js'],
+  ['renderHtml', 76500, 'dist/render.js'],
   ['createWorkerSession', 4700, 'dist/session.js'],
   ['tokenizeCode', 9800, 'dist/languages/typescript.js'],
   ['themes', 850, 'dist/themes.js'],

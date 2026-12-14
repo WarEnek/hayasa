@@ -286,44 +286,33 @@ const sqlTypeName =
   /^(?:timestamp|datetime|text|int|integer|real|binary|boolean|char|date|smallint|bigint|tinyint|mediumint|varchar|decimal|unsigned|numeric)$/i;
 const sqlOperator = /^[*<>=!+%-]+$/;
 const money = /^\$\d+(?:\.\d+)?$/;
-function sqlIdentifiers(parts: Part[]) {
-  sqlTimeZone(parts);
-  sqlValues(parts);
-  for (const part of parts) {
-    if ((part.type === 'identifier' || part.type === 'class') && sqlReserved.test(part.value)) {
-      part.type = 'keyword';
-    }
-    if (part.type === 'class' && sqlTypeName.test(part.value)) {
-      part.type = 'keyword';
-    }
-    if (part.type === 'sign' && sqlOperator.test(part.value)) {
-      part.type = 'keyword';
-    }
-    if (part.type === 'string' && part.value.startsWith('\x60')) {
-      part.type = 'property';
-    }
-  }
-}
-function sqlValues(parts: Part[]) {
+function sqlIdentifiers(parts: Part[], text: string) {
+  // The time-zone rule requires a literal ZONE token. Avoid building a
+  // second list of significant words for ordinary statements.
+  if (/zone/i.test(text)) sqlTimeZone(parts);
+  let next: Part | undefined;
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i];
-
-    if (p.value.toLowerCase() === 'dbo' && parts[i + 1]?.value === '.') {
+    const value = p.value;
+    if (p.type === 'space') continue;
+    if (value.length === 3 && parts[i + 1]?.value === '.' && value.toLowerCase() === 'dbo') {
       p.type = 'class';
     }
-    if (
-      p.type === 'class' &&
-      typeIdentifier.test(p.value) &&
-      lowercase.test(p.value) &&
-      parts[i + 1]?.value !== '.' &&
-      parts[i + 1]?.value !== '(' &&
-      !sqlTypeName.test(p.value)
-    ) {
+    if (p.type === 'class' && typeIdentifier.test(value) && lowercase.test(value) &&
+        parts[i + 1]?.value !== '.' && parts[i + 1]?.value !== '(' && !sqlTypeName.test(value)) {
       p.type = 'identifier';
     }
-    if (p.value.toLowerCase() === 'full' && parts[i - 2]?.value.toLowerCase() === 'recovery') {
+    if (value.length === 4 && value.toLowerCase() === 'full' && parts[i - 2]?.value.toLowerCase() === 'recovery') {
       p.type = 'identifier';
     }
+    if ((p.type === 'identifier' || p.type === 'class') && sqlReserved.test(value) ||
+        p.type === 'class' && sqlTypeName.test(value) || p.type === 'sign' && sqlOperator.test(value)) {
+      p.type = 'keyword';
+    } else if (p.type === 'string' && value.startsWith('\x60')) {
+      p.type = 'property';
+    }
+    if (next?.value === '(') callName('sql', p, next, undefined);
+    next = p;
   }
 }
 function nimCalls(parts: Part[]) {
@@ -415,6 +404,7 @@ const typedScript = new Set(['typescript', 'tsx', 'ts-tags', 'vue-vine']);
 function expressions(parts: Part[], id: string) {
   const operators = checkedOperators.has(id);
   const typed = typedScript.has(id);
+  const script = scriptLanguages.has(id);
   let next: Part | undefined;
   let after: Part | undefined;
   for (let index = parts.length - 1; index >= 0; index--) {
@@ -428,7 +418,7 @@ function expressions(parts: Part[], id: string) {
     if (typed && next?.value === '?' && after?.value === ':') {
       optionalMember(part, next, after);
     }
-    if (typed && !declarations.has(parts[index - 2]?.value)) {
+    if (typed && next?.value === ':' && !declarations.has(parts[index - 2]?.value)) {
       memberType(id, part, next, after);
     }
     primitive(id, part, next);
@@ -436,7 +426,8 @@ function expressions(parts: Part[], id: string) {
       part.type = 'operator';
     }
     if (next?.value === '(' || id === 'rust') callName(id, part, next, after);
-    expressionRole(id, parts, index, next);
+    if (script) scriptRole(id, parts, index);
+    else expressionRole(id, parts, index, next);
     after = next;
     next = part;
   }
@@ -460,9 +451,6 @@ function expressionRole(id: string, parts: Part[], index: number, next?: Part) {
     identifier.test(parts[index - 1]?.value ?? '')
   ) {
     part.type = 'function';
-  }
-  if (scriptLanguages.has(id)) {
-    scriptRole(id, parts, index);
   }
 }
 const scriptLanguages = new Set(['typescript', 'javascript', 'jsx', 'tsx']);
@@ -584,33 +572,25 @@ function styleLine(id: string, tokens: readonly ParsedToken[], text: string): Pa
   if (id === 'qss') {
     return qtStyle(tokens);
   }
-  const parts = tokens.map(({ type, value }, i): Part => {
-    const role = selectorRole(id, tokens, i, scope);
-    if (role || literalStyle.has(type)) {
-      return { type: role ?? type, value };
-    }
-    const cssType = cssName(scope, tokens[i - 1]?.value, value);
-    if (cssType) {
-      return { type: cssType, value };
-    }
-    if (value.startsWith('$')) {
-      return { type: 'variable', value };
-    }
-    if (value === '{') {
-      scope = false;
-    }
-    if (selectorName(value, tokens[i - 1]?.value, bare || scope)) {
-      return { type: 'selector', value };
-    }
-    return { type, value };
-  });
   const result: Part[] = [];
-  for (const p of parts) {
-    const m = p.type === 'class' || p.type === 'number' ? dimension.exec(p.value) : undefined;
+  for (let i = 0; i < tokens.length; i++) {
+    const { type, value } = tokens[i];
+    let role = selectorRole(id, tokens, i, scope);
+    if (!role && !literalStyle.has(type)) {
+      const previous = tokens[i - 1]?.value;
+      role = cssName(scope, previous, value);
+      if (!role && value.startsWith('$')) role = 'variable';
+      if (!role) {
+        if (value === '{') scope = false;
+        if (selectorName(value, previous, bare || scope)) role = 'selector';
+      }
+    }
+    const kind = role ?? type;
+    const m = kind === 'class' || kind === 'number' ? dimension.exec(value) : undefined;
     if (m) {
       result.push({ type: 'number', value: m[1] }, { type: 'operator', value: m[2] });
     } else {
-      result.push(p);
+      result.push({ type: kind, value });
     }
   }
   return result;
@@ -864,8 +844,8 @@ function scriptIdentifiers(id: string, parts: Part[], index: number) {
 }
 function primitive(id: string, part: Part, next: Part | undefined) {
   if (
-    (scriptLanguages.has(id) || id === 'rust') &&
     part.type === 'keyword' &&
+    (scriptLanguages.has(id) || id === 'rust') &&
     (part.value === 'true' || part.value === 'false' || part.value === 'null')
   ) {
     part.type = 'class';
@@ -993,7 +973,8 @@ function patternName(words: Part[], i: number) {
 function parameterNames(words: Part[]) {
   let declaration = false;
 
-  for (const [i, p] of words.entries()) {
+  for (let i = 0; i < words.length; i++) {
+    const p = words[i];
     if (p.type === 'keyword' && p.value === 'function') {
       declaration = true;
     }
@@ -1147,7 +1128,6 @@ export function pythonParts(parts: Part[]) {
 }
 
 export function sqlParts(parts: Part[], text: string) {
-  sqlIdentifiers(parts);
-  expressions(parts, 'sql');
+  sqlIdentifiers(parts, text);
   return text.includes('$') ? parts.flatMap(monetaryLiteral) : parts;
 }

@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0-dev.6 · local candidate
+
+- Render escaped HTML directly from lexer rows using the new /html entry.
+- Reduce intermediate work in CSS, SQL and script classification.
+- Compare the direct renderer with the packet adapter and require identical HTML on the benchmark inputs.
+
 ## 0.2.0-dev.5 · local candidate
 
 - Split the JavaScript, TypeScript, SQL and Python browser entries.

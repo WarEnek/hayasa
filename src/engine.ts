@@ -117,7 +117,7 @@ export function visitLines(code: string, grammar: Grammar | undefined, emit: (pa
 // The lexer still scans a single continuous input. Only languages whose
 // post-processing is local to a row can discard completed rows immediately.
 const independentRows = new Set([
-  'javascript', 'typescript', 'sql', 'json', 'python', 'rust', 'csharp', 'c', 'cpp', 'java',
+  'javascript', 'typescript', 'sql', 'json', 'python', 'rust', 'css', 'csharp', 'c', 'cpp', 'java',
 ]);
 
 export function canStream(grammar: Grammar) {

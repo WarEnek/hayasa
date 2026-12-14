@@ -10,6 +10,7 @@ for (const [entry, names] of Object.entries({
   '': ['codeLanguage', 'codeLanguages', 'languageNames', 'highlightSyntax', 'tokenizeCode', 'decodeRuns', 'visitRuns'],
   '/guard': ['limits', 'highlightInWorker', 'tokenizeInWorker'],
   '/incremental': ['createIncrementalHighlighter'],
+  '/html': ['renderHtml'],
   '/session': ['createWorkerSession'],
 })) {
   const api = await import('@warenek/hayasa' + entry);

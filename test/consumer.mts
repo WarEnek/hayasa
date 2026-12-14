@@ -1,3 +1,4 @@
+import { renderHtml } from '@warenek/hayasa/html';
 import { createIncrementalHighlighter } from '@warenek/hayasa/incremental';
 import { createWorkerSession } from '@warenek/hayasa/session';
 import type { PacketResult } from '@warenek/hayasa/guard';
@@ -72,3 +73,5 @@ incremental.reset();
 const session = createWorkerSession(() => new Worker('worker.js'), { idleMs: 500, maxQueue: 10 });
 const pending: Promise<PacketResult> = session.tokenize({ content: source, language, theme: 'dark' }, { key: 'a', priority: 1 });
 session.dispose();
+
+const html: string = renderHtml({ content: source, language, theme: 'dark' });

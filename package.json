@@ -1,6 +1,6 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.2.0-dev.5",
+  "version": "0.2.0-dev.6",
   "description": "Syntax highlighting for 235 languages with single-language imports and compact Web Worker output",
   "homepage": "https://github.com/WarEnek/hayasa#readme",
   "bugs": {
@@ -81,6 +81,10 @@
     "./incremental": {
       "types": "./dist/incremental.d.ts",
       "default": "./dist/incremental.js"
+    },
+    "./html": {
+      "types": "./dist/render.d.ts",
+      "default": "./dist/render.js"
     }
   },
   "scripts": {
