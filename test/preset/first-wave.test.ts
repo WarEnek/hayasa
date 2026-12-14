@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest'
+import { highlight } from '../..'
+import * as core from '../../lib/core.js'
+import { languages } from '../../lib/lang.js'
+import { getTokensAsString } from '../testing-utils'
+
+const tokenize = (code, { lang }) =>
+  core.tokenize(code, languages.find(({ id }) => id === lang)?.config)
+
+describe('first-wave language presets', () => {
+  it('highlights the canonical shell language and hash comments', () => {
+    const actual = getTokensAsString(tokenize('if test -f file; then # found\n  echo yes\nfi', {
+      lang: 'shell',
+    }))
+    expect(actual).toContain('if => keyword')
+    expect(actual).toContain('then => keyword')
+    expect(actual).toContain('# found => comment')
+    expect(actual).toContain('fi => keyword')
+  })
+
+  it('highlights C++ keywords and built-in types', () => {
+    const actual = getTokensAsString(tokenize('template <typename T> class Box { public: T value; };', {
+      lang: 'cpp',
+    }))
+    expect(actual).toContain('template => keyword')
+    expect(actual).toContain('typename => keyword')
+    expect(actual).toContain('class => keyword')
+    expect(actual).toContain('public => keyword')
+  })
+
+  it('highlights C# keywords and built-in types', () => {
+    const actual = getTokensAsString(tokenize('public record User(string Name);', {
+      lang: 'csharp',
+    }))
+    expect(actual).toContain('public => keyword')
+    expect(actual).toContain('record => keyword')
+    expect(actual).toContain('string => class')
+  })
+
+  it('highlights SQL keywords and comments', () => {
+    const actual = getTokensAsString(tokenize('SELECT id FROM users WHERE active = true; -- enabled', {
+      lang: 'sql',
+    }))
+    expect(actual).toContain('SELECT => keyword')
+    expect(actual).toContain('FROM => keyword')
+    expect(actual).toContain('WHERE => keyword')
+    expect(actual).toContain('-- enabled => comment')
+  })
+
+  it('highlights HTML tags, attributes, comments, and embedded blocks', () => {
+    const actual = getTokensAsString(tokenize('<!-- note -->\n<section aria-label="Hi">Hello</section>\n<script>const ready = true</script>\n<style>.card { color: red; }</style>', {
+      lang: 'html',
+    }))
+    expect(actual).toContain('<!-- note --> => comment')
+    expect(actual).toContain('section => entity')
+    expect(actual).toContain('aria-label => property')
+    expect(actual).toContain('const => keyword')
+    expect(actual).toContain('color => property')
+  })
+
+  it.each(['vue', 'svelte'])('uses HTML highlighting for %s templates', (lang) => {
+    const actual = getTokensAsString(tokenize('<Component title="Hello">content</Component>', { lang }))
+    expect(actual).toContain('Component => entity')
+    expect(actual).toContain('title => property')
+    expect(actual).toContain('Hello => string')
+  })
+
+  it.each(['vue', 'svelte'])('uses embedded language highlighting for %s blocks', (lang) => {
+    const actual = getTokensAsString(tokenize('<script>import { ref } from \'vue\'</script><style>.counter { color: red; }</style>', { lang }))
+    expect(actual).toContain('import => keyword')
+    expect(actual).toContain('ref => identifier')
+    expect(actual).toContain('color => property')
+  })
+
+  it('highlights embedded style blocks like standalone CSS', () => {
+    const style = '@media screen { .card { color: #0d6efd; } }'
+    const embedded = core.tokenize(`<style>${style}</style>`, languages.find(({ id }) => id === 'html')?.config)
+    const standalone = core.tokenize(style, languages.find(({ id }) => id === 'css')?.config)
+
+    expect(embedded.slice(3, -3)).toEqual(standalone)
+    expect(getTokensAsString(embedded)).toContain('#0d6efd => string')
+  })
+
+  it('does not treat script-like text in HTML comments or attributes as embedded code', () => {
+    const actual = getTokensAsString(tokenize('<!-- <script>const fake = true</script> -->\n<div title="<script>const fake = true</script>">real</div>', {
+      lang: 'html',
+    }))
+    expect(actual).not.toContain('const => keyword')
+  })
+
+  it('highlights YAML values and hash comments', () => {
+    const actual = getTokensAsString(tokenize('enabled: true # rollout\nmissing: null', {
+      lang: 'yaml',
+    }))
+    expect(actual).toContain('true => keyword')
+    expect(actual).toContain('# rollout => comment')
+    expect(actual).toContain('null => keyword')
+  })
+
+  it('adds semantic line classes to Markdown', () => {
+    const html = highlight('# Title\n- one\n> quote', { lang: 'markdown' })
+    expect(html).toContain('sh__line sh__line--markdown-heading')
+    expect(html).toContain('sh__line sh__line--markdown-list')
+    expect(html).toContain('sh__line sh__line--markdown-quote')
+  })
+
+  it('highlights Markdown syntax without coloring prose or fenced code', () => {
+    const input = `# Bunchee
+
+> **Zero-config** bundler with \`exports\`.
+>
+> \`\`\`sh
+> npm install --save-dev
+> \`\`\`
+
+---
+
+- Read the docs.`
+    const actual = tokenize(input, { lang: 'markdown' })
+    const signs = actual
+      .filter(([type]) => core.SugarHigh.TokenTypes[type] === 'sign')
+      .map(([, value]) => value)
+    const contentTypes = actual
+      .filter(([type]) => core.SugarHigh.TokenTypes[type] !== 'sign')
+      .map(([type]) => core.SugarHigh.TokenTypes[type])
+
+    expect(signs).toEqual([
+      '#', '>', '**', '**', '`', '`', '>', '>', '```', '>', '>', '```', '---', '-',
+    ])
+    expect(new Set(contentTypes)).toEqual(new Set(['identifier']))
+    expect(actual.map(([, value]) => value).join('')).toBe(input)
+  })
+})

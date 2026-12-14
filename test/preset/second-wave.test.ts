@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest'
+import type { LanguageName } from '../..'
+import * as core from '../../lib/core.js'
+import { languages } from '../../lib/lang.js'
+import { getTokensAsString } from '../testing-utils'
+
+const tokenize = (code, { lang }) =>
+  core.tokenize(code, languages.find(({ id }) => id === lang)?.config)
+
+const cases: Array<[LanguageName, string, string, string]> = [
+  ['kotlin', 'data class User(val name: String)', 'data => keyword', 'String => class'],
+  ['swift', 'struct User { let name: String }', 'struct => keyword', 'String => class'],
+  ['php', '<?php readonly class User {}', 'readonly => keyword', 'class => keyword'],
+  ['toml', 'enabled = true # rollout', 'true => keyword', '# rollout => comment'],
+  ['powershell', 'FUNCTION Start-App { # run\n}', 'FUNCTION => keyword', '# run => comment'],
+  ['dockerfile', 'FROM node\nRUN npm install', 'FROM => keyword', 'RUN => keyword'],
+  ['graphql', 'type User { id: ID! }', 'type => keyword', 'ID => class'],
+  ['hcl', 'enabled = true # rollout', 'true => keyword', '# rollout => comment'],
+  ['zig', 'const answer: u32 = 42; // result', 'const => keyword', 'u32 => class'],
+  ['lua', 'local ready = true -- status', 'local => keyword', '-- status => comment'],
+  ['elixir', 'defmodule App do # main', 'defmodule => keyword', '# main => comment'],
+]
+
+describe('second-wave language presets', () => {
+  it.each(cases)('highlights %s', (lang, source, first, second) => {
+    const actual = getTokensAsString(tokenize(source, { lang }))
+    expect(actual).toContain(first)
+    expect(actual).toContain(second)
+  })
+
+  it('highlights TOML bare and quoted keys', () => {
+    const actual = getTokensAsString(tokenize('name = "web"\n"quoted key" = 1\n[server]\nport = 8080', {
+      lang: 'toml',
+    }))
+    expect(actual).toContain('name => property')
+    expect(actual).toContain('"quoted key" => property')
+    expect(actual).toContain('port => property')
+    expect(actual).toContain('"web" => string')
+    expect(actual).toContain('server => identifier')
+  })
+
+  it('highlights HCL blocks and attribute names', () => {
+    const actual = getTokensAsString(tokenize([
+      'resource "aws_instance" "web" {',
+      '  ami   = var.ami # image',
+      '  count = var.n == 1 ? 2 : 0',
+      '  tags  = { Name = "web" }',
+      '  ids   = [for k, v in var.map : k => v.id if v.id != ""]',
+      '}',
+    ].join('\n'), { lang: 'hcl' }))
+    expect(actual).toContain('resource => keyword')
+    expect(actual).toContain('ami => property')
+    expect(actual).toContain('count => property')
+    expect(actual).toContain('Name => property')
+    expect(actual).toContain('ids => property')
+    expect(actual).toContain('n => property')
+    expect(actual).toContain('k => identifier')
+    expect(actual).not.toContain('k => property')
+    expect(actual).not.toContain('v => property')
+  })
+
+  it('supports PowerShell block comments', () => {
+    const actual = getTokensAsString(tokenize('<# note #>\nfunction Test {}', {
+      lang: 'powershell',
+    }))
+    expect(actual).toContain('<# note #> => comment')
+  })
+
+  it('supports Lua long comments and strings', () => {
+    const actual = getTokensAsString(tokenize('--[=[ ignore ]] until ]=]\nlocal value = [==[text]==]', {
+      lang: 'lua',
+    }))
+    expect(actual).toContain('--[=[ ignore ]] until ]=] => comment')
+    expect(actual).toContain('[==[text]==] => string')
+  })
+
+  it('does not classify Lua concatenation operands as properties', () => {
+    const actual = getTokensAsString(
+      tokenize('local message = "hello " .. name\nlocal value = user.name', { lang: 'lua' })
+    )
+    expect(actual).toContain('name => identifier')
+    expect(actual).toContain('name => property')
+  })
+
+  it('supports Zig multiline string lines', () => {
+    const actual = getTokensAsString(tokenize('const text =\n    \\\\first line\n    \\\\second line;', {
+      lang: 'zig',
+    }))
+    expect(actual).toContain('\\\\first line => string')
+    expect(actual).toContain('\\\\second line; => string')
+  })
+
+  it('supports Elixir atoms, sigils, heredocs, and character literals', () => {
+    const source = [
+      '@doc """',
+      'Says "hi".',
+      '"""',
+      '@spec run(t) :: {:ok, String.t()}',
+      'def run!(opts), do: [empty?: Enum.empty?(opts), q: ?", h: ?#, re: ~r/#\\d+/i]',
+    ].join('\n')
+    const actual = getTokensAsString(tokenize(source, { lang: 'elixir' }))
+    expect(actual).toContain('"""\nSays "hi".\n""" => string')
+    expect(actual).toContain(':ok => string')
+    expect(actual).toContain('run! => identifier')
+    expect(actual).toContain('empty? => property')
+    expect(actual).toContain('?" => string')
+    expect(actual).toContain('?# => string')
+    expect(actual).toContain('~r/#\\d+/i => string')
+    expect(actual).not.toContain('=> comment')
+  })
+})
