@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { highlight } from '../..'
+import { highlight } from '../../lib/index.js'
 import * as core from '../../lib/core.js'
 import { languages } from '../../lib/lang.js'
 import { getTokensAsString } from '../testing-utils'

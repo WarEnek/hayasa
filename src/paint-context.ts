@@ -1,0 +1,393 @@
+import { paintRules } from './paint-rules.js';
+import type { Part } from './parts.js';
+
+type Role = Part['type'];
+type Selector = Partial<Record<keyof typeof fields, string>>;
+type Branch = readonly [Role, ...Selector[]];
+export type ContextGrammar = Partial<Record<Role, readonly Branch[]>>;
+interface Rule {
+  role: Role;
+  conditions: { read: Reader; value: string }[];
+}
+type Compiled = Map<string, Rule[]>;
+const cache = new Map<string, Compiled>();
+type BasePaint = (part: Part) => Role;
+
+// Resolve colors from the original tokens. Never feed an override back into
+// parsing (particularly for embedded languages and incomplete literals).
+export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePaint) {
+  if (!usesContext(id, lines)) {
+    return;
+  }
+  const rules = cache.get(id) ?? compile(id);
+  const protectComments = protectSourceComments(id, lines);
+  const state: Context = {
+    brackets: [],
+    blocks: [],
+    prior: '',
+    terminator: '',
+    fence: '',
+    previousOption: '',
+    previousEnd: '',
+  };
+  for (const [i, line] of lines.entries()) {
+    const { atoms: row, text } = lexemes(line, state);
+    const view: View = { row, i: 0, context: lineContext(row, state, text) };
+    let changed = false;
+    for (const [j, atom] of row.entries()) {
+      const options = rules.get(atom.type);
+      if (!options || literalEscape(id, line[atom.index]) || (protectComments && atom.type === 'comment')) {
+        continue;
+      }
+      view.i = j;
+      atom.paint = resolve(options, view);
+      if (atom.paint) {
+        changed = true;
+      }
+    }
+    if (changed) {
+      lines[i] = splitPaint(line, row, basePaint);
+    }
+  }
+}
+
+function protectSourceComments(id: string, lines: Part[][]) {
+  if (id !== 'ocaml') {
+    return false;
+  }
+  return !lines.some((line) => line[0]?.value === 'utop' && line.some((p) => p.value === '#'));
+}
+
+const contextHeader = /^\*{3} (?=\S)/;
+const mermaidFence = /^\s*\x60{3}mermaid\b/;
+function usesContext(id: string, lines: Part[][]) {
+  if (!Object.hasOwn(paintRules, id)) {
+    return false;
+  }
+  if (id === 'mermaid') {
+    return lines.some((line) => mermaidFence.test(line.map((p) => p.value).join('')));
+  }
+  if (id === 'diff') {
+    return lines.some((line) => contextHeader.test(line[0]?.value ?? ''));
+  }
+  return true;
+}
+function compile(id: string) {
+  const rules: Compiled = new Map();
+  for (const [type, branches] of Object.entries(paintRules[id])) {
+    const list: Rule[] = [];
+    for (const [role, ...alternatives] of branches) {
+      for (const alternative of alternatives) {
+        const conditions = Object.entries(alternative).map(([key, value]) => {
+          const read = readers.get(key);
+          if (!read) {
+            throw new Error(`Unknown syntax selector ${key}`);
+          }
+          return { read, value };
+        });
+        list.push({ role, conditions });
+      }
+    }
+    rules.set(type, list);
+  }
+  cache.set(id, rules);
+  return rules;
+}
+
+function resolve(rules: Rule[], view: View) {
+  for (const rule of rules) {
+    if (matches(rule, view)) {
+      return rule.role;
+    }
+  }
+}
+
+const escapedClass = /^\\[dDwWsSbB]$/;
+function literalEscape(id: string, part: Part) {
+  return id === 'regexp' && escapedClass.test(part.value);
+}
+function matches(rule: Rule, view: View) {
+  for (const { read, value } of rule.conditions) {
+    if (read(view) !== value) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function splitPaint(parts: Part[], row: Lexeme[], basePaint: BasePaint) {
+  const result: Part[] = [];
+  let i = 0;
+  for (const [index, part] of parts.entries()) {
+    let cursor = 0;
+    const paint = basePaint(part);
+    while (i < row.length && row[i].index === index) {
+      const atom = row[i++];
+      if (!atom.paint || atom.paint === paint) {
+        continue;
+      }
+      if (cursor < atom.offset) {
+        result.push({ type: part.type, paint, value: part.value.slice(cursor, atom.offset) });
+      }
+      result.push({ type: part.type, paint: semanticPaint(paint, atom.paint), value: atom.value });
+      cursor = atom.offset + atom.value.length;
+    }
+    if (cursor === 0) {
+      result.push(part);
+    } else if (cursor < part.value.length) {
+      result.push({ type: part.type, paint, value: part.value.slice(cursor) });
+    }
+  }
+  return result;
+}
+
+// Retain the semantic CSS category when the palette draws a number or
+// a tag in the surrounding text color.
+function semanticPaint(base: Role, paint: Role): Role {
+  if (base === 'number') {
+    if (paint === 'sign') {
+      return 'plainNumber';
+    }
+    if (paint === 'keyword') {
+      return 'operatorNumber';
+    }
+    if (paint === 'string') {
+      return 'stringNumber';
+    }
+  }
+  if (base === 'entity' || base === 'componentTag') {
+    if (paint === 'sign') {
+      return 'tagDelimiter';
+    }
+    if (paint === 'class') {
+      return 'componentTag';
+    }
+  }
+  return paint;
+}
+const quotedWords = /(?<=\\)[abfnrtv]|[\p{L}]+|[0-9]+|[^\s]/gu;
+const words = /[\p{L}]+|[0-9]+|[^\s]/gu;
+const letter = /^\p{L}/u;
+const number = /^\d/;
+const upper = /^\p{Lu}/u;
+const lower = /\p{Ll}/u;
+const camel = /\p{Lu}/u;
+const separators = new Set(['(', '[', '{']);
+const close = new Map([
+  [')', '('],
+  [']', '['],
+  ['}', '{'],
+]);
+interface Lexeme {
+  value: string;
+  type: Role;
+  paint?: Role;
+  form: string;
+  offset: number;
+  start: number;
+  index: number;
+  scope: string;
+  block: string;
+  outer: string;
+  quote: string;
+  owner: string;
+  field: string;
+  previousName: string;
+}
+interface Context {
+  brackets: string[];
+  blocks: string[];
+  prior: string;
+  terminator: string;
+  fence: string;
+  previousOption: string;
+  previousEnd: string;
+}
+interface RowState {
+  owners: string[];
+  quote: string;
+  previous: string;
+  field: string;
+  text: string;
+}
+
+function wordPattern(part: Part) {
+  return part.type === 'string' ? quotedWords : words;
+}
+function lexemes(parts: Part[], state: Context) {
+  const atoms: Lexeme[] = [];
+  const local: RowState = { owners: [], quote: '', previous: '', field: '', text: '' };
+  for (const [index, part] of parts.entries()) {
+    const pattern = wordPattern(part);
+    pattern.lastIndex = 0;
+    let match = pattern.exec(part.value);
+    while (match) {
+      const value = match[0];
+      const structural = part.type !== 'comment' && part.type !== 'string';
+      updateLocal(local, value);
+      if (structural) {
+        popScope(state, value);
+      }
+      atoms.push(createLexeme(state, local, { value, offset: match.index, index, type: part.type }));
+      if (letter.test(value)) {
+        local.previous = value.toLowerCase();
+      }
+      pushScope(state, atoms);
+      match = pattern.exec(part.value);
+    }
+    local.text += part.value;
+  }
+  return { atoms, text: local.text };
+}
+type Position = Pick<Lexeme, 'value' | 'offset' | 'index' | 'type'>;
+function createLexeme(state: Context, local: RowState, { value, offset, index, type }: Position): Lexeme {
+  return {
+    value,
+    type,
+    form: shape(value),
+    start: local.text.length + offset,
+    offset: offset,
+    index,
+    scope: state.brackets.at(-1) ?? 'root',
+    block: state.blocks.at(-1) ?? 'root',
+    outer: state.brackets.at(-2) ?? 'root',
+    quote: local.quote,
+    owner: local.owners.at(-1) ?? '',
+    field: local.field,
+    previousName: local.previous,
+  };
+}
+function pushScope(state: Context, row: Lexeme[]) {
+  const p = row[row.length - 1];
+  if (p.type !== 'comment' && p.type !== 'string' && separators.has(p.value)) {
+    state.brackets.push(p.value);
+    state.blocks.push(row[0].value.toLowerCase());
+  }
+}
+function popScope(state: Context, value: string) {
+  const end = close.get(value);
+  if (end && end === state.brackets.at(-1)) {
+    state.brackets.pop();
+    state.blocks.pop();
+  }
+}
+function updateLocal(row: RowState, value: string) {
+  if (value === ':') {
+    row.field = 'type';
+  }
+  if (value === '=' || value === ';') {
+    row.field = '';
+  }
+  if (separators.has(value)) {
+    row.owners.push(row.previous);
+  }
+  if (close.has(value)) {
+    row.owners.pop();
+  }
+  if (value === '"' || value === "'" || value === '\x60') {
+    if (!row.quote || row.quote === value) {
+      row.quote = row.quote ? '' : value;
+    }
+  }
+}
+function shape(value: string) {
+  if (number.test(value)) {
+    return 'digits';
+  }
+  if (!letter.test(value)) {
+    return value;
+  }
+  if (upper.test(value)) {
+    return lower.test(value) ? 'title' : 'caps';
+  }
+  return camel.test(value) ? 'camel' : 'word';
+}
+
+const tick = /^\s*\x60{3}(\w*)/;
+const digitsInName = /\p{L}\d/u;
+const separated = /^\s/;
+const member = /\bwith\b/;
+const endMatch = /^\s*\*{3}/;
+const parameter = /\w=/;
+const multiField = /=[^=]*=/;
+function lineContext(row: Lexeme[], state: Context, text: string) {
+  const match = tick.exec(text);
+  const fence = state.fence;
+  if (match) {
+    state.fence = fence ? '' : match[1] || 'raw';
+  }
+  const assignment = parameter.test(text) ? 'assignment' : 'bare';
+  const context = {
+    prior: state.prior,
+    terminator: state.terminator,
+    fence: fence || state.fence || 'none',
+    indent: separated.test(text) ? 'indented' : 'flush',
+    indexed: digitsInName.test(text) ? 'indexed' : 'simple',
+    update: member.test(text) ? 'with' : 'plain',
+    stars: endMatch.test(text) ? 'stars' : '',
+    assignment,
+    previousOption: state.previousOption,
+    previousEnd: state.previousEnd,
+    parameters: multiField.test(text) ? 'multiple' : 'one',
+  };
+  state.previousOption = assignment;
+  state.prior = row[0]?.value.toLowerCase() ?? '';
+  state.terminator = row.at(-1)?.form ?? 'blank';
+  if (row.length > 0) {
+    state.previousEnd = state.terminator;
+  }
+  return context;
+}
+
+interface View {
+  row: Lexeme[];
+  i: number;
+  context: ReturnType<typeof lineContext>;
+}
+type Reader = (view: View) => string;
+// Only compute contextual values that a grammar actually inspects.
+const fields = {
+  form: ({ row, i }) => row[i].form,
+  after: ({ row, i }) => row[i - 1]?.form ?? 'start',
+  before: ({ row, i }) => row[i + 1]?.form ?? 'end',
+  left: ({ row, i }) => row[i - 1]?.type ?? 'start',
+  right: ({ row, i }) => row[i + 1]?.type ?? 'end',
+  scope: ({ row, i }) => row[i].scope,
+  head: ({ row }) => row[0].form,
+  initial: ({ row }) => row[0].type,
+  joinedLeft: ({ row, i }) => joined(row[i - 1], row[i]),
+  joinedRight: ({ row, i }) => joined(row[i], row[i + 1]),
+  back: ({ row, i }) => row[i - 2]?.form ?? 'start',
+  ahead: ({ row, i }) => row[i + 2]?.form ?? 'end',
+  first: ({ row, i }) => (row[i - 1]?.index === row[i].index ? 'inside' : 'first'),
+  last: ({ row, i }) => (row[i + 1]?.index === row[i].index ? 'inside' : 'last'),
+  tail: ({ row }) => row.at(-1)?.form ?? 'end',
+  word: ({ row, i }) => row[i].value.toLowerCase(),
+  follows: ({ row, i }) => row[i - 1]?.value.toLowerCase() ?? '',
+  precedes: ({ row, i }) => row[i + 1]?.value.toLowerCase() ?? '',
+  begins: ({ row }) => row[0].value.toLowerCase(),
+  outer: ({ row, i }) => row[i].outer,
+  block: ({ row, i }) => row[i].block,
+  quote: ({ row, i }) => row[i].quote,
+  owner: ({ row, i }) => row[i].owner,
+  field: ({ row, i }) => row[i].field,
+  previousName: ({ row, i }) => row[i].previousName,
+  aheadWord: ({ row, i }) => row[i + 2]?.value.toLowerCase() ?? '',
+  backWord: ({ row, i }) => row[i - 2]?.value.toLowerCase() ?? '',
+  width: ({ row, i }) => (row[i].value.length === 1 ? 'single' : 'multi'),
+  prior: ({ context }) => context.prior,
+  terminator: ({ context }) => context.terminator,
+  fence: ({ context }) => context.fence,
+  indent: ({ context }) => context.indent,
+  indexed: ({ context }) => context.indexed,
+  update: ({ context }) => context.update,
+  stars: ({ context }) => context.stars,
+  assignment: ({ context }) => context.assignment,
+  previousOption: ({ context }) => context.previousOption,
+  previousEnd: ({ context }) => context.previousEnd,
+  parameters: ({ context }) => context.parameters,
+} satisfies Record<string, Reader>;
+const readers = new Map(Object.entries(fields));
+function joined(left: Lexeme | undefined, right: Lexeme | undefined) {
+  return left && right && left.start + left.value.length === right.start ? 'tight' : 'loose';
+}

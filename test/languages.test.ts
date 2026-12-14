@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { highlight } from 'sugar-high'
-import * as core from 'sugar-high/core'
-import { lang, languages } from 'sugar-high/lang'
-import * as css from 'sugar-high/lang/css'
-import * as json from 'sugar-high/lang/json'
-import * as plaintext from 'sugar-high/lang/plaintext'
-import * as python from 'sugar-high/lang/python'
-import * as ruby from 'sugar-high/lang/ruby'
+import { highlight } from '@warenek/hayasa/sugar-high'
+import * as core from '@warenek/hayasa/core'
+import { lang, languages } from '@warenek/hayasa/lang'
+import * as css from '@warenek/hayasa/lang/css'
+import * as json from '@warenek/hayasa/lang/json'
+import * as plaintext from '@warenek/hayasa/lang/plaintext'
+import * as python from '@warenek/hayasa/lang/python'
+import * as ruby from '@warenek/hayasa/lang/ruby'
 import { configs } from '../lib/presets/configs.js'
 import { getTokensAsString } from './testing-utils'
 
@@ -19,7 +19,7 @@ describe('language registry', () => {
   })
 
   it.each(languages.map(({ id }) => id))('exports %s as an individual configuration', async (id) => {
-    expect(Object.keys(await import(`sugar-high/lang/${id}`))).not.toHaveLength(0)
+    expect(Object.keys(await import(`@warenek/hayasa/lang/${id}`))).not.toHaveLength(0)
   })
 
   it('supports importing individual language configurations', () => {

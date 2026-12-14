@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { highlight } from 'sugar-high'
-import { generate, parse, render, tokenize, type DisplayOptions } from 'sugar-high/core'
+import { highlight } from '@warenek/hayasa/sugar-high'
+import { generate, parse, render, tokenize, type DisplayOptions } from '@warenek/hayasa/core'
 import * as css from '../lib/lang/css.js'
 import * as javascript from '../lib/lang/javascript.js'
 import * as markdown from '../lib/lang/markdown.js'

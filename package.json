@@ -1,0 +1,55 @@
+{
+  "name": "@warenek/hayasa",
+  "version": "0.1.0",
+  "description": "Hayasa \u2014 syntax highlighting for 235 languages with compact worker output, based on Sugar High",
+  "license": "UNLICENSED",
+  "type": "module",
+  "files": [
+    "dist",
+    "lib",
+    "NOTICE.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./lib/core.d.ts",
+      "default": "./lib/core.js"
+    },
+    "./lang": {
+      "types": "./lib/lang.d.ts",
+      "default": "./lib/lang.js"
+    },
+    "./lang/*": {
+      "types": "./lib/lang/*.d.ts",
+      "default": "./lib/lang/*.js"
+    },
+    "./sugar-high": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.json",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "tm-themes": "1.12.12"
+  },
+  "devDependencies": {
+    "typescript": "6.0.2",
+    "vitest": "^3.2.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WarEnek/hayasa.git"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

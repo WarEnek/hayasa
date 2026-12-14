@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { highlight } from '../..'
+import { highlight } from '../../lib/index.js'
 import { generate, parse } from '../../lib/core.js'
 import * as diff from '../../lib/lang/diff.js'
 
