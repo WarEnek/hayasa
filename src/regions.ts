@@ -3,7 +3,7 @@ import { lispForms } from './dialect-names.js';
 import { groovyNames, kotlinNames, processNames } from './jvm-names.js';
 import { classify, erlangLines, languageRules, pureScript } from './language-rules.js';
 import { decorate, type Part } from './parts.js';
-import { preset } from './presets.js';
+import { nativePreset } from './embedded-presets.js';
 import { nixLines, nushellLines } from './shell-syntax.js';
 import { decorateTags } from './tag-styles.js';
 import { applyEdits, type Edit } from './token-edits.js';
@@ -334,7 +334,7 @@ function templateRegion(value: string): Part[] {
   }
   const inner = value.slice(2, -2);
   const parts: Part[] = [{ type: 'operator', value: value.slice(0, 2) }];
-  const grammar = { ...preset('python'), keywords: templateKeywords };
+  const grammar = { ...nativePreset('python'), keywords: templateKeywords };
   if (!statement.test(value)) {
     grammar.keywords = new Set();
   }
@@ -343,7 +343,9 @@ function templateRegion(value: string): Part[] {
     if (i) {
       parts.push({ type: 'space', value: '\n' });
     }
-    parts.push(...line.tokens);
+    for (const item of line.tokens) {
+      parts.push(item);
+    }
   }
   parts.push({ type: 'operator', value: value.slice(-2) });
   return parts;
@@ -400,7 +402,9 @@ function taggedTemplates(lines: Part[][]) {
       if (part.type === 'string' && part.value === '\x60') {
         language = language ? undefined : templateLanguage(line[j - 1]);
       } else if (language && part.type === 'string' && part.value) {
-        result.push(...embeddedParts(part, language));
+        for (const item of embeddedParts(part, language)) {
+          result.push(item);
+        }
         continue;
       }
       result.push(part);
@@ -419,7 +423,7 @@ function templateLanguage(previous: Part | undefined) {
 }
 
 function embeddedParts(part: Part, language: string): Part[] {
-  const embedded = parse(part.value, preset(language)).lines[0];
+  const embedded = parse(part.value, nativePreset(language)).lines[0];
   if (embedded?.value !== part.value) {
     return [part];
   }

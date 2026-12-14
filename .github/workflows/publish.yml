@@ -1,0 +1,53 @@
+name: Stage private npm release
+on:
+  workflow_dispatch:
+    inputs:
+      sha256:
+        description: Reviewed SHA-256 from the Quality artifact for this exact main commit
+        required: true
+        type: string
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+permissions:
+  contents: read # Check out the reviewed source without a write credential.
+
+jobs:
+  verify:
+    name: Repeat all quality gates
+    if: github.repository == 'WarEnek/hayasa' && github.ref == 'refs/heads/main' && vars.HAYASA_STAGE_ENABLED == 'true'
+    uses: $/.github/workflows/quality.yml
+
+  stage:
+    name: Stage the approved tarball
+    needs: verify
+    environment: npm-stage
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read # Retrieve the artifact from this run.
+      contents: read # Resolve Node distributions.
+      id-token: write # npm stage-only OIDC, scoped to this job.
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: hayasa-${{ github.sha }}
+      - name: Check reviewed bytes and release identity
+        env:
+          EXPECTED: ${{ inputs.sha256 }}
+        run: |
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          echo "$EXPECTED  hayasa.tgz" | sha256sum --check --strict
+          tar -xOf hayasa.tgz package/package.json | jq -e '
+            .name == "@warenek/hayasa" and
+            .publishConfig.access == "restricted" and
+            .publishConfig.registry == "https://registry.npmjs.org/" and
+            (.version | test("^[0-9]+[.][0-9]+[.][0-9]+$"))'
+      - name: Stage only for npm maintainer review
+        run: npm stage publish ./hayasa.tgz --registry=https://registry.npmjs.org/ --access restricted --ignore-scripts --provenance=false

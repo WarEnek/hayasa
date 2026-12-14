@@ -36,26 +36,27 @@ export function documentLines(
   id: string,
   source: string[],
   renderFence: (id: string, source: string[]) => Part[][],
-): Part[][] {
-  const lines: Part[][] = [];
+  emit: (parts: Part[]) => void,
+) {
   let inTag = false;
   for (let i = 0; i < source.length; i++) {
     const text = source[i];
     const open = id === 'rst' ? null : fence.exec(text);
     const yamlEnd = metadataEnd(id, source, i);
     if (yamlEnd > i) {
-      appendMetadata({ source, lines, renderFence }, i, yamlEnd);
+      appendMetadata({ source, emit, renderFence }, i, yamlEnd);
       i = yamlEnd;
     } else if (open) {
-      i = appendFence({ source, lines, renderFence }, i, open, id);
+      i = appendFence({ source, emit, renderFence }, i, open, id);
     } else if (id === 'mdx' && (inTag || mdxTag.test(text))) {
       inTag = !text.includes('>');
-      lines.push(...embedded([text], text.trimStart().startsWith('<') ? 'jsx' : 'javascript'));
+      for (const item of embedded([text], text.trimStart().startsWith('<') ? 'jsx' : 'javascript')) {
+        emit(item);
+      }
     } else {
-      lines.push(proseLine(id, text, source[i + 1]));
+      emit(proseLine(id, text, source[i + 1]));
     }
   }
-  return lines;
 }
 
 const componentBlock = /^\s*::[\w-]/;
@@ -185,7 +186,9 @@ function inlineParts(text: string): Part[] {
       }
       parts.push({ type: 'link', value: value.slice(offset) });
     } else if (value.startsWith('<')) {
-      parts.push(...embedded([value], 'html')[0]);
+      for (const item of embedded([value], 'html')[0]) {
+        parts.push(item);
+      }
     } else {
       parts.push({ type: inlineRole(value), value });
     }
@@ -212,20 +215,20 @@ function inlineRole(text: string): Part['type'] {
 
 interface FenceContext {
   source: string[];
-  lines: Part[][];
+  emit: (parts: Part[]) => void;
   renderFence: (id: string, source: string[]) => Part[][];
 }
-function appendMetadata({ source, lines, renderFence }: FenceContext, start: number, end: number) {
-  lines.push([{ type: 'sign', value: source[start] }]);
+function appendMetadata({ source, emit, renderFence }: FenceContext, start: number, end: number) {
+  emit([{ type: 'sign', value: source[start] }]);
   for (const row of renderFence('yaml', source.slice(start + 1, end))) {
-    lines.push(row);
+    emit(row);
   }
-  lines.push([{ type: 'sign', value: source[end] }]);
+  emit([{ type: 'sign', value: source[end] }]);
 }
-function appendFence({ source, lines, renderFence }: FenceContext, index: number, open: RegExpExecArray, id: string) {
+function appendFence({ source, emit, renderFence }: FenceContext, index: number, open: RegExpExecArray, id: string) {
   const delimiter = id === 'markdown' ? 'sign' : 'keyword';
   const close = findEnd(source, index + 1, open[1]);
-  lines.push([{ type: delimiter, value: source[index] }]);
+  emit([{ type: delimiter, value: source[index] }]);
   const body = source.slice(index + 1, close);
   const lang = codeLanguage(open[2]);
   const rows =
@@ -235,10 +238,10 @@ function appendFence({ source, lines, renderFence }: FenceContext, index: number
         ? body.map((value): Part[] => [{ type: 'jsxliterals', value }])
         : embedded(body, open[2]);
   for (const row of rows) {
-    lines.push(row);
+    emit(row);
   }
   if (close < source.length) {
-    lines.push([{ type: delimiter, value: source[close] }]);
+    emit([{ type: delimiter, value: source[close] }]);
   }
   return close;
 }
@@ -277,7 +280,9 @@ function markdownSpan(value: string, parts: Part[]) {
     return;
   }
   if (value.startsWith('<')) {
-    parts.push(...embedded([value], 'html')[0]);
+    for (const item of embedded([value], 'html')[0]) {
+      parts.push(item);
+    }
     return;
   }
   const code = value.startsWith('\\') || value.startsWith('\x60');

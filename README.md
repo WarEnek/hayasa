@@ -4,7 +4,7 @@ Hayasa is a private fork of [Sugar High 2.8.0](https://github.com/huozhi/sugar-h
 
 ## Install
 
-For a local development build, run `pnpm install --frozen-lockfile` and `npm pack` in the checkout. In a separate project, use `npm install ./warenek-hayasa-0.2.0-dev.1.tgz` with the path to that archive. The package ships ESM and TypeScript declarations. Use a modern bundler or Node.js 22.12+ with JSON import attributes.
+For a local development build, run `pnpm install --frozen-lockfile` and `npm pack` in the checkout. In a separate project, use `npm install ./warenek-hayasa-0.2.0-dev.2.tgz` with the path to that archive. The package ships ESM and TypeScript declarations. Use a modern bundler or Node.js 22.12+ with JSON import attributes.
 
 ## Usage
 
@@ -20,6 +20,35 @@ const rows = decodeRuns(packet, content)
 
 Use text nodes to render token content. Keep the source locally when transferring the worker packet. The caller owns scheduling, caching and UI rendering.
 
+## Loading one language
+
+```ts
+import { highlightSyntax, tokenizeCode } from '@warenek/hayasa/languages/sql'
+
+const { tokens } = highlightSyntax('SELECT 1', 'display')
+const packet = tokenizeCode({ content: 'SELECT 1', theme: 'light' })
+```
+
+Each canonical ID in the catalog has a static ESM entry. Use a literal import path for a narrow browser bundle. For example, `await import('@warenek/hayasa/languages/python')` loads the Python renderer on demand. Keep a fixed map of loaders if language names come from users. Use `@warenek/hayasa/full` or the root for arbitrary languages and aliases. Import `themes` from `@warenek/hayasa/themes` for the two read-only palettes.
+
+The individual modules share the syntax engine and embedded presets. Document formats such as Markdown retain the lexical presets for arbitrary fenced code. Combining many static language imports can exceed the size of the full entry. The npm tarball ships both representations.
+
+## Rendering untrusted input
+
+```ts
+// Vite browser entry
+import HayasaWorker from '@warenek/hayasa/worker?worker'
+import { highlightInWorker } from '@warenek/hayasa/guard'
+
+const result = await highlightInWorker(() => new HayasaWorker(), {
+  language: 'js', content: source, theme: 'dark'
+}, signal)
+if (result.status === 'plain') container.textContent = source
+else renderTextNodes(result.tokens)
+```
+
+The factory must return a fresh dedicated worker. This call terminates it after success, abort, timeout or error. Reuse the source on plain fallback. The default limits are 262,144 UTF-16 code units, 20,000 lines, 16,384 code units per line and 1,500 ms including worker startup. The direct synchronous APIs retain full-file behavior. See [security boundaries](SECURITY.md) before processing large or untrusted inputs.
+
 ## API
 
 - `codeLanguages`, `languageNames` and `codeLanguage(name)` expose the [catalog](src/languages.json). Names are case-sensitive. Unknown names resolve to undefined.
@@ -29,23 +58,13 @@ Use text nodes to render token content. Keep the source locally when transferrin
 - Import catalog helpers from `@warenek/hayasa/catalog` or `decodeRuns` from `@warenek/hayasa/decode` to keep the parser out of the main thread. The catalog and its alias arrays are read-only.
 - `@warenek/hayasa/core` exposes the low-level parser, tokenizer and renderer. The `/lang`, `/lang/*` and `/sugar-high` entry points retain the upstream presets and HTML API. Use the root entry point for the full catalog.
 
-## Architecture and development
+## Development and size budgets
 
-The general lexer emits directly into a line builder, avoiding an intermediate array of token pairs during parsing. The public tokenizer still returns pairs. Custom tokenizers feed the same builder. The TypeScript layer adds language presets, embedded regions, contextual color rules and compact worker packets. There are no runtime dependencies. After a tm-themes upgrade, run `pnpm palettes` to refresh the checked-in foreground values. The build checks them for drift.
+Use Node 26 and the pinned pnpm version. Run `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm run verify`, `pnpm run stress` and `pnpm audit --audit-level moderate`. Verification checks tests, palette drift, compilation, strict consumption of declarations, browser budgets and offline installation of the packed artifact. The stress command runs isolated child processes with a 30-second timeout per case. For release steps see [RELEASING.md](RELEASING.md).
 
-Run `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm run build` and `npm pack` from the repository root. For language changes, update the catalog and presets, then add focused tests for token meaning and source preservation. The package is configured for restricted npm access only.
+The package has no runtime dependencies. Regenerate checked-in colors with `pnpm palettes` after changing tm-themes. Modify source rules and presets in src/, then rebuild to generate the 235 language modules. Do not edit dist/ by hand. The JavaScript and TypeScript paths emit pairs directly into a line builder for ordinary parsing. Document formats without cross-line color rules emit prose rows as they are processed.
 
-## Browser bundle size
-
-Use named ESM imports with a tree-shaking bundler. Importing only `decodeRuns` or `codeLanguage` from the root lets the bundler drop the highlighter. The explicit `/decode` and `/catalog` paths also work in unbundled environments. Keep the full highlighter in the worker when the main thread only needs to decode packets.
-
-The build runs `pnpm run check:size` on individual browser imports with esbuild and gzip. The checks use ES2022 output and byte limits in [scripts/check-size.mjs](scripts/check-size.mjs). Keep module initialization local to each module. A module with observable startup effects must be declared in package.json before adding it.
-
-## Local development checks
-
-The development build preserved light and dark packets for 1,944 inputs compared with Hayasa 0.1.0. Two examples had updated raw token boundaries to keep UTF-16 surrogate pairs intact. Display tokens matched in both. A separate 11,750 generated inputs exercised reconstruction, offsets and Unicode across the catalog. These checks measure source fidelity and compatibility. They cannot establish syntax correctness for arbitrary input.
-
-Three local Chrome 158 sessions compared worker packet creation with 0.1.0 using 18 alternating rounds per session. For the 303-file corpus the median time dropped by 3.3–4.8% across sessions. Results for the 235-example catalog varied in direction. The minified packet entry fell from 79,146 to 75,567 bytes gzip. Measurements exclude DOM rendering and worker transport.
+[Size Limit](https://github.com/ai/size-limit) measures individual imports after tree shaking, minification and gzip. See [.size-limit.mjs](.size-limit.mjs) for budgets. Keep module initialization local. Only the dedicated worker entry installs a global listener. The package verification step also caps the compressed npm archive at 180,000 bytes.
 
 ## Historical measurements for 0.1.0
 

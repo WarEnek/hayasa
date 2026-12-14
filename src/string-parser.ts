@@ -1,6 +1,6 @@
 import { type ParseOptions, parse } from '../lib/core.js';
 import { decorate, type Part } from './parts.js';
-import { preset } from './presets.js';
+import { nativePreset } from './embedded-presets.js';
 import { applyEdits, type Edit } from './token-edits.js';
 
 interface Span {
@@ -171,7 +171,7 @@ function skipQuoted(code: string, start: number) {
 function kotlinExpression(text: string, origin: number, spans: Span[]) {
   // Use the base preset here so a nested string cannot recursively invoke this pass.
   let offset = origin;
-  for (const line of parse(text, preset('kotlin')).lines) {
+  for (const line of parse(text, nativePreset('kotlin')).lines) {
     const parts = decorate('kotlin', line.tokens, line.value, line.annotations);
     let start = offset;
     for (const [i, p] of parts.entries()) {

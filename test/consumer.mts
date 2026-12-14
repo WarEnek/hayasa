@@ -1,10 +1,14 @@
-// Exercise the published declarations through package exports, including
-// every low-level language module, without skipLibCheck.
 import { type HighlightPacket, tokenizeCode } from '@warenek/hayasa';
 import { codeLanguage } from '@warenek/hayasa/catalog';
 import { parse, type ParseOptions } from '@warenek/hayasa/core';
 import { decodeRuns } from '@warenek/hayasa/decode';
 import type { LanguageName } from '@warenek/hayasa/sugar-high';
+import { highlightSyntax } from '@warenek/hayasa/full';
+import { highlightInWorker } from '@warenek/hayasa/guard';
+import { themes } from '@warenek/hayasa/themes';
+import { tokenizeCode as sql } from '@warenek/hayasa/languages/sql';
+// Exercise the published declarations through package exports, including
+// every low-level language module, without skipLibCheck.
 
 const presets = {
   c: import('@warenek/hayasa/lang/c'),
@@ -47,3 +51,7 @@ parse(source, await presets.javascript);
 const language = codeLanguage('js') ?? 'javascript';
 const packet: HighlightPacket = tokenizeCode({ content: source, language, theme: 'dark' });
 decodeRuns(packet, source);
+sql({ content: 'SELECT 1', theme: 'light' });
+highlightSyntax(source, language);
+void themes.dark.keyword;
+void highlightInWorker;

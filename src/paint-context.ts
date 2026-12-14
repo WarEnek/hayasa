@@ -1,4 +1,3 @@
-import { paintRules } from './paint-rules.js';
 import type { Part } from './parts.js';
 
 type Role = Part['type'];
@@ -10,16 +9,16 @@ interface Rule {
   conditions: { read: Reader; value: string }[];
 }
 type Compiled = Map<string, Rule[]>;
-const cache = new Map<string, Compiled>();
+const cache = new WeakMap<ContextGrammar, Compiled>();
 type BasePaint = (part: Part) => Role;
 
 // Resolve colors from the original tokens. Never feed an override back into
 // parsing (particularly for embedded languages and incomplete literals).
-export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePaint) {
-  if (!usesContext(id, lines)) {
+export function applyContextPaint(id: string, lines: Part[][], basePaint: BasePaint, grammar?: ContextGrammar) {
+  if (!grammar || !usesContext(id, lines)) {
     return;
   }
-  const rules = cache.get(id) ?? compile(id);
+  const rules = cache.get(grammar) ?? compile(grammar);
   const protectComments = protectSourceComments(id, lines);
   const state: Context = {
     brackets: [],
@@ -62,9 +61,6 @@ function protectSourceComments(id: string, lines: Part[][]) {
 const contextHeader = /^\*{3} (?=\S)/;
 const mermaidFence = /^\s*\x60{3}mermaid\b/;
 function usesContext(id: string, lines: Part[][]) {
-  if (!Object.hasOwn(paintRules, id)) {
-    return false;
-  }
   if (id === 'mermaid') {
     return lines.some((line) => mermaidFence.test(line.map((p) => p.value).join('')));
   }
@@ -73,9 +69,9 @@ function usesContext(id: string, lines: Part[][]) {
   }
   return true;
 }
-function compile(id: string) {
+function compile(grammar: ContextGrammar) {
   const rules: Compiled = new Map();
-  for (const [type, branches] of Object.entries(paintRules[id])) {
+  for (const [type, branches] of Object.entries(grammar)) {
     const list: Rule[] = [];
     for (const [role, ...alternatives] of branches) {
       for (const alternative of alternatives) {
@@ -91,7 +87,7 @@ function compile(id: string) {
     }
     rules.set(type, list);
   }
-  cache.set(id, rules);
+  cache.set(grammar, rules);
   return rules;
 }
 

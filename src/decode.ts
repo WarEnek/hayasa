@@ -7,11 +7,9 @@ export interface HighlightToken extends HighlightPaint {
 
 // Reconstruct text exclusively from the original source. A damaged packet
 // must not silently produce a partial or misaligned rendering.
-export function decodeRuns({ runs, styles }: HighlightPacket, source: string): HighlightToken[][] | undefined {
-  if (!(runs instanceof Uint32Array) || !Array.isArray(styles) || styles.length > 32) return;
-  for (const style of styles) {
-    if (!validStyle(style)) return;
-  }
+export function decodeRuns(packet: unknown, source: string): HighlightToken[][] | undefined {
+  if (!isPacket(packet)) return;
+  const { runs, styles } = packet;
   if (!runs.length) return styles.length === 0 ? [] : undefined;
   if (runs.length > source.length + 1 || runs[runs.length - 1] !== 0) return;
   const rows: HighlightToken[][] = [];
@@ -47,6 +45,16 @@ export function decodeRuns({ runs, styles }: HighlightPacket, source: string): H
 
 const hexColor = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i;
 const classes = new Set(['hljs-keyword', 'hljs-number', 'hljs-string', 'hljs-tag']);
+
+function isPacket(value: unknown): value is HighlightPacket {
+  if (!value || typeof value !== 'object' || !('runs' in value) || !('styles' in value)) return false;
+  const { runs, styles } = value;
+  if (!(runs instanceof Uint32Array) || !Array.isArray(styles) || styles.length > 32) return false;
+  for (const style of styles) {
+    if (!validStyle(style)) return false;
+  }
+  return true;
+}
 
 function validStyle(style: HighlightPaint) {
   if (!style || typeof style.color !== 'string' || !hexColor.test(style.color)) return false;

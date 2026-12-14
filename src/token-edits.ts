@@ -16,7 +16,9 @@ export function applyEdits(parts: Part[], edits: Edit[]) {
       const edit = edits[i];
       if (edit.start >= cursor) {
         appendSlice(result, part, cursor - offset, edit.start - offset);
-        result.push(...edit.parts);
+        for (const item of edit.parts) {
+          result.push(item);
+        }
       }
       cursor = edit.stop;
       if (cursor > end) {

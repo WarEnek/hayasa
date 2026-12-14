@@ -1,3 +1,4 @@
+export function parseScript(code: string, options: HighlightOptions): import('../core.js').ParsedCode;
 export type HighlightOptions = {
     keywords?: Set<string> | undefined;
     typeKeywords?: Set<string> | undefined;
