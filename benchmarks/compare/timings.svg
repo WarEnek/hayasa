@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="718" viewBox="0 0 960 718" font-family="Arial, sans-serif">
+<title>Milliseconds to first JavaScript HTML and per warm eight-file pass</title>
+<rect width="960" height="718" rx="22" fill="#142539"/>
+<text x="32" y="48" fill="#f7f6f1" font-size="30" font-weight="700" text-anchor="start">Time to highlighted HTML</text>
+<text x="928" y="47" fill="#b4c7db" font-size="16" font-weight="700" text-anchor="end">MILLISECONDS   /   LOWER IS BETTER</text>
+<text x="32" y="98" fill="#b4c7db" font-size="19" font-weight="600" text-anchor="start">Renderer</text>
+<text x="251" y="98" fill="#58e4dd" font-size="21" font-weight="700" text-anchor="start">First JS file</text>
+<text x="610" y="98" fill="#ffda73" font-size="21" font-weight="700" text-anchor="start">Warm · 8 files</text>
+<rect x="16" y="111" width="928" height="39" rx="8" fill="#204454"/>
+<text x="32" y="137" fill="#f7f6f1" font-size="20" font-weight="700" text-anchor="start">Hayasa</text>
+<rect x="251" y="124" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="124" width="2.48" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="137" fill="#58e4dd" font-size="20" font-weight="700" text-anchor="end">5.76</text>
+<rect x="610" y="124" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="124" width="14.76" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="137" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">3.53</text>
+<rect x="16" y="152" width="928" height="39" rx="8" fill="#1b3047"/>
+<text x="32" y="178" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">Speed Highlight</text>
+<rect x="251" y="165" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="165" width="3.99" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="178" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">9.27</text>
+<rect x="610" y="165" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="165" width="10.72" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="178" fill="#ffda73" font-size="20" font-weight="700" text-anchor="end">2.57</text>
+<text x="32" y="219" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">Prism</text>
+<rect x="251" y="206" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="206" width="6.55" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="219" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">15.20</text>
+<rect x="610" y="206" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="206" width="15.28" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="219" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">3.66</text>
+<rect x="16" y="234" width="928" height="39" rx="8" fill="#1b3047"/>
+<text x="32" y="260" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">Sugar High</text>
+<rect x="251" y="247" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="247" width="8.79" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="260" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">20.41</text>
+<rect x="610" y="247" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="247" width="11.67" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="260" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">2.79</text>
+<text x="32" y="301" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">Highlight.js</text>
+<rect x="251" y="288" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="288" width="11.34" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="301" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">26.34</text>
+<rect x="610" y="288" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="288" width="30.52" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="301" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">7.31</text>
+<rect x="16" y="316" width="928" height="39" rx="8" fill="#1b3047"/>
+<text x="32" y="342" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">Refractor</text>
+<rect x="251" y="329" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="329" width="21.67" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="342" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">50.34</text>
+<rect x="610" y="329" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="329" width="37.41" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="342" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">8.96</text>
+<text x="32" y="383" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">React HLJS</text>
+<rect x="251" y="370" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="370" width="23.10" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="383" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">53.67</text>
+<rect x="610" y="370" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="370" width="60.65" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="383" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">14.52</text>
+<rect x="16" y="398" width="928" height="39" rx="8" fill="#1b3047"/>
+<text x="32" y="424" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">Lezer</text>
+<rect x="251" y="411" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="411" width="24.20" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="424" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">56.21</text>
+<rect x="610" y="411" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="411" width="39.74" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="424" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">9.51</text>
+<text x="32" y="465" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">React Prism</text>
+<rect x="251" y="452" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="452" width="33.24" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="465" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">77.21</text>
+<rect x="610" y="452" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="452" width="62.70" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="465" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">15.01</text>
+<rect x="16" y="480" width="928" height="39" rx="8" fill="#1b3047"/>
+<text x="32" y="506" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">Lowlight</text>
+<rect x="251" y="493" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="493" width="55.96" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="506" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">130.00</text>
+<rect x="610" y="493" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="493" width="52.37" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="506" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">12.53</text>
+<text x="32" y="547" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">Shiki JS</text>
+<rect x="251" y="534" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="534" width="77.56" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="547" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">180.17</text>
+<rect x="610" y="534" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="534" width="64.50" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="547" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">15.44</text>
+<rect x="16" y="562" width="928" height="39" rx="8" fill="#1b3047"/>
+<text x="32" y="588" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">Shiki WASM</text>
+<rect x="251" y="575" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="575" width="98.20" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="588" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">228.11</text>
+<rect x="610" y="575" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="575" width="222.00" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="588" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">53.14</text>
+<text x="32" y="629" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="start">Starry Night</text>
+<rect x="251" y="616" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="251" y="616" width="222.00" height="12" rx="3" fill="#58e4dd"/>
+<text x="568" y="629" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">515.69</text>
+<rect x="610" y="616" width="222" height="12" rx="3" fill="#344b62"/>
+<rect x="610" y="616" width="209.96" height="12" rx="3" fill="#ffda73"/>
+<text x="927" y="629" fill="#f7f6f1" font-size="20" font-weight="400" text-anchor="end">50.26</text>
+<text x="32" y="689" fill="#b4c7db" font-size="17" font-weight="400" text-anchor="start">Node v26.3.0   /   Median of 7 processes   /   Each column starts at zero and has its own scale.</text>
+</svg>
