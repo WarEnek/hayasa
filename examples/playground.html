@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101518;color:#ecf3f0;font:16px/1.55 system-ui,sans-serif}
 main{max-width:1180px;margin:6vh auto;padding:24px}header,nav,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header,footer{justify-content:space-between}strong{font-size:23px;letter-spacing:-1px}strong:before{content:'✳';color:#9be6b7;margin-right:10px}
+header,footer{justify-content:space-between}strong{font-size:23px;letter-spacing:-1px}strong svg{width:88px;height:auto;vertical-align:middle;margin-right:12px}details{margin-top:24px}details pre{white-space:pre-wrap;overflow-wrap:anywhere}
 small,footer,label{font-size:13px;color:#a9bfba}small{border:1px solid #435650;padding:4px 12px;border-radius:20px}
 h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.05em;line-height:1.1;margin:50px 0 12px}p{color:#b1c4bf;margin:0 0 32px}
 button,select{font:inherit;background:#222d30;color:#effbf5;border:1px solid #405150;padding:9px 15px;border-radius:8px;cursor:pointer}
@@ -21,7 +21,7 @@ textarea{background:#131a1d;color:#e7efec}pre{background:#0d1117;color:#e6edf3}p
 @media(max-width:760px){section{grid-template-columns:1fr}main{margin:auto;padding:16px}pre,textarea{height:230px}h1{margin-top:30px}}
 </style>
 <main>
-<header><strong>Hayasa</strong><small>Offline playground</small></header>
+<header><strong><!-- mascot -->Hayasa</strong><small>Offline playground</small></header>
 <h1>Try syntax highlighting</h1>
 <p>Edit the source or choose a language and load its example. Your code stays in this tab.</p>
 <nav aria-label="Preview controls">
@@ -34,6 +34,7 @@ textarea{background:#131a1d;color:#e7efec}pre{background:#0d1117;color:#e6edf3}p
 <article><h2>Highlighted output</h2><pre id="preview" aria-label="Highlighted output" tabindex="0"></pre></article>
 </section>
 <footer><output id="status" aria-live="polite"></output><span id="catalog"></span></footer>
+<details><summary>Third-party licenses</summary><pre><!-- notices --></pre></details>
 </main>
 <script>/* playground */</script>
 </html>

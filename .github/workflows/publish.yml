@@ -18,7 +18,7 @@ jobs:
   verify:
     name: Repeat all quality gates
     if: github.repository == 'WarEnek/hayasa' && github.ref == 'refs/heads/main' && vars.HAYASA_STAGE_ENABLED == 'true'
-    uses: $/.github/workflows/quality.yml
+    uses: ./.github/workflows/quality.yml
 
   stage:
     name: Stage the approved tarball
@@ -46,6 +46,7 @@ jobs:
           echo "$EXPECTED  hayasa.tgz" | sha256sum --check --strict
           tar -xOf hayasa.tgz package/package.json | jq -e '
             .name == "@warenek/hayasa" and
+            .license == "UNLICENSED" and
             .publishConfig.access == "restricted" and
             .publishConfig.registry == "https://registry.npmjs.org/" and
             (.version | test("^[0-9]+[.][0-9]+[.][0-9]+$"))'

@@ -16,3 +16,13 @@ The local candidate must stay private. The staging workflow is disabled unless t
 3. Download the private artifact. Verify its SHA-256 independently and inspect the file list and diff against the prior release locally. Do not upload private code to third-party diff services.
 4. Manually dispatch Stage private npm release on the same main commit with the reviewed digest. It repeats the gates and verifies the expected checksum, name, registry, version and access. Only the staging job gets OIDC permissions. It downloads the archive without checking out or executing the project.
 5. Check the staged package in npm and approve manually with 2FA only after review. Verify restricted visibility and integrity from an authorized account. Reject unexpected changes. If compromise is suspected, disable staging, revoke access and investigate before preparing a new reviewed version.
+
+## Local checks
+
+Run `pnpm run verify` and `pnpm run stress`. Repeat `pnpm run build` and `pnpm run check:pack` from a clean checkout and compare the tarball hashes. Inspect the archive with `npm pack --dry-run --ignore-scripts --json`. The CI digest for the reviewed main commit is the one to approve.
+
+## Release files
+
+The GitHub overview is in .github/README.md. The npm README lives at the repository root. Keep the brand SVG in Git and the offline demo only. The private repository cannot host an image for unauthenticated npm clients.
+
+Distribute NOTICE.md alongside standalone scripts. The offline demo and npm archive carry the notices themselves. Include the approved package digest and version in the private release description. Never attach the unreviewed working tree or local credentials.

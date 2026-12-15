@@ -1,0 +1,491 @@
+{
+  "chrome": "158.0.8127.108",
+  "rows": [
+    {
+      "trial": 0,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "shiki",
+      "scenario": "stream",
+      "ms": 2312.300000000745,
+      "close": 527.2000000029802,
+      "colored": 0,
+      "frames": 140,
+      "fps": 60.003332559189616,
+      "maxGap": 16.800000000000182,
+      "nodes": 1157,
+      "ok": true,
+      "layout": 42.544,
+      "style": 4.377,
+      "script": 24.495000000000015,
+      "layouts": 43,
+      "workerMiB": 2.756793975830078,
+      "mainMs": 205.811,
+      "heapMiB": 2.6814842224121094,
+      "bytes": 1730973
+    },
+    {
+      "trial": 0,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "updated",
+      "scenario": "stream",
+      "ms": 1782.2999999970198,
+      "close": 11,
+      "colored": 39,
+      "frames": 108,
+      "fps": 60.005428528487435,
+      "maxGap": 16.80000000000001,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 91.546,
+      "style": 15.658999999999999,
+      "script": 52.458999999999975,
+      "layouts": 81,
+      "workerMiB": 0.9989547729492188,
+      "mainMs": 364.12,
+      "heapMiB": 2.8501625061035156,
+      "bytes": 79444
+    },
+    {
+      "trial": 0,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "fast",
+      "scenario": "stream",
+      "ms": 1645.0999999977648,
+      "close": 2.5,
+      "colored": 39,
+      "frames": 99,
+      "fps": 59.39617125007121,
+      "maxGap": 33.337999999999965,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 37.244,
+      "style": 14.507000000000001,
+      "script": 27.505999999999975,
+      "layouts": 49,
+      "workerMiB": 0.9989242553710938,
+      "mainMs": 213.286,
+      "heapMiB": 2.0533828735351562,
+      "bytes": 79444
+    },
+    {
+      "trial": 1,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "updated",
+      "scenario": "stream",
+      "ms": 1759.800000000745,
+      "close": 9.900000002235174,
+      "colored": 39,
+      "frames": 107,
+      "fps": 60.0009736007037,
+      "maxGap": 16.800000000000068,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 92.101,
+      "style": 15.628,
+      "script": 54.85299999999999,
+      "layouts": 82,
+      "workerMiB": 0.9988937377929688,
+      "mainMs": 373.47300000000007,
+      "heapMiB": 2.8628578186035156,
+      "bytes": 79444
+    },
+    {
+      "trial": 1,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "fast",
+      "scenario": "stream",
+      "ms": 1621.7000000029802,
+      "close": 3.2000000029802322,
+      "colored": 39,
+      "frames": 99,
+      "fps": 60.003502245233086,
+      "maxGap": 16.799999999999955,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 35.357,
+      "style": 13.713,
+      "script": 26.185,
+      "layouts": 53,
+      "workerMiB": 0.9989547729492188,
+      "mainMs": 202.43999999999997,
+      "heapMiB": 2.0422325134277344,
+      "bytes": 79444
+    },
+    {
+      "trial": 1,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "shiki",
+      "scenario": "stream",
+      "ms": 2307.400000002235,
+      "close": 529.7000000029802,
+      "colored": 0,
+      "frames": 140,
+      "fps": 60.004213245476805,
+      "maxGap": 16.800000000000182,
+      "nodes": 1157,
+      "ok": true,
+      "layout": 42.882,
+      "style": 4.6049999999999995,
+      "script": 24.229,
+      "layouts": 43,
+      "workerMiB": 2.747325897216797,
+      "mainMs": 209.34,
+      "heapMiB": 2.6726608276367188,
+      "bytes": 1730973
+    },
+    {
+      "trial": 2,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "fast",
+      "scenario": "stream",
+      "ms": 1715.699999999255,
+      "close": 2.699999999254942,
+      "colored": 39,
+      "frames": 104,
+      "fps": 59.422916938300546,
+      "maxGap": 33.33800000000002,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 37.552,
+      "style": 14.946000000000002,
+      "script": 27.936000000000003,
+      "layouts": 51,
+      "workerMiB": 0.9989547729492188,
+      "mainMs": 213.09599999999998,
+      "heapMiB": 2.053436279296875,
+      "bytes": 79444
+    },
+    {
+      "trial": 2,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "shiki",
+      "scenario": "stream",
+      "ms": 2287,
+      "close": 545.1999999992549,
+      "colored": 0,
+      "frames": 139,
+      "fps": 60.001617434904766,
+      "maxGap": 16.800000000000182,
+      "nodes": 1157,
+      "ok": true,
+      "layout": 41.597,
+      "style": 4.215,
+      "script": 23.826999999999988,
+      "layouts": 44,
+      "workerMiB": 2.7555885314941406,
+      "mainMs": 203.981,
+      "heapMiB": 2.6725730895996094,
+      "bytes": 1730973
+    },
+    {
+      "trial": 2,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "updated",
+      "scenario": "stream",
+      "ms": 1810.300000000745,
+      "close": 11.700000002980232,
+      "colored": 39,
+      "frames": 110,
+      "fps": 60.00643004681602,
+      "maxGap": 16.800000000000068,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 89.23100000000001,
+      "style": 14.182,
+      "script": 51.055000000000014,
+      "layouts": 83,
+      "workerMiB": 0.9989547729492188,
+      "mainMs": 355.232,
+      "heapMiB": 2.8499984741210938,
+      "bytes": 79444
+    },
+    {
+      "trial": 3,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "shiki",
+      "scenario": "stream",
+      "ms": 2343.39999999851,
+      "close": 577.1000000014901,
+      "colored": 0,
+      "frames": 142,
+      "fps": 60.0015830204882,
+      "maxGap": 16.800000000000182,
+      "nodes": 1157,
+      "ok": true,
+      "layout": 44.231,
+      "style": 4.662999999999999,
+      "script": 24.73300000000002,
+      "layouts": 44,
+      "workerMiB": 2.7549400329589844,
+      "mainMs": 211.65599999999998,
+      "heapMiB": 2.6726913452148438,
+      "bytes": 1730973
+    },
+    {
+      "trial": 3,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "updated",
+      "scenario": "stream",
+      "ms": 1732.8999999985099,
+      "close": 9.599999997764826,
+      "colored": 39,
+      "frames": 105,
+      "fps": 59.4306769725556,
+      "maxGap": 33.238,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 84.61,
+      "style": 14.193,
+      "script": 48.94700000000002,
+      "layouts": 82,
+      "workerMiB": 0.9985694885253906,
+      "mainMs": 336.24800000000005,
+      "heapMiB": 2.862762451171875,
+      "bytes": 79444
+    },
+    {
+      "trial": 3,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "fast",
+      "scenario": "stream",
+      "ms": 1678.2999999970198,
+      "close": 2.2999999970197678,
+      "colored": 39,
+      "frames": 102,
+      "fps": 60.003398212255185,
+      "maxGap": 16.80000000000001,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 35.651999999999994,
+      "style": 13.148,
+      "script": 26.872000000000007,
+      "layouts": 50,
+      "workerMiB": 0.9986305236816406,
+      "mainMs": 199.222,
+      "heapMiB": 2.042285919189453,
+      "bytes": 79444
+    },
+    {
+      "trial": 4,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "updated",
+      "scenario": "stream",
+      "ms": 1809,
+      "close": 9.100000001490116,
+      "colored": 39,
+      "frames": 110,
+      "fps": 60.004249842282405,
+      "maxGap": 16.800000000000182,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 84.214,
+      "style": 14.120000000000001,
+      "script": 48.18399999999999,
+      "layouts": 82,
+      "workerMiB": 0.9986305236816406,
+      "mainMs": 332.79,
+      "heapMiB": 2.88128662109375,
+      "bytes": 79444
+    },
+    {
+      "trial": 4,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "fast",
+      "scenario": "stream",
+      "ms": 1702.800000000745,
+      "close": 3,
+      "colored": 39,
+      "frames": 103,
+      "fps": 60.00218831510326,
+      "maxGap": 16.800000000000182,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 35.108,
+      "style": 13.763000000000002,
+      "script": 26.182999999999996,
+      "layouts": 50,
+      "workerMiB": 0.9989547729492188,
+      "mainMs": 198.71399999999997,
+      "heapMiB": 2.0534133911132812,
+      "bytes": 79444
+    },
+    {
+      "trial": 4,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "shiki",
+      "scenario": "stream",
+      "ms": 2298.699999999255,
+      "close": 558.1999999992549,
+      "colored": 0,
+      "frames": 139,
+      "fps": 60.001617434904766,
+      "maxGap": 16.800000000000182,
+      "nodes": 1157,
+      "ok": true,
+      "layout": 41.321,
+      "style": 4.736000000000001,
+      "script": 24.444000000000006,
+      "layouts": 43,
+      "workerMiB": 2.7511215209960938,
+      "mainMs": 208.259,
+      "heapMiB": 2.672943115234375,
+      "bytes": 1730973
+    },
+    {
+      "trial": 5,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "fast",
+      "scenario": "stream",
+      "ms": 1736.3999999985099,
+      "close": 2.800000000745058,
+      "colored": 39,
+      "frames": 105,
+      "fps": 59.429522300928234,
+      "maxGap": 33.27200000000005,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 41.234,
+      "style": 14.678000000000003,
+      "script": 30.54799999999999,
+      "layouts": 49,
+      "workerMiB": 0.9989547729492188,
+      "mainMs": 232.498,
+      "heapMiB": 2.0533294677734375,
+      "bytes": 79444
+    },
+    {
+      "trial": 5,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "shiki",
+      "scenario": "stream",
+      "ms": 2244.2999999970198,
+      "close": 515.5,
+      "colored": 0,
+      "frames": 135,
+      "fps": 59.56074395814035,
+      "maxGap": 33.20400000000001,
+      "nodes": 1157,
+      "ok": true,
+      "layout": 43.945,
+      "style": 4.151999999999999,
+      "script": 24.49499999999999,
+      "layouts": 44,
+      "workerMiB": 2.7567520141601562,
+      "mainMs": 208.541,
+      "heapMiB": 2.672607421875,
+      "bytes": 1730973
+    },
+    {
+      "trial": 5,
+      "selection": [
+        {
+          "copied": true,
+          "height": 4696
+        }
+      ],
+      "mode": "updated",
+      "scenario": "stream",
+      "ms": 1768.3999999985099,
+      "close": 8.199999999254942,
+      "colored": 39,
+      "frames": 108,
+      "fps": 60.00320764810979,
+      "maxGap": 16.80000000000001,
+      "nodes": 1201,
+      "ok": true,
+      "layout": 84.009,
+      "style": 14.482999999999999,
+      "script": 48.519000000000005,
+      "layouts": 82,
+      "workerMiB": 0.9986305236816406,
+      "mainMs": 338.17900000000003,
+      "heapMiB": 2.880718231201172,
+      "bytes": 79444
+    }
+  ]
+}

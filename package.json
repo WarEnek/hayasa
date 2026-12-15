@@ -1,19 +1,25 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.2.0-dev.15",
-  "description": "Syntax highlighting for 235 languages with single-language imports and compact Web Worker output",
+  "version": "0.2.0",
+  "description": "Highlight 235 languages in JavaScript. Import one language or render code blocks, diffs and streaming text with zero runtime dependencies.",
   "homepage": "https://github.com/WarEnek/hayasa#readme",
   "bugs": {
     "url": "https://github.com/WarEnek/hayasa/issues"
   },
   "keywords": [
     "syntax-highlighting",
+    "syntax-highlighter",
+    "incremental-parsing",
+    "code-diff",
     "web-worker",
     "code-blocks",
     "typescript",
     "sugar-high"
   ],
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "type": "module",
   "sideEffects": [
     "./dist/worker.js"

@@ -83,5 +83,7 @@ jobs:
           path: |
             artifacts/hayasa.tgz
             artifacts/hayasa.sha256
+            artifacts/NOTICE.md
+            artifacts/hayasa-javascript.mjs
             artifacts/hayasa-eight.global.js
             artifacts/hayasa-eight.js

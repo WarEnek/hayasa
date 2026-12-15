@@ -1,0 +1,71 @@
+{
+  "chrome": "158.0.8127.108",
+  "rows": [
+    {
+      "lang": "ts",
+      "live": 15,
+      "tailCorrect": true,
+      "partialCopy": true,
+      "copied": true,
+      "wrapped": true,
+      "closedCopy": true,
+      "match": true,
+      "safe": true
+    },
+    {
+      "lang": "typescript",
+      "live": 16,
+      "tailCorrect": true,
+      "partialCopy": true,
+      "copied": true,
+      "wrapped": true,
+      "closedCopy": true,
+      "match": true,
+      "safe": true
+    },
+    {
+      "lang": "json",
+      "live": 16,
+      "tailCorrect": true,
+      "partialCopy": true,
+      "copied": true,
+      "wrapped": true,
+      "closedCopy": true,
+      "match": true,
+      "safe": true
+    },
+    {
+      "lang": "jsonc",
+      "live": 16,
+      "tailCorrect": true,
+      "partialCopy": true,
+      "copied": true,
+      "wrapped": true,
+      "closedCopy": true,
+      "match": true,
+      "safe": true
+    },
+    {
+      "lang": "python",
+      "live": 16,
+      "tailCorrect": true,
+      "partialCopy": true,
+      "copied": true,
+      "wrapped": true,
+      "closedCopy": true,
+      "match": true,
+      "safe": true
+    },
+    {
+      "lang": "py",
+      "live": 16,
+      "tailCorrect": true,
+      "partialCopy": true,
+      "copied": true,
+      "wrapped": true,
+      "closedCopy": true,
+      "match": true,
+      "safe": true
+    }
+  ]
+}

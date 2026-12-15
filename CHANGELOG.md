@@ -1,5 +1,14 @@
 # Changes
 
+## 0.2.0
+
+- Import a single language, the eight-language HTML renderer or all 235 languages and 97 aliases.
+- Render escaped HTML or consume compact style ranges for editors and diffs.
+- Reuse complete lines during edits. Bound browser work with a worker, cancellation and a plain-text fallback.
+- Include upstream license notices with the package, standalone distribution and offline demo.
+
+The engine is unchanged from dev.15. The notes below track the development builds.
+
 ## 0.2.0-dev.15 · local candidate
 
 - Read adjacent values in the script expression loop to avoid repeated V8 deoptimizations.
