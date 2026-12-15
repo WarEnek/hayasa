@@ -4,6 +4,7 @@ import languages from '../dist/languages.json';
 
 const $ = (selector) => document.querySelector(selector);
 const editor = $('textarea');
+const surface = $('.editor');
 const preview = $('#preview');
 const lines = $('#lines');
 const demo = $('.demo');
@@ -51,7 +52,7 @@ function selectLanguage(id) {
   editor.setSelectionRange(0, 0);
   editor.scrollTop = editor.scrollLeft = 0;
   updateTabs();
-  animate($('.editor'), [
+  animate(surface, [
     { opacity: 0.65, transform: 'translateY(3px)' },
     { opacity: 1, transform: 'none' },
   ]);
@@ -329,6 +330,10 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     notification = setTimeout(() => ($('#message').textContent = ''), 1800);
   };
 }
+// Textareas match :focus-visible even on a mouse click. The caret is
+// enough for pointer input. Keep a clear outline when tabbing into code.
+editor.onpointerdown = () => surface.classList.add('pointer');
+editor.onblur = () => surface.classList.remove('pointer');
 editor.oninput = () => {
   drafts.set(current, editor.value);
   render();

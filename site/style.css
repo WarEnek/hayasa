@@ -144,7 +144,7 @@ nav {
   position: relative;
   text-align: center;
   padding: clamp(64px, 9vh, 116px) 0 58px;
-  overflow: clip;
+  overflow-x: clip;
 }
 h1,
 h2,
@@ -398,7 +398,7 @@ textarea,
 }
 textarea {
   color: transparent;
-  caret-color: var(--text);
+  caret-color: var(--accent);
 }
 textarea::placeholder {
   color: var(--muted);
@@ -425,6 +425,9 @@ textarea:focus {
   outline: 2px solid var(--accent);
   border-radius: 10px;
   pointer-events: none;
+}
+.editor.pointer::after {
+  outline: none;
 }
 #preview,
 #lines {
@@ -548,6 +551,11 @@ input {
   margin: 15px 0;
   border-radius: 9px;
 }
+input:focus {
+  outline: 1px solid #506bf6;
+  outline-offset: -1px;
+  border-radius: 9px;
+}
 #list {
   height: min(50vh, 400px);
   height: min(50dvh, 400px);
@@ -658,7 +666,7 @@ html:has(dialog[open]) {
       transition: translate 0.36s cubic-bezier(0.2, 0.8, 0.3, 1);
     }
     h1:hover .fly {
-      translate: 7px -6px;
+      translate: 6px 0;
     }
   }
   .strips i {
@@ -677,12 +685,6 @@ html:has(dialog[open]) {
   .fly {
     animation: fly 0.85s cubic-bezier(0.22, 0.78, 0.22, 1) backwards;
   }
-  .demo {
-    animation: enter 0.65s 0.1s ease-out backwards;
-  }
-  .demo:focus-within {
-    animation: none;
-  }
   @keyframes slide {
     from {
       transform: scaleX(0);
@@ -695,12 +697,6 @@ html:has(dialog[open]) {
     }
     35% {
       opacity: 1;
-    }
-  }
-  @keyframes enter {
-    from {
-      transform: translateY(15px);
-      opacity: 0;
     }
   }
 }
