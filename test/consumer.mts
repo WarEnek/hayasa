@@ -1,3 +1,5 @@
+import { createStreamScheduler, streamingSource } from '@warenek/hayasa/stream';
+import { createHighlighter } from '@warenek/hayasa/pierre';
 import { renderHtml as renderEight } from '@warenek/hayasa/eight';
 import { renderHtml } from '@warenek/hayasa/html';
 import { createIncrementalHighlighter } from '@warenek/hayasa/incremental';
@@ -79,3 +81,7 @@ const html: string = renderHtml({ content: source, language, theme: 'dark' });
 
 const sqlHtml: string = renderSql({ content: 'SELECT 1', theme: 'dark' });
 renderEight({ content: 'const x = 1', language: 'javascript', theme: 'dark' });
+
+const stream = createStreamScheduler(() => new Worker('stream-worker.js'));
+stream.request(Symbol(), { language: 'ts', theme: 'dark', content: streamingSource('let x;\n', 'ts') }, rows => rows.flat());
+createHighlighter().dispose();

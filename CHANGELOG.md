@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.0
+
+- Add a stream scheduler for deferred workers and partial code blocks.
+- Add an optional FileDiff adapter for @pierre/diffs 1.4.2.
+
 ## 0.2.2
 
 - Scan CSS and embedded styles in a single pass over lexemes in the eight-language renderer.

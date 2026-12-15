@@ -15,7 +15,7 @@ npm install @warenek/hayasa
 You can also install the release archive locally.
 
 ```sh
-npm install ./warenek-hayasa-0.2.2.tgz
+npm install ./warenek-hayasa-0.3.0.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+. Save the example as `example.mjs` and run `node example.mjs`.
@@ -73,6 +73,27 @@ preview.reset()
 ```
 
 Pass the full current text on each update. Hayasa reuses safe completed lines in JavaScript, TypeScript, Python and SQL. It rescans ambiguous input. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.
+
+## Stream code blocks
+
+Use one key per block.
+
+```js
+import { createStreamScheduler, streamingSource } from '@warenek/hayasa/stream'
+import StreamWorker from '@warenek/hayasa/stream-worker?worker'
+
+const scheduler = createStreamScheduler(() => new StreamWorker())
+const key = Symbol()
+function update(content, language, open, paint) {
+  const source = open ? streamingSource(content, language) : content
+  if (!source) return
+  return scheduler.request(key, { content: source, language, theme: 'dark' }, paint)
+}
+```
+
+Cancel on cleanup. Render the tail and empty results as text. TypeScript, Python and JSON stream up to 1,048,576 UTF-16 units, SQL up to 4096. Final requests have a 30 second timeout and no size cap. Use the guard below for untrusted input.
+
+For FileDiff in `@pierre/diffs@1.4.2`, alias `shiki`, `shiki/wasm` and `@shikijs/transformers` to `@warenek/hayasa/pierre`. Provide both themes.
 
 ## Highlight user input in a worker
 

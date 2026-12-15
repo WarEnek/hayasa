@@ -1,4 +1,6 @@
 const budgets = [
+  ['createStreamScheduler', 2600, 'dist/stream.js'],
+  ['createHighlighter', 78000, 'dist/pierre.js'],
   ['decodeRuns', 750],
   ['visitRuns', 750],
   ['tokenizeInWorker', 4200, 'dist/guard.js'],
