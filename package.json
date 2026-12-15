@@ -109,7 +109,7 @@
     "stress": "node scripts/stress.mjs",
     "check:pack": "node scripts/check-pack.mjs && publint artifacts/hayasa.tgz --strict && attw artifacts/hayasa.tgz --profile esm-only --quiet",
     "demo": "pnpm run build && node scripts/demo.mjs",
-    "verify": "pnpm run coverage && pnpm run build && pnpm run check:pack && node scripts/demo.mjs",
+    "verify": "pnpm run build && pnpm run coverage && pnpm run check:pack && node scripts/demo.mjs",
     "coverage": "vitest run --coverage --coverage.include=src/**/*.ts --coverage.include=lib/**/*.js --coverage.reporter=text --coverage.reporter=json-summary --coverage.thresholds.lines=70 --coverage.thresholds.statements=70 --coverage.thresholds.functions=82 --coverage.thresholds.branches=63"
   },
   "devDependencies": {

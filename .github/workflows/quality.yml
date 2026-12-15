@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: zizmorcore/zizmor-action@6599ee8b7a49aef6a770f63d261d214911a7ce02 # v0.6.0
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           version: v1.33.1
           advanced-security: false
@@ -45,8 +45,8 @@ jobs:
           cache: false
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm audit --audit-level moderate
-      - run: pnpm run coverage
       - run: pnpm run build
+      - run: pnpm run coverage
       - run: node scripts/demo.mjs
       - run: pnpm run stress
 
