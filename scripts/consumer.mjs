@@ -112,6 +112,24 @@ for (const variant of [...variations, ...variations.slice(0, 6)]) {
   assert.equal(renderHtml(input), json.renderHtml(input));
 }
 
+// The compact CSS scanner must agree with the general grammar on unfinished
+// blocks, declaration lookahead, Unicode boundaries and embedded style rows.
+for (const css of [
+  '', '\r\n', 'a::after { width: 1px%; color: #abc; }',
+  '.foo { p:hover { margin: 2.5rem } --x: calc(1px + 2%); }',
+  '/*/ a:focus {x /* c */: url("a;b")}', '𐐀 𐅀 0.3px𐀀 --é 🔥 \ud800',
+  'p { content: "line\n#abc\n2"% }', "a { b: 'unfinished\\", '/* x\r\r\n2*/%',
+  '-'.repeat(4096) + '1', 'a {color: red}\n<&>',
+]) {
+  for (const theme of ['light', 'dark']) {
+    for (const language of ['css', 'html']) {
+      const content = language === 'css' ? css : '<style>' + css + '</style>';
+      const input = { content, language, theme };
+      assert.equal(renderEight(input), renderHtml(input), language);
+    }
+  }
+}
+
 const generated = {
   javascript: ['\n// 0\n/* 0 */', '/*0', 'fn<Map<A0, B>>(arg)', '<div>{x0', '/** @property {string} label */\nexport class Data0 {}', 'export function nth0(a) { return a[0] + 0; }', 'const value0 = <a href="#">0</a>;'],
   typescript: ['interface Box0<T> { item: T, index: 0 }', 'const fn0 = <T,>(x: T) => x;'],

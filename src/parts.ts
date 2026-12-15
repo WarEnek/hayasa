@@ -79,7 +79,7 @@ const arrow = /^[<>=~-]+$/;
 const operator = /^[=+*/%!&|^~-]+$/;
 
 const quoted = /^["']/;
-const selector = /^[a-zA-Z][\w-]*$/;
+export const selector = /^[a-zA-Z][\w-]*$/;
 const identifier = /^[\p{L}_$][\p{L}\d_$]*$/u;
 
 // A built-in parser transfers a fresh array with each row. Keep a copy
@@ -510,7 +510,7 @@ function markupNames(parts: Part[]) {
 }
 
 const literalStyle = new Set(['string', 'comment']);
-const cssValues = /* @__PURE__ */ wordSet('absolute relative fixed sticky static inherit initial unset auto block inline inline-block flex grid hidden visible none solid dashed transparent center bold normal nowrap scroll pointer wrap left right top bottom contain cover black red green blue white gray yellow cyan url orange purple pink teal navy silver lime aqua olive maroon fuchsia currentColor');
+export const cssValues = /* @__PURE__ */ wordSet('absolute relative fixed sticky static inherit initial unset auto block inline inline-block flex grid hidden visible none solid dashed transparent center bold normal nowrap scroll pointer wrap left right top bottom contain cover black red green blue white gray yellow cyan url orange purple pink teal navy silver lime aqua olive maroon fuchsia currentColor');
 function cssName(inSelector: boolean, previous: string | undefined, value: string): Part['type'] | undefined {
   if (inSelector && previous === '.' && selector.test(value)) {
     return 'typeName';
@@ -563,7 +563,7 @@ function qtToken(tokens: readonly ParsedToken[], i: number, gradient: boolean): 
   return { type, value };
 }
 const numericSegmentStart = /^\d/;
-const dimension = /^(\d*\.?\d+)(px|em|rem|vh|vw|vmin|vmax|fr|mm|cm|in|pt|pc|ex|ch|ms|s|deg|rad|turn|%)$/i;
+export const dimension = /^(\d*\.?\d+)(px|em|rem|vh|vw|vmin|vmax|fr|mm|cm|in|pt|pc|ex|ch|ms|s|deg|rad|turn|%)$/i;
 const selectorOp = /^[>+~]$/;
 const hexColor = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 export function styleLine(

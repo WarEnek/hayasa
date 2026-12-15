@@ -41,7 +41,7 @@ export function htmlLines(source: string[], render: Render): Part[][] {
       append('comment', text.slice(match.index, cursor));
       continue;
     }
-    const width = openingWidth(token);
+    const width = token[1] === '/' || token[1] === '!' ? 2 : 1;
     const name = token.slice(width).toLowerCase();
     append('tagDelimiter', token.slice(0, width));
     append('entity', token.slice(width));
@@ -65,9 +65,6 @@ function appendText(text: string, append: Append) {
     start = m.index + m[0].length;
   }
   append('jsxliterals', text.slice(start));
-}
-function openingWidth(token: string) {
-  return token.startsWith('</') || token.startsWith('<!') ? 2 : 1;
 }
 function appendBody(rows: Part[][], body: Part[][]) {
   for (const [i, line] of body.entries()) {
@@ -134,17 +131,12 @@ function attributeToken(text: string, i: number, value: boolean): Part {
 
 function appender(rows: Part[][]) {
   const append = (type: Part['type'], value: string) => {
-    if (!value) {
-      return;
-    }
+    if (!value) return;
     const fragments = value.split('\n');
-    for (const [i, fragment] of fragments.entries()) {
-      if (i) {
-        rows.push([]);
-      }
-      if (fragment) {
-        rows[rows.length - 1].push({ type, value: fragment });
-      }
+    for (let i = 0; i < fragments.length; i++) {
+      if (i) rows.push([]);
+      const fragment = fragments[i];
+      if (fragment) rows[rows.length - 1].push({ type, value: fragment });
     }
   };
   return append;

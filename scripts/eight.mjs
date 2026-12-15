@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import { SugarHigh } from '../lib/core.js';
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { basename, dirname, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
@@ -71,6 +71,8 @@ if (single) {
   console.log('JavaScript HTML gzip bytes', size);
   assert.ok(size <= 5800, 'Standalone JavaScript exceeds 5.8 kB gzip');
 } else {
+  // The specialized CSS renderer is bundled above and has no public subpath.
+  await Promise.all(['js', 'd.ts'].map(ext => unlink('dist/eight-css.' + ext)));
   await writeFile('dist/eight.js', code);
   await writeFile('dist/eight.d.ts', "export { renderHtml } from './render.js';\n");
   const marker = /export\{([\w$]+) as renderHtml\};$/;
@@ -123,10 +125,28 @@ function specialize(name, source) {
         'export const keywords = new Set(' + JSON.stringify([...sql.keywords]) + ')');
     }
     case 'direct.js':
-      return source.replace(/if \(!sqlReady\)\s*\{[^}]+\}/, '');
+      return specializeDirect(source).replace(/if \(!sqlReady\)\s*\{[^}]+\}/, '');
     default:
       return source;
   }
+}
+
+// Both standalone CSS and style elements must use the same scanner.
+function specializeDirect(source) {
+  const code = source
+    .replace(/const css = \{[^}]+\};/, '')
+    .replace(/export const cssRows = [\s\S]*?\n};/, "import { cssRows } from './eight-css.js'; export { cssRows };")
+    .replace("const parsed = id === 'css' ? parse(code, css) : parseScript(code, {});", [
+      "if (id === 'css') {",
+      '  const rows = [];',
+      '  cssRows(code, parts => rows.push(checkedRow(source[rows.length], parts)));',
+      '  return rows;',
+      '}',
+      'const parsed = parseScript(code, {});',
+    ].join('\n'))
+    .replace(/if \(id === 'css'\)\s*return styleLine\(tokens, text\);/, '');
+  assert.ok(code.includes("from './eight-css.js'") && !/cssGrammar\.|parse\(code, css\)|styleLine\(tokens/.test(code));
+  return code;
 }
 
 function palette(name, tags) {
