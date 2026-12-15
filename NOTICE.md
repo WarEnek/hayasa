@@ -79,4 +79,4 @@ SOFTWARE.
 
 ## Hayasa
 
-Other project code and the supplied Hayasa artwork are private. No additional license is granted for them. Keep these notices with copies of the corresponding code and palettes, including standalone bundles.
+The Hayasa artwork is excluded from the software licenses. All rights to the artwork are reserved. Keep these notices with copies of the corresponding code and palettes, including standalone bundles.

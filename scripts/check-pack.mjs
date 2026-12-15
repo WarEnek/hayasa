@@ -17,7 +17,7 @@ for (const author of ['huozhi and Sugar High contributors', '2020 Primer']) {
 }
 assert.equal(notices.match(/Permission is hereby granted/g)?.length, 3);
 assert.equal(notices.match(/THE SOFTWARE IS PROVIDED/g)?.length, 3);
-assert.equal(metadata.publishConfig.access, 'restricted');
+assert.equal(metadata.publishConfig.access, 'public');
 assert.equal(metadata.publishConfig.registry, 'https://registry.npmjs.org/');
 for (const key of ['dependencies', 'optionalDependencies', 'peerDependencies', 'bundledDependencies']) {
   assert.equal(Object.keys(metadata[key] ?? {}).length, 0, key);

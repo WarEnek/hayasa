@@ -1,9 +1,9 @@
-name: Stage private npm release
+name: Stage public npm release
 on:
   workflow_dispatch:
     inputs:
       sha256:
-        description: Reviewed SHA-256 from the Quality artifact for this exact main commit
+        description: Reviewed SHA-256 from the Quality job summary for this exact main commit
         required: true
         type: string
 
@@ -49,8 +49,8 @@ jobs:
           tar -xOf hayasa.tgz package/package.json | jq -e '
             .name == "@warenek/hayasa" and
             .license == "UNLICENSED" and
-            .publishConfig.access == "restricted" and
+            .publishConfig.access == "public" and
             .publishConfig.registry == "https://registry.npmjs.org/" and
             (.version | test("^[0-9]+[.][0-9]+[.][0-9]+$"))'
       - name: Stage only for npm maintainer review
-        run: npm stage publish ./hayasa.tgz --registry=https://registry.npmjs.org/ --access restricted --ignore-scripts --provenance=false
+        run: npm stage publish ./hayasa.tgz --registry=https://registry.npmjs.org/ --access public --ignore-scripts --provenance

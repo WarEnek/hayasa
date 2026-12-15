@@ -18,11 +18,11 @@
 
 I wanted code in a chat to light up while the answer was still coming in. If the first 200 lines are already on the screen, why rebuild them every time the next line arrives?
 
-That led to Hayasa, a private fork of Sugar High. The lexer runs locally. You can ask for HTML, get tokens for a diff, or send a compact array of color ranges back from a worker. Your UI keeps the original text.
+That led to Hayasa, a fork of Sugar High. The lexer runs locally. You can ask for HTML, get tokens for a diff, or send a compact array of color ranges back from a worker. Your UI keeps the original text.
 
 ## Try it
 
-Once the private release is available, install `@warenek/hayasa`. For a local build, run the commands under [Development](#development).
+Install `@warenek/hayasa`. For a local build, run the commands under [Development](#development).
 
 ```sh
 npm install @warenek/hayasa
@@ -104,10 +104,10 @@ Open `artifacts/hayasa-demo.html` in a browser. It works offline.
 - Twelve stress cases cover 1, 5 and 10 MiB inputs. Size Limit checks individual imports.
 - Syntax rules are heuristic. For a mismatch, send the smallest example that reproduces it, with the language and theme. Leave private source out of the report.
 
-[Contributing](../CONTRIBUTING.md) Â· [Security](../SECURITY.md) Â· [Private releases](../RELEASING.md)
+[Contributing](../CONTRIBUTING.md) Â· [Security](../SECURITY.md) Â· [Releases](../RELEASING.md)
 
 ## Credits
 
 Hayasa started with [Sugar High 2.8.0](https://github.com/huozhi/sugar-high/tree/6c6f512dd9118c1b6f613d02e8a7373b57c7dd1e/packages/sugar-high) by huozhi and contributors. The scanner, line handling and output formats have changed. GitHub Light and Dark are derived from Primer through tm-themes.
 
-The upstream MIT notices are in [NOTICE.md](../NOTICE.md). The remaining Hayasa code and artwork are private.
+The upstream MIT notices are in [NOTICE.md](../NOTICE.md). The Hayasa artwork is reserved to its owner.

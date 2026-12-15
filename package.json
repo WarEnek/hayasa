@@ -130,7 +130,7 @@
     "url": "git+https://github.com/WarEnek/hayasa.git"
   },
   "publishConfig": {
-    "access": "restricted",
+    "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "packageManager": "pnpm@11.25.0"

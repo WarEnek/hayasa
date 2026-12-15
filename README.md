@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/WarEnek/hayasa/main/.github/hayasa.svg" width="200" alt="Hayasa"></p>
+
 # Hayasa
 
 Syntax highlighting for 235 languages and 97 aliases. No runtime dependencies.
@@ -5,8 +7,6 @@ Syntax highlighting for 235 languages and 97 aliases. No runtime dependencies.
 If you only show SQL, import SQL. If you build a chat or a Markdown viewer, let the code fence pick the language. For an editor, keep the source string and ask Hayasa which ranges to color.
 
 ## Install
-
-Once the private release is available, sign in with an account that has access.
 
 ```sh
 npm install @warenek/hayasa
@@ -112,4 +112,4 @@ The 0.2.0 engine matches the dev.15 build used in the [benchmark](https://github
 
 ## Credits
 
-Private fork of [Sugar High](https://github.com/huozhi/sugar-high). GitHub colors come from Primer via tm-themes. Keep [third-party notices](NOTICE.md) with redistributed code and palettes. Other Hayasa code is proprietary. See [security](SECURITY.md) and [changes](CHANGELOG.md).
+Fork of [Sugar High](https://github.com/huozhi/sugar-high). GitHub colors come from Primer via tm-themes. Keep [third-party notices](NOTICE.md) with redistributed code and palettes. Other Hayasa code is proprietary. See [security](SECURITY.md) and [changes](CHANGELOG.md).

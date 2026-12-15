@@ -1,6 +1,6 @@
 # Contributing to Hayasa
 
-This repository is private. Use synthetic examples and report vulnerabilities through [SECURITY.md](SECURITY.md).
+Use synthetic examples and report vulnerabilities through [SECURITY.md](SECURITY.md).
 
 ## Reproduce a problem
 
@@ -19,4 +19,4 @@ Keep the public API small. Reuse an existing entry point if it covers the use ca
 
 ## Release notes
 
-Update the first heading in CHANGELOG.md and the archive filename in README.md when changing the version. Document user-visible effects and migration steps. Follow [the private release procedure](RELEASING.md). Build and release tools must stay out of runtime dependencies.
+Update the first heading in CHANGELOG.md and the archive filename in README.md when changing the version. Document user-visible effects and migration steps. Follow [the release procedure](RELEASING.md). Build and release tools must stay out of runtime dependencies.
