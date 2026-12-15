@@ -1,0 +1,93 @@
+import { examples } from '../site/examples.js';
+import { renderHtml } from '../dist/eight.js';
+import { build } from 'esbuild';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+
+const dir = 'artifacts/pages';
+const read = (path) => readFile(path, 'utf8');
+const write = (path, text) => writeFile(join(dir, path), text);
+const [template, metadata, results, license, notice, font] = await Promise.all(
+  [
+    'site/index.html',
+    'package.json',
+    'benchmarks/compare/results.json',
+    'LICENSE',
+    'NOTICE.md',
+    'site/fonts/OFL.txt',
+  ].map(read),
+);
+const { version } = JSON.parse(metadata);
+const measurements = JSON.parse(results);
+const rows = Object.entries(measurements.samples)
+  .map(([name, samples]) => {
+    assert.match(name, /^[a-zA-Z. ]+$/);
+    const times = samples.map((sample) => sample.cold).sort((a, b) => a - b);
+    assert.equal(times.length, 7);
+    return [name, times[3]];
+  })
+  .sort((a, b) => a[1] - b[1])
+  .slice(0, 5);
+const table = rows
+  .map(([name, ms]) => '<tr><th scope="row">' + name + '</th><td>' + ms.toFixed(2) + ' ms</td></tr>')
+  .join('');
+const content = examples.typescript;
+const page = template
+  .replace('<!-- results -->', table)
+  .replace('<!-- version -->', version)
+  .replace('<!-- input -->', () => content.replaceAll('&', '&amp;').replaceAll('<', '&lt;'))
+  .replace('<!-- preview -->', () => renderHtml({ content, language: 'typescript', theme: 'light' }))
+  .replace(
+    '<!-- lines -->',
+    content
+      .split('\n')
+      .map((_, i) => i + 1)
+      .join('\n'),
+  );
+await mkdir(dir, { recursive: true });
+await Promise.all([
+  write('index.html', page),
+  write('notices.txt', [license, notice, 'Manrope Latin (Fontsource 5.3.2)', font].join('\n')),
+  write('.nojekyll', ''),
+  copyFile('.github/hayasa.svg', join(dir, 'hayasa.svg')),
+  copyFile('site/mark.svg', join(dir, 'mark.svg')),
+  copyFile('site/fonts/manrope.woff2', join(dir, 'manrope.woff2')),
+  build({
+    entryPoints: {
+      app: 'site/app.js',
+      worker: 'site/worker.js',
+      catalog: 'dist/render.js',
+      style: 'site/style.css',
+    },
+    outdir: dir,
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    bundle: true,
+    minify: true,
+    external: ['./catalog.js', './manrope.woff2'],
+  }),
+]);
+const files = [
+  'index.html',
+  'style.css',
+  'app.js',
+  'worker.js',
+  'mark.svg',
+  'hayasa.svg',
+  'manrope.woff2',
+  'catalog.js',
+  'notices.txt',
+  '.nojekyll',
+];
+const sizes = await Promise.all(
+  files.map(async (file) => {
+    const bytes = await readFile(join(dir, file));
+    return file.endsWith('.woff2') ? bytes.length : gzipSync(bytes).length;
+  }),
+);
+const initial = sizes.slice(0, 7).reduce((sum, size) => sum + size, 0);
+console.log('Initial compressed bytes', initial, 'optional catalog', sizes[7]);
+assert.ok(initial < 100 * 1024);

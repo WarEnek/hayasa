@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Try Hayasa, a local syntax highlighter for 235 languages. Edit a snippet, stream it, and see how fast it renders in your browser.">
+  <meta name="theme-color" content="#f1f4ff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; form-action 'none'">
+  <title>Hayasa — Syntax highlighting for 235 languages</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="preload" href="./manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4c0-1-1-2-2-2H5C4 2 3 3 3 4v11c0 1 1 2 2 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="./"><img src="./mark.svg" width="29" height="29" alt="">Hayasa</a>
+    <nav aria-label="Main">
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="https://github.com/WarEnek/hayasa/blob/main/README.md">Docs</a>
+      <a href="https://github.com/WarEnek/hayasa">GitHub <svg><use href="#arrow"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="strips left" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="strips right" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <h1 id="title">Hayasa<img class="fly" src="./hayasa.svg" alt="" width="1263" height="717"></h1>
+      <p>Fast syntax highlighting for 235 languages.<br>Zero runtime dependencies.</p>
+      <button class="install" data-copy="install" aria-label="Copy npm install @warenek/hayasa" title="Copy install command">
+        <code>npm install @warenek/hayasa</code><svg><use href="#copy"/></svg>
+      </button>
+    </section>
+    <section class="demo" aria-label="Live code playground">
+      <div class="bar">
+        <div class="languages" aria-label="Examples" role="group">
+          <button class="tab" data-id="typescript" aria-pressed="true">TypeScript</button>
+          <button class="tab" data-id="python">Python</button>
+          <button class="tab" data-id="rust">Rust</button>
+          <button class="tab" data-id="sql">SQL</button>
+          <button class="choose" aria-haspopup="dialog" aria-label="Choose from all 235 languages"><span>More</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        </div>
+        <div class="tools">
+          <button id="stream" title="Play or finish the code stream"><svg viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg><span>Stream</span></button>
+          <button id="theme" aria-label="Switch to dark code theme" title="Switch to dark code theme"><svg><use href="#moon"/></svg></button>
+          <button data-copy="code" aria-label="Copy code" title="Copy code"><svg><use href="#copy"/></svg></button>
+        </div>
+      </div>
+      <div class="editor">
+        <pre id="lines" aria-hidden="true"><!-- lines --></pre>
+        <div class="layer">
+          <div id="preview" aria-hidden="true"><!-- preview --></div>
+          <textarea aria-label="Edit code" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="16000" readonly><!-- input --></textarea>
+        </div>
+      </div>
+      <div class="info">
+        <span id="hint">Edit the code to try it</span>
+        <output id="time" aria-live="off" title="Time spent highlighting the current code in a worker"></output>
+      </div>
+      <noscript>Enable JavaScript for the playground. The installation command and documentation work without it.</noscript>
+    </section>
+    <section id="benchmarks">
+      <div>
+        <h2>Time to first<br>highlight</h2>
+        <p>From importing the library to returning the first JavaScript block as HTML. Median of seven fresh Node.js processes.</p>
+        <a href="https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare">All 13 results and methodology <svg><use href="#arrow"/></svg></a>
+      </div>
+      <table>
+        <caption>Cold start in milliseconds. Lower is faster.</caption>
+        <thead><tr><th>Renderer</th><th>First block</th></tr></thead>
+        <tbody><!-- results --></tbody>
+      </table>
+    </section>
+  </main>
+  <footer>
+    <span>Hayasa <a href="https://github.com/WarEnek/hayasa/releases">v<!-- version --></a></span>
+    <a href="https://www.npmjs.com/package/@warenek/hayasa">npm <svg><use href="#arrow"/></svg></a>
+    <a href="https://github.com/WarEnek/hayasa/blob/main/LICENSE">MIT License</a>
+    <a href="./notices.txt">Credits</a>
+  </footer>
+  <dialog aria-labelledby="pick-title">
+    <div class="top"><h2 id="pick-title">Choose a language</h2><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+    <input type="search" placeholder="Search 235 languages" aria-label="Search languages" autofocus>
+    <div id="list"></div>
+  </dialog>
+  <div id="message" role="status"></div>
+</body>
+</html>

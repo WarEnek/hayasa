@@ -52,6 +52,7 @@ jobs:
       - run: pnpm run build
       - run: pnpm run coverage
       - run: node scripts/demo.mjs
+      - run: node scripts/pages.mjs
       - run: pnpm run stress
 
   build:

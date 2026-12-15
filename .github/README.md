@@ -3,7 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@warenek/hayasa"><strong>npm</strong></a> ·
+  <a href="https://warenek.github.io/hayasa/"><strong>Live playground</strong></a> ·
+  <a href="https://www.npmjs.com/package/@warenek/hayasa">npm</a> ·
   <a href="../README.md">API guide</a> ·
   <a href="../benchmarks/compare/README.md">Benchmarks</a> ·
   <a href="../docs/runtime.md">Runtime</a> ·
