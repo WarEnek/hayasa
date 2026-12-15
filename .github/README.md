@@ -11,54 +11,16 @@
   <a href="../LICENSE">MIT</a>
 </p>
 
-I wanted code in a chat to light up while the answer was still coming in. If the first 200 lines are already on screen, why rebuild them every time the next line arrives?
+Hayasa highlights **235 languages** in the browser and Node.js. Import one language or let a Markdown fence choose from the full catalog. No runtime dependencies.
 
-Hayasa gives you escaped HTML for Markdown, tokens for diffs and compact color ranges for editors. It runs locally in Node or the browser.
+- **Code blocks.** Get escaped HTML with light and dark GitHub colors.
+- **Streaming.** Reuse completed lines while the next chunk arrives.
+- **Editors and diffs.** Keep the source text and send compact color ranges from a worker.
+
+## Quick start
 
 ```sh
 npm install @warenek/hayasa
-```
-
-## How fast is it?
-
-I ran 13 configurations on the same eight real files. Hayasa returned the first JavaScript block in **5.76 ms**, including imports. Speed Highlight was fastest once the engines warmed up.
-
-![First JavaScript render and warm eight-file times for 13 configurations in milliseconds. Lower is better.](../benchmarks/compare/timings.svg)
-
-Here’s how the five quickest starters handled the full set, sorted by first JavaScript render. Heap is measured after garbage collection.
-
-| Renderer | First 8 files | JS heap |
-| :-- | --: | --: |
-| Hayasa | **19.63 ms** | 1.11 MiB |
-| Speed Highlight | 20.97 ms | **0.83 MiB** |
-| Prism | 33.61 ms | 1.63 MiB |
-| Sugar High | 30.89 ms | 1.84 MiB |
-| Highlight.js | 77.74 ms | 3.34 MiB |
-
-**[Full table, memory and versions](../benchmarks/compare/README.md)** · [Raw timings](../benchmarks/compare/results.json) · [Run it yourself](../benchmarks/compare/README.md#reproduce)
-
-These are Node measurements. Each column uses its own scale. The React rows include server rendering. The small warm gap between Hayasa and Prism varied across runs.
-
-## Pick the import that fits
-
-| What you need | Import |
-| :-- | :-- |
-| One language | `@warenek/hayasa/languages/sql` |
-| HTML for JS, TS, Python, SQL, HTML, CSS, Rust and JSON | `@warenek/hayasa/eight` |
-| All 235 languages and 97 aliases | `@warenek/hayasa/html` |
-| A language picker | `@warenek/hayasa/catalog` |
-| Reuse completed lines during edits | `@warenek/hayasa/incremental` |
-
-The standalone eight-language renderer weighs **11,493 bytes gzip** with both GitHub palettes. [More bundle sizes and the 135-file Prism comparison](../benchmarks/dev15/README.md).
-
-If you know the language, import it directly.
-
-```js
-import { highlightSyntax } from '@warenek/hayasa/languages/sql'
-
-const { tokens } = highlightSyntax('SELECT 1', 'display')
-console.log(tokens[0].map(token => token.content))
-// [ 'SELECT', ' ', '1' ]
 ```
 
 For Markdown, take the language from the fence.
@@ -70,6 +32,44 @@ const html = renderHtml({ content: 'const price = 42', language: 'ts', theme: 'd
 ```
 
 The full API accepts 97 aliases. The HTML renderer escapes source text and handles unknown languages as plain text. For user input, use a [worker with limits](../README.md#highlight-user-input-in-a-worker).
+
+## Performance
+
+I timed the same eight files in Node 26.3.0. **First** includes imports and the first pass. **Warm** is a repeat pass. Heap is retained JavaScript memory after garbage collection.
+
+| Renderer | First | Warm | Heap |
+| :-- | --: | --: | --: |
+| **Hayasa** | **20.21 ms** | **2.63 ms** | 1.08 MiB |
+| Speed Highlight | 22.60 ms | 2.81 ms | **0.83 MiB** |
+| Sugar High | 34.93 ms | 3.19 ms | 1.85 MiB |
+| Prism | 36.37 ms | 4.12 ms | 1.63 MiB |
+| Highlight.js | 87.26 ms | 7.67 ms | 3.34 MiB |
+
+Medians of seven processes per renderer. The warm ranking changed in a longer check. Speed Highlight kept the smallest Node heap.
+
+[All 13 configurations](../benchmarks/compare/README.md) · [Chrome and Node follow-up](../benchmarks/compare/README.md#repeat-measurements) · [Reproduce](../benchmarks/compare/README.md#reproduce)
+
+## Pick the import that fits
+
+| What you need | Import |
+| :-- | :-- |
+| One language | `@warenek/hayasa/languages/sql` |
+| HTML for JS, TS, Python, SQL, HTML, CSS, Rust and JSON | `@warenek/hayasa/eight` |
+| All 235 languages and 97 aliases | `@warenek/hayasa/html` |
+| A language picker | `@warenek/hayasa/catalog` |
+| Reuse completed lines during edits | `@warenek/hayasa/incremental` |
+
+The standalone eight-language renderer weighs **11,542 bytes gzip** with both GitHub palettes. [Earlier bundle sizes and the 135-file Prism comparison](../benchmarks/dev15/README.md).
+
+If you know the language, import it directly.
+
+```js
+import { highlightSyntax } from '@warenek/hayasa/languages/sql'
+
+const { tokens } = highlightSyntax('SELECT 1', 'display')
+console.log(tokens[0].map(token => token.content))
+// [ 'SELECT', ' ', '1' ]
+```
 
 ## Streaming in a chat
 

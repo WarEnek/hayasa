@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.2
+
+- Scan CSS and embedded styles in a single pass over lexemes in the eight-language renderer.
+- Reuse color transitions and join HTML fragments before returning a block. This reduces retained memory in Chrome.
+- Check compact CSS output against the full renderer for Unicode, unfinished blocks and multiline literals.
+
 ## 0.2.1
 
 - Release Hayasa under MIT on npm. Include LICENSE and third-party notices in the package, demo and standalone distribution. The logo is excluded.

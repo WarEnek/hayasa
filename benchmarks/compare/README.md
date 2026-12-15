@@ -1,10 +1,8 @@
 # Highlighting eight real files in Node
 
-**[Chart](timings.svg)** · [Raw measurements](results.json) · [Input hashes](../dev12/manifest.json) · [Adapters](engines.mjs) · [Reproduce](#reproduce)
+[Raw measurements](results.json) · [Input hashes](../dev12/manifest.json) · [Adapters](engines.mjs) · [Reproduce](#reproduce)
 
-The quickest first JavaScript render came from **Hayasa**. **Speed Highlight** led the warm pass and retained the least JavaScript heap. Hayasa and Prism traded places on individual warm runs.
-
-![Cold and warm timings, sorted by first JavaScript render](timings.svg)
+Hayasa reached the first highlighted block in **7.24 ms**. Speed Highlight used the least JS heap. The warm ranking varied across runs.
 
 ## Results
 
@@ -13,22 +11,46 @@ All times are in **milliseconds**. Heap is in **MiB**. Lower is better in each c
 <!-- table -->
 | Renderer | Version | First JS | First 8 | Warm 8 | Heap |
 | :-- | :-- | --: | --: | --: | --: |
-| Hayasa | 0.2.1 | **5.76** | **19.63** | 3.53 | 1.11 |
-| Speed Highlight | 2.2.3 | 9.27 | 20.97 | **2.57** | **0.83** |
-| Prism | 1.30.0 | 15.20 | 33.61 | 3.66 | 1.63 |
-| Sugar High | 2.8.0 | 20.41 | 30.89 | 2.79 | 1.84 |
-| Highlight.js | 11.13.0 | 26.34 | 77.74 | 7.31 | 3.34 |
-| Refractor | 5.0.0 | 50.34 | 79.06 | 8.96 | 2.70 |
-| React HLJS | 16.1.2 | 53.67 | 105.00 | 14.52 | 4.75 |
-| Lezer | 1.2.5 | 56.21 | 81.13 | 9.51 | 6.03 |
-| React Prism | 16.1.2 | 77.21 | 113.83 | 15.01 | 4.37 |
-| Lowlight | 3.3.0 | 130.00 | 189.46 | 12.53 | 7.03 |
-| Shiki JS | 4.6.1 | 180.17 | 464.63 | 15.44 | 14.85 |
-| Shiki WASM | 4.6.1 | 228.11 | 498.75 | 53.14 | 10.30 |
-| Starry Night | 3.12.0 | 515.69 | 744.83 | 50.26 | 53.80 |
+| Hayasa | 0.2.2 | **7.24** | **20.21** | **2.63** | 1.08 |
+| Speed Highlight | 2.2.3 | 9.37 | 22.60 | 2.81 | **0.83** |
+| Prism | 1.30.0 | 16.31 | 38.48 | 4.12 | 1.63 |
+| Sugar High | 2.8.0 | 23.44 | 34.93 | 3.19 | 1.85 |
+| Highlight.js | 11.13.0 | 31.79 | 87.26 | 7.67 | 3.34 |
+| Refractor | 5.0.0 | 55.57 | 84.36 | 9.58 | 2.70 |
+| React HLJS | 16.1.2 | 63.63 | 122.88 | 16.14 | 4.76 |
+| Lezer | 1.2.5 | 70.82 | 95.78 | 10.52 | 6.03 |
+| React Prism | 16.1.2 | 81.13 | 128.67 | 17.32 | 4.37 |
+| Lowlight | 3.3.0 | 146.34 | 208.09 | 14.25 | 7.04 |
+| Shiki JS | 4.6.1 | 204.54 | 523.57 | 16.81 | 14.84 |
+| Shiki WASM | 4.6.1 | 241.91 | 542.67 | 60.07 | 10.34 |
+| Starry Night | 3.12.0 | 591.36 | 856.07 | 56.10 | 53.80 |
 <!-- end -->
 
 **First JS** includes loading the renderer, registering grammars and returning the first highlighted JavaScript file. **First 8** includes that same startup and all eight files. **Warm 8** measures a complete pass after four warmups. **Heap** is the increase in V8 heap usage after forced GC, with the renderer and first HTML outputs still live. It excludes external memory such as WebAssembly allocations and does not measure peak process memory.
+
+## Repeat measurements
+
+The same eight files, with 15 fresh Node processes or 11 isolated Chrome contexts per renderer. **Warm** uses the original nine passes after four warmups. **Sustained** adds seven batches of ten passes and reports the median time per pass. Heap below was measured after these extra passes with the first HTML outputs still live.
+
+| Node 26.3.0 | Warm | Sustained | Heap |
+| :-- | --: | --: | --: |
+| Hayasa 0.2.1 | 3.762 ms | 3.105 ms | 1.098 MiB |
+| Hayasa 0.2.2 | 2.846 ms | 2.504 ms | 0.976 MiB |
+| Speed Highlight | **2.619 ms** | 2.711 ms | **0.823 MiB** |
+| Sugar High | 2.931 ms | **2.470 ms** | 1.793 MiB |
+
+| Chrome 158 | Warm | Sustained | Heap |
+| :-- | --: | --: | --: |
+| Hayasa 0.2.1 | 3.000 ms | 2.570 ms | 1.038 MiB |
+| Hayasa 0.2.2 | 2.500 ms | 2.190 ms | **0.755 MiB** |
+| Speed Highlight | 2.600 ms | 2.850 ms | 0.848 MiB |
+| Sugar High | **2.400 ms** | **2.180 ms** | 1.014 MiB |
+
+Chrome loaded split ES modules and measured retained JS heap through the DevTools protocol after GC. It consumed string lengths. Node measured UTF-8 byte lengths. Compare engines within each environment. A 0.01 ms difference is too small to call a reliable lead.
+
+[Node samples](node-repeat.json) · [Chrome samples](chrome-repeat.json)
+
+The performance runs used the local candidate before the version bump. Its eight-language module matches 0.2.2 byte for byte (SHA-256 `bab27a71f3a1fbf6e5c1f5ebfdc24441b283f778c84561c7d952fd97451bfe5e`). The main table identifies that build by release version. In the follow-up data, Candidate and candidate refer to 0.2.2. Hayasa and baseline refer to the npm release 0.2.1.
 
 ## What went into the test?
 
@@ -62,6 +84,6 @@ node run.mjs run
 node report.mjs
 ~~~
 
-The check command runs a single pass. The run command replaces results.json. The report command regenerates the table and SVG. For an offline run after dependency installation, pass a JSON file mapping language IDs to the pinned source strings as the second argument after check or run. The same hash checks apply.
+The check command runs a single pass. The run command replaces results.json. The report command regenerates the main table. For an offline run after dependency installation, pass a JSON file mapping language IDs to the pinned source strings as the second argument after check or run. The same hash checks apply.
 
 [Four bundle configurations against Prism](../dev15/README.md) · [Streaming in Chrome](../streaming/README.md) · [Earlier full-catalog tests](../dev14/results.md)

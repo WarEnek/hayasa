@@ -1,6 +1,6 @@
 # HTML highlighting benchmark
 
-**[Compare 13 HTML renderers and configurations](compare/README.md)** · [Chart](compare/timings.svg) · [Raw measurements](compare/results.json)
+**[Compare 13 HTML renderers and configurations](compare/README.md)** · [Chrome and Node](compare/README.md#repeat-measurements) · [Raw measurements](compare/results.json)
 
 See the [four dev.15 configurations](dev15/README.md), the [dev.14 uncached benchmark](dev14/README.md) and [results for 235 languages](dev14/results.md). The [dev.13 report](dev13/README.md) covers the preceding release.
 

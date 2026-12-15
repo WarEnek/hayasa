@@ -15,7 +15,7 @@ npm install @warenek/hayasa
 You can also install the release archive locally.
 
 ```sh
-npm install ./warenek-hayasa-0.2.1.tgz
+npm install ./warenek-hayasa-0.2.2.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+. Save the example as `example.mjs` and run `node example.mjs`.
@@ -95,20 +95,23 @@ try {
 
 Use `@warenek/hayasa/guard` for one request. The worker falls back to plain text after 1,500 ms or above 262,144 UTF-16 units, 20,000 lines or 16,384 units per line. Render fallback text with `textContent`.
 
-## What we measured
+## Performance
 
-Uncached HTML rendering in Node 26.3.0, median of seven fresh processes per configuration. Each pair used identical source files.
+I timed the same eight files in Node 26.3.0. **First** includes imports and the first pass. **Warm** is a repeat pass. Heap is retained JavaScript memory after garbage collection.
 
-| Build | First JS, Hayasa / Prism | Warm pass, Hayasa / Prism | gzip bytes, Hayasa / Prism |
-| --- | --- | --- | --- |
-| JavaScript | 3.25 / 7.16 ms | 0.125 / 0.239 ms | 5,726 / 4,989 |
-| Eight | 4.15 / 9.29 ms | 2.36 / 2.95 ms | 11,520 / 10,246 |
-| Shared | 13.82 / 66.80 ms | 38.17 / 36.34 ms | 68,566 / 107,032 |
-| Full | 15.46 / 194.85 ms | 42.12 / 43.59 ms | 74,150 / 208,146 |
+| Renderer | First | Warm | Heap |
+| :-- | --: | --: | --: |
+| **Hayasa** | **20.21 ms** | **2.63 ms** | 1.08 MiB |
+| Speed Highlight | 22.60 ms | 2.81 ms | **0.83 MiB** |
+| Sugar High | 34.93 ms | 3.19 ms | 1.85 MiB |
+| Prism | 36.37 ms | 4.12 ms | 1.63 MiB |
+| Highlight.js | 87.26 ms | 7.67 ms | 3.34 MiB |
 
-First JS includes setup. Both large builds ran the same 135 files. The full Hayasa build retained 4.6 MiB of JS heap after GC, compared with 18.8 MiB for Prism 1.30.0. Prism shipped smaller one- and eight-language bundles and won the shared warm pass. The Node HTML entry can cache style ranges in normal use.
+Medians of seven processes per renderer. The warm ranking changed in a longer check. Speed Highlight kept the smallest Node heap.
 
-The 0.2.1 engine matches the dev.15 build used in the [benchmark](https://github.com/WarEnek/hayasa/tree/main/benchmarks/dev15). Checks cover 459 unit tests, all 235 language imports, 97 aliases, 11,750 generated cases and 12 stress runs up to 10 MiB. Lexical rules can differ from TextMate grammars.
+[All 13 configurations and follow-up runs](https://github.com/WarEnek/hayasa/tree/v0.2.2/benchmarks/compare)
+
+Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.
 
 ## Credits
 
