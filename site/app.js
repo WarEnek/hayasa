@@ -10,6 +10,7 @@ const demo = $('.demo');
 const choose = $('.choose');
 const dialog = $('dialog');
 const search = $('input');
+const list = $('#list');
 const stream = $('#stream');
 const tabs = [...document.querySelectorAll('.tab')];
 const strips = [...document.querySelectorAll('.strips i')];
@@ -18,9 +19,20 @@ const mobile = matchMedia('(max-width:680px)');
 const drafts = new Map(Object.entries({ ...examples, ...more }));
 let current = 'typescript';
 let seq = 0;
-let timer, worker, playing, notification, frame;
+let timer, worker, playing, notification, tickTimer;
+let lineCount = 0;
 let queued = false;
 let busy = false;
+
+function animate(node, frames) {
+  if (reduceMotion.matches) return;
+  node.animate(frames, { duration: 170, easing: 'ease-out' });
+}
+
+function resetStrips() {
+  for (const strip of strips) strip.style.removeProperty('scale');
+}
+reduceMotion.onchange = resetStrips;
 
 function updateTabs() {
   const pinned = tabs.some((tab) => tab.dataset.id === current);
@@ -32,11 +44,17 @@ function updateTabs() {
 }
 function selectLanguage(id) {
   stop();
+  if (id === current) return;
   current = id;
   editor.value = drafts.get(id) ?? '';
   editor.placeholder = 'Paste ' + languages.find((item) => item.id === id).name + ' code here';
+  editor.setSelectionRange(0, 0);
   editor.scrollTop = editor.scrollLeft = 0;
   updateTabs();
+  animate($('.editor'), [
+    { opacity: 0.65, transform: 'translateY(3px)' },
+    { opacity: 1, transform: 'none' },
+  ]);
   render();
 }
 function sync() {
@@ -67,13 +85,6 @@ function receive({ data }) {
   )
     return fallback();
   preview.replaceChildren(template.content);
-  if (!reduceMotion.matches) {
-    const segments = editor.value.split('\n').slice(-8);
-    strips.forEach((strip, index) => {
-      const width = segments[index]?.length ?? 0;
-      strip.style.scale = playing ? 0.52 + 0.48 * Math.min(1, width / 32) + ' 1' : '';
-    });
-  }
   $('#time').textContent = data.ms < 0.01 ? '< 0.01 ms' : data.ms.toFixed(2) + ' ms';
   sync();
 }
@@ -101,10 +112,23 @@ function send() {
 }
 function render() {
   seq++;
-  const count = editor.value.split('\n').length;
-  lines.textContent = Array.from({ length: count }, (_, i) => i + 1).join('\n');
-  if (!playing) preview.textContent = editor.value;
-  if (!playing) $('#time').textContent = '';
+  const rows = editor.value.split('\n');
+  if (lineCount !== rows.length) {
+    lineCount = rows.length;
+    lines.textContent = Array.from({ length: lineCount }, (_, i) => i + 1).join('\n');
+  }
+  if (playing && !reduceMotion.matches) {
+    const start = Math.max(0, rows.length - strips.length);
+    for (const [index, strip] of strips.entries()) {
+      const width = rows[start + index]?.length ?? 0;
+      const scale = 0.52 + 0.48 * Math.min(1, width / 32) + ' 1';
+      if (strip.style.scale !== scale) strip.style.scale = scale;
+    }
+  }
+  if (!playing) {
+    preview.textContent = editor.value;
+    $('#time').textContent = '';
+  }
   stream.disabled = !editor.value && !playing;
   $('#hint').textContent =
     !playing && !editor.value
@@ -124,7 +148,8 @@ function render() {
 }
 function stop() {
   if (!playing) return;
-  cancelAnimationFrame(frame);
+  clearTimeout(tickTimer);
+  resetStrips();
   editor.value = playing;
   playing = undefined;
   editor.readOnly = false;
@@ -135,56 +160,101 @@ function stop() {
 stream.onclick = () => {
   if (playing) return stop();
   if (!editor.value) return editor.focus();
+  if (!reduceMotion.matches) {
+    $('.fly').animate(
+      [{ translate: '0 0' }, { translate: '14px -8px', offset: 0.42 }, { translate: '0 0' }],
+      { duration: 520, easing: 'ease-in-out' },
+    );
+  }
   playing = editor.value;
   const chars = Array.from(playing);
   const duration = Math.min(4500, Math.max(1200, chars.length * 13));
   const start = performance.now();
-  let previous = -1;
+  let end = 0;
+  editor.scrollTop = editor.scrollLeft = 0;
+  let prefix = '';
   editor.readOnly = true;
   $('#stream span').textContent = 'Finish';
   $('#stream path').setAttribute('d', 'M5 5h14v14H5Z');
-  function step(now) {
-    if (now - start >= duration) return stop();
-    const tick = Math.floor(Math.max(0, now - start) / 48);
-    if (tick !== previous) {
-      previous = tick;
-      editor.value = chars
-        .slice(0, Math.max(1, Math.ceil((chars.length * (now - start)) / duration)))
-        .join('');
+  // Render only when the next chunk is due, independent of the screen refresh rate.
+  function step() {
+    const elapsed = performance.now() - start;
+    if (elapsed >= duration) return stop();
+    const next = Math.max(1, Math.ceil((chars.length * elapsed) / duration));
+    if (next > end) {
+      prefix += chars.slice(end, next).join('');
+      end = next;
+      editor.value = prefix;
       render();
       editor.scrollTop = editor.scrollHeight;
     }
-    frame = requestAnimationFrame(step);
+    tickTimer = setTimeout(step, 48);
   }
-  frame = requestAnimationFrame(step);
+  step();
 };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stop();
+});
+
+// Keep DOM focus in the search box so typing continues after arrow navigation.
+let active;
+function highlightOption(option) {
+  active?.setAttribute('aria-selected', 'false');
+  active = option;
+  if (!active) {
+    search.removeAttribute('aria-activedescendant');
+    return;
+  }
+  active.setAttribute('aria-selected', 'true');
+  search.setAttribute('aria-activedescendant', active.id);
+  active.scrollIntoView({ block: 'nearest' });
+}
+function accept(option) {
+  if (!option) return;
+  selectLanguage(option.dataset.id);
+  dialog.close();
+}
 function filter() {
   const query = search.value.trim().toLowerCase();
-  const buttons = [];
-  const exact = (item) => [item.name.toLowerCase(), item.id, ...item.aliases].includes(query);
-  const choices = query ? [...languages].sort((a, b) => Number(exact(b)) - Number(exact(a))) : languages;
-  for (const item of choices) {
-    if (![item.id, item.name, ...item.aliases].some((text) => text.toLowerCase().includes(query)))
-      continue;
-    const button = document.createElement('button');
-    button.textContent = item.name;
+  const options = [];
+  for (const item of languages) {
+    const terms = [item.id, item.name.toLowerCase(), ...item.aliases];
+    if (!terms.some((term) => term.includes(query))) continue;
+    const option = document.createElement('div');
+    option.id = 'lang-' + item.id;
+    option.dataset.id = item.id;
+    option.setAttribute('role', 'option');
+    option.textContent = item.name;
     const suffix = document.createElement('small');
     suffix.textContent = item.id;
-    button.append(suffix);
-    button.onclick = () => {
-      dialog.close();
-      selectLanguage(item.id);
-      editor.focus({ preventScroll: true });
-    };
-    buttons.push(button);
+    suffix.setAttribute('aria-hidden', 'true');
+    option.append(suffix);
+    if (terms.includes(query)) options.unshift(option);
+    else options.push(option);
   }
-  $('#list').replaceChildren(...(buttons.length ? buttons : ['No language found']));
-  $('#list').scrollTop = 0;
+  list.replaceChildren(...options);
+  list.scrollTop = 0;
+  $('#empty').textContent = options.length ? '' : 'No language found';
+  highlightOption(query ? list.firstElementChild : document.getElementById('lang-' + current));
+  if (!query && active) {
+    // Start on a whole row with context above and below the current language.
+    const height = active.getBoundingClientRect().height;
+    const above = Math.floor(list.clientHeight / height / 2);
+    list.scrollTop = Math.max(0, (options.indexOf(active) - above) * height);
+  }
 }
+list.onclick = (event) => accept(event.target.closest('[role=option]'));
 choose.onclick = () => {
   search.value = '';
-  filter();
+  // Native dialog restores the opener synchronously, including on touch browsers
+  // where clicking a button does not normally focus it.
+  choose.focus({ preventScroll: true });
+  document.documentElement.style.setProperty(
+    '--gutter',
+    window.innerWidth - document.documentElement.clientWidth + 'px',
+  );
   dialog.showModal();
+  filter();
 };
 $('#close').onclick = () => dialog.close();
 dialog.onclick = (event) => {
@@ -200,31 +270,55 @@ dialog.onclick = (event) => {
 };
 search.oninput = filter;
 search.onkeydown = (event) => {
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    dialog.close();
-    return;
-  }
-  const first = $('#list button');
-  if (event.key === 'Enter') first?.click();
-  if (event.key === 'ArrowDown') first?.focus();
+  if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return;
+  const key = event.key;
+  if (!['Escape', 'Enter', 'ArrowDown', 'ArrowUp'].includes(key)) return;
+  event.preventDefault();
+  if (key === 'Escape') return dialog.close();
+  if (key === 'Enter') return accept(active);
+  const down = key === 'ArrowDown';
+  const next = down ? active?.nextElementSibling : active?.previousElementSibling;
+  highlightOption(next ?? (down ? list.firstElementChild : list.lastElementChild));
+};
+$('.languages').onkeydown = (event) => {
+  if (mobile.matches) return;
+  const controls = [...tabs, choose];
+  const index = controls.indexOf(event.target);
+  if (index < 0) return;
+  const targets = {
+    ArrowLeft: (index + controls.length - 1) % controls.length,
+    ArrowRight: (index + 1) % controls.length,
+    Home: 0,
+    End: controls.length - 1,
+  };
+  if (!Object.hasOwn(targets, event.key)) return;
+  event.preventDefault();
+  controls[targets[event.key]].focus();
 };
 for (const tab of tabs) tab.onclick = () => selectLanguage(tab.dataset.id);
 $('#theme').onclick = () => {
   const dark = demo.classList.toggle('dark');
+  animate($('#theme svg'), [{ transform: 'rotate(-35deg) scale(.78)' }, { transform: 'none' }]);
   $('#theme use').setAttribute('href', dark ? '#sun' : '#moon');
   $('#theme').title = 'Switch to ' + (dark ? 'light' : 'dark') + ' code theme';
   $('#theme').setAttribute('aria-label', $('#theme').title);
   render();
 };
 for (const button of document.querySelectorAll('[data-copy]')) {
+  let resetIcon;
   button.onclick = async () => {
     const text =
       button.dataset.copy === 'install' ? $('.install code').textContent : (playing ?? editor.value);
     try {
       await navigator.clipboard.writeText(text);
       button.querySelector('use').setAttribute('href', '#check');
-      setTimeout(() => button.querySelector('use').setAttribute('href', '#copy'), 1600);
+      animate(button.querySelector('svg'), [
+        { transform: 'scale(.65)' },
+        { transform: 'scale(1.16)', offset: 0.65 },
+        { transform: 'none' },
+      ]);
+      clearTimeout(resetIcon);
+      resetIcon = setTimeout(() => button.querySelector('use').setAttribute('href', '#copy'), 1600);
       $('#message').textContent = 'Copied';
     } catch {
       if (button.dataset.copy === 'code') editor.select();
@@ -241,5 +335,10 @@ editor.oninput = () => {
 };
 editor.onscroll = sync;
 editor.readOnly = false;
-mobile.onchange = updateTabs;
-selectLanguage(current);
+mobile.onchange = () => {
+  const tabFocused = tabs.includes(document.activeElement);
+  updateTabs();
+  if (mobile.matches && tabFocused) choose.focus({ preventScroll: true });
+};
+updateTabs();
+render();

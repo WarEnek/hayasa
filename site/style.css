@@ -53,8 +53,40 @@ button:hover {
   color: #304fd4;
 }
 :focus-visible {
-  outline: 3px solid #506bf6;
-  outline-offset: 3px;
+  outline: 2px solid var(--accent, #3552cb);
+  outline-offset: 4px;
+  border-radius: 5px;
+}
+.skip {
+  position: fixed;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  padding: 10px 15px;
+  background: white;
+  transform: translateY(-155%);
+}
+.skip:focus {
+  transform: none;
+}
+:where(button, a, textarea) {
+  scroll-margin-block: 22px;
+}
+.bar button:focus-visible {
+  outline-offset: 1px;
+}
+.languages button:focus-visible {
+  outline: none;
+}
+.languages button:focus-visible::before {
+  content: '';
+  position: absolute;
+  inset: 9px -5px;
+  border-radius: 6px;
+  outline: 2px solid var(--accent);
+}
+#benchmarks:focus-visible {
+  outline-offset: -2px;
 }
 svg {
   height: 19px;
@@ -154,17 +186,10 @@ h1 {
   color: white;
   border-radius: 13px;
   box-shadow: 0 4px 8px #1e274413;
-  transition:
-    background 0.18s,
-    transform 0.18s;
 }
 .install:hover {
   background: #333548;
   color: white;
-  transform: translateY(-2px);
-}
-.install:active {
-  transform: translateY(0);
 }
 .install code {
   font: 500 16px var(--mono);
@@ -269,7 +294,7 @@ h1 {
   color: var(--muted);
   font-size: 14px;
   font-weight: 650;
-  min-height: 38px;
+  min-height: 42px;
 }
 .languages button {
   height: 60px;
@@ -303,7 +328,7 @@ h1 {
 }
 .tools button,
 #close {
-  min-width: 38px;
+  min-width: 42px;
   border-radius: 8px;
 }
 .tools button:hover,
@@ -362,7 +387,6 @@ textarea,
   height: 100%;
   overflow: auto;
   resize: none;
-  outline: none;
   border: 0;
   padding: 4px 24px 16px 0;
   background: transparent;
@@ -390,15 +414,27 @@ textarea::selection {
   background: #7091ff45;
   color: transparent;
 }
-.layer:focus-within:before {
-  position: absolute;
-  content: '';
-  width: 2px;
-  top: 0;
-  bottom: 0;
-  left: -12px;
-  background: var(--accent);
+/* The gutter, transparent input and painted text form a single editing surface. */
+textarea:focus {
+  outline: none;
 }
+.editor:focus-within::after {
+  content: '';
+  position: absolute;
+  inset: -5px 6px;
+  outline: 2px solid var(--accent);
+  border-radius: 10px;
+  pointer-events: none;
+}
+#preview,
+#lines {
+  /* Allow for the final empty line and native scrollbars on both axes. */
+  padding-bottom: calc(2lh + 16px);
+}
+#preview {
+  padding-right: 48px;
+}
+
 .info {
   padding: 12px 27px 17px;
   color: var(--muted);
@@ -501,7 +537,7 @@ dialog::backdrop {
   letter-spacing: -0.045em;
 }
 #close {
-  height: 38px;
+  height: 42px;
 }
 input {
   display: block;
@@ -514,26 +550,47 @@ input {
 }
 #list {
   height: min(50vh, 400px);
+  height: min(50dvh, 400px);
+  overscroll-behavior: contain;
   overflow: auto;
   padding: 4px;
 }
-#list button {
+html:has(dialog[open]) {
+  padding-right: var(--gutter, 0px);
+  overflow: hidden;
+}
+#list [role='option'] {
+  cursor: pointer;
+  scroll-margin-block: 4px;
+  gap: 10px;
+  overflow-wrap: anywhere;
   display: flex;
   justify-content: space-between;
   width: 100%;
   padding: 10px;
   border-radius: 6px;
 }
-#list button:hover,
-#list button:focus-visible {
+#list [role='option']:hover {
   background: var(--paper);
 }
+#list [aria-selected='true'] {
+  color: #273fa7;
+  background: #e2e9ff;
+  box-shadow: inset 3px 0 #3651c8;
+}
+#empty:not(:empty) {
+  position: absolute;
+  left: 28px;
+  top: 150px;
+  color: var(--sub);
+}
+
 #list small {
   color: var(--sub);
 }
 #message {
   position: fixed;
-  bottom: 25px;
+  bottom: max(18px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   background: var(--ink);
@@ -546,7 +603,66 @@ input {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
+  button,
+  nav a svg,
+  footer a svg,
+  #benchmarks a svg {
+    transition: transform 0.16s ease-out;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .languages button[aria-pressed='true']::after {
+    animation: reveal 0.2s ease-out;
+  }
+  dialog[open] {
+    animation: pop 0.18s ease-out;
+  }
+  dialog[open]::backdrop {
+    animation: fade 0.16s ease-out;
+  }
+  #message:not(:empty) {
+    animation: pop 0.16s ease-out;
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes reveal {
+    from {
+      transform: scaleX(0.16);
+      opacity: 0.4;
+    }
+  }
+  @keyframes pop {
+    from {
+      translate: 0 6px;
+      opacity: 0;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .install:hover:not(:active) {
+      transform: translateY(-2px);
+    }
+    a:hover svg {
+      transform: translate(2px, -2px);
+    }
+    .brand img {
+      transition: transform 0.18s ease-out;
+    }
+    .brand:hover img {
+      transform: translateX(2px) rotate(-7deg);
+    }
+    .fly {
+      transition: translate 0.36s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+    h1:hover .fly {
+      translate: 7px -6px;
+    }
+  }
   .strips i {
+    transition: scale 0.18s ease-out;
     animation: slide 0.65s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
   }
   .strips i:nth-child(2) {
@@ -558,14 +674,14 @@ input {
   .strips i:nth-child(4) {
     animation-delay: 0.21s;
   }
-  .strips i {
-    transition: scale 0.18s ease-out;
-  }
   .fly {
     animation: fly 0.85s cubic-bezier(0.22, 0.78, 0.22, 1) backwards;
   }
   .demo {
     animation: enter 0.65s 0.1s ease-out backwards;
+  }
+  .demo:focus-within {
+    animation: none;
   }
   @keyframes slide {
     from {
@@ -690,9 +806,6 @@ input {
     padding-right: 10px;
     font-size: 11px;
   }
-  .layer:focus-within:before {
-    left: -6px;
-  }
   .layer textarea,
   .layer pre,
   .layer code,
@@ -755,8 +868,28 @@ input {
     font-size: 12px;
     padding-right: 0;
   }
+  #preview {
+    padding-right: 24px;
+  }
+}
+/* Keep text and caret metrics identical when avoiding focus zoom on iOS. */
+@supports (-webkit-touch-callout: none) {
+  .layer textarea,
+  .layer pre,
+  .layer code,
+  #preview {
+    font-size: 16px;
+  }
 }
 @media (forced-colors: active) {
+  .editor:focus-within::after,
+  #list [aria-selected='true'] {
+    outline: 2px solid Highlight;
+  }
+  textarea::selection {
+    color: HighlightText;
+    background: Highlight;
+  }
   textarea {
     color: CanvasText;
   }

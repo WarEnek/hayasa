@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
   <meta name="description" content="Try Hayasa, a local syntax highlighter for 235 languages. Edit a snippet, stream it, and see how fast it renders in your browser.">
   <meta name="theme-color" content="#f1f4ff">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; form-action 'none'">
@@ -20,6 +20,7 @@
     <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
   </svg>
+  <a class="skip" href="#code">Skip to code editor</a>
   <header>
     <a class="brand" href="./"><img src="./mark.svg" width="29" height="29" alt="">Hayasa</a>
     <nav aria-label="Main">
@@ -45,7 +46,7 @@
           <button class="tab" data-id="python">Python</button>
           <button class="tab" data-id="rust">Rust</button>
           <button class="tab" data-id="sql">SQL</button>
-          <button class="choose" aria-haspopup="dialog" aria-label="Choose from all 235 languages"><span>More</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+          <button class="choose" aria-haspopup="dialog" aria-controls="picker" aria-label="Choose from all 235 languages"><span>More</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
         <div class="tools">
           <button id="stream" title="Play or finish the code stream"><svg viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg><span>Stream</span></button>
@@ -57,7 +58,7 @@
         <pre id="lines" aria-hidden="true"><!-- lines --></pre>
         <div class="layer">
           <div id="preview" aria-hidden="true"><!-- preview --></div>
-          <textarea aria-label="Edit code" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="16000" readonly><!-- input --></textarea>
+          <textarea id="code" aria-label="Edit code" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="16000" readonly><!-- input --></textarea>
         </div>
       </div>
       <div class="info">
@@ -66,9 +67,9 @@
       </div>
       <noscript>Enable JavaScript for the playground. The installation command and documentation work without it.</noscript>
     </section>
-    <section id="benchmarks">
+    <section id="benchmarks" tabindex="-1" aria-labelledby="bench-title">
       <div>
-        <h2>Time to first<br>highlight</h2>
+        <h2 id="bench-title">Time to first<br>highlight</h2>
         <p>From importing the library to returning the first JavaScript block as HTML. Median of seven fresh Node.js processes.</p>
         <a href="https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare">All 13 results and methodology <svg><use href="#arrow"/></svg></a>
       </div>
@@ -85,10 +86,11 @@
     <a href="https://github.com/WarEnek/hayasa/blob/main/LICENSE">MIT License</a>
     <a href="./notices.txt">Credits</a>
   </footer>
-  <dialog aria-labelledby="pick-title">
+  <dialog id="picker" aria-labelledby="pick-title">
     <div class="top"><h2 id="pick-title">Choose a language</h2><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
-    <input type="search" placeholder="Search 235 languages" aria-label="Search languages" autofocus>
-    <div id="list"></div>
+    <input type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="list" placeholder="Search 235 languages" aria-label="Search languages" autofocus>
+    <div id="list" role="listbox" aria-label="Languages" tabindex="-1"></div>
+    <div id="empty" role="status"></div>
   </dialog>
   <div id="message" role="status"></div>
 </body>
