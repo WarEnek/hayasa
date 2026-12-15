@@ -18,7 +18,9 @@ jobs:
   verify:
     name: Repeat all quality gates
     if: github.repository == 'WarEnek/hayasa' && github.ref == 'refs/heads/main' && vars.HAYASA_STAGE_ENABLED == 'true'
-    uses: ./.github/workflows/quality.yml
+    with:
+      upload_release: true
+    uses: $/.github/workflows/quality.yml
 
   stage:
     name: Stage the approved tarball
