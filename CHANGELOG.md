@@ -1,5 +1,10 @@
 # Changes
 
+## 0.2.1
+
+- Release Hayasa under MIT on npm. Include LICENSE and third-party notices in the package, demo and standalone distribution. The logo is excluded.
+- No changes to highlighting behavior.
+
 ## 0.2.0
 
 - Import a single language, the eight-language HTML renderer or all 235 languages and 97 aliases.

@@ -48,7 +48,7 @@ jobs:
           echo "$EXPECTED  hayasa.tgz" | sha256sum --check --strict
           tar -xOf hayasa.tgz package/package.json | jq -e '
             .name == "@warenek/hayasa" and
-            .license == "UNLICENSED" and
+            .license == "MIT" and
             .publishConfig.access == "public" and
             .publishConfig.registry == "https://registry.npmjs.org/" and
             (.version | test("^[0-9]+[.][0-9]+[.][0-9]+$"))'

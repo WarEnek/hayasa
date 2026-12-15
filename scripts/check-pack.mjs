@@ -8,7 +8,11 @@ import { dirname, join } from 'node:path';
 const temp = mkdtempSync(join(tmpdir(), 'hayasa-consumer-'));
 const metadata = JSON.parse(readFileSync('package.json', 'utf8'));
 assert.equal(metadata.name, '@warenek/hayasa');
-assert.equal(metadata.license, 'UNLICENSED');
+assert.equal(metadata.license, 'MIT');
+const license = readFileSync('LICENSE', 'utf8');
+assert.ok(license.startsWith('MIT License\n'));
+assert.ok(license.includes('Permission is hereby granted'));
+assert.ok(license.includes('THE SOFTWARE IS PROVIDED'));
 const notices = readFileSync('NOTICE.md', 'utf8');
 const themeLicense = readFileSync('node_modules/tm-themes/LICENSE', 'utf8').replaceAll('\r\n', '\n').trim();
 assert.ok(notices.includes(themeLicense), 'Missing tm-themes license');
@@ -44,9 +48,9 @@ try {
   assert.ok(archive.size <= 180000, 'Tarball exceeds 180 kB');
   const files = new Set(archive.files.map(file => file.path));
   for (const file of files) {
-    assert.match(file, /^(?:package\.json|README\.md|NOTICE\.md|SECURITY\.md|CHANGELOG\.md|dist\/(?:runtime\/(?:lang\/|presets\/)?|languages\/)?[a-z0-9_-]+\.(?:js|d\.ts)|dist\/(?:languages|palettes)\.json)$/);
+    assert.match(file, /^(?:package\.json|LICENSE|README\.md|NOTICE\.md|SECURITY\.md|CHANGELOG\.md|dist\/(?:runtime\/(?:lang\/|presets\/)?|languages\/)?[a-z0-9_-]+\.(?:js|d\.ts)|dist\/(?:languages|palettes)\.json)$/);
   }
-  for (const file of ['NOTICE.md', 'README.md', 'dist/worker.js', 'dist/index.d.ts', 'dist/eight.js', 'dist/runtime/core.js']) assert.ok(files.has(file), file);
+  for (const file of ['LICENSE', 'NOTICE.md', 'README.md', 'dist/worker.js', 'dist/index.d.ts', 'dist/eight.js', 'dist/runtime/core.js']) assert.ok(files.has(file), file);
   assert.equal(readFileSync('dist/eight.js', 'utf8'), readFileSync('artifacts/hayasa-eight.js', 'utf8'));
   const readme = readFileSync('README.md', 'utf8');
   assert.ok(readme.includes('npm install ./' + archive.filename), 'README installation command is stale');
@@ -74,6 +78,7 @@ try {
   writeFileSync(join(temp, 'package.json'), '{"private":true,"type":"module"}');
   npm(['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', './package.tgz'], temp);
   const installed = join(temp, 'node_modules/@warenek/hayasa');
+  assert.equal(readFileSync(join(installed, 'LICENSE'), 'utf8'), license);
   assert.equal(readFileSync(join(installed, 'NOTICE.md'), 'utf8'), notices);
   assert.equal(readFileSync(join(installed, 'README.md'), 'utf8'), readme);
   copyFileSync('examples/quickstart.mjs', join(temp, 'quickstart.mjs'));
@@ -85,6 +90,7 @@ try {
   copyFileSync('artifacts/hayasa-javascript.mjs', join(temp, 'hayasa-javascript.mjs'));
   copyFileSync('scripts/consumer.mjs', join(temp, 'consumer.mjs'));
   execFileSync(process.execPath, [join(temp, 'consumer.mjs')], { timeout: 60000, stdio: 'inherit' });
+  copyFileSync('LICENSE', 'artifacts/LICENSE');
   copyFileSync('NOTICE.md', 'artifacts/NOTICE.md');
   copyFileSync(path, 'artifacts/hayasa.tgz');
   writeFileSync('artifacts/hayasa.sha256', digest + '  hayasa.tgz\n');

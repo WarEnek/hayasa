@@ -1,6 +1,6 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Highlight 235 languages in JavaScript. Import one language or render code blocks, diffs and streaming text with zero runtime dependencies.",
   "homepage": "https://github.com/WarEnek/hayasa#readme",
   "bugs": {
@@ -16,7 +16,7 @@
     "typescript",
     "sugar-high"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -26,6 +26,7 @@
   ],
   "files": [
     "dist",
+    "LICENSE",
     "NOTICE.md",
     "CHANGELOG.md",
     "SECURITY.md"

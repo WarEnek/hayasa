@@ -110,4 +110,4 @@ Open `artifacts/hayasa-demo.html` in a browser. It works offline.
 
 Hayasa started with [Sugar High 2.8.0](https://github.com/huozhi/sugar-high/tree/6c6f512dd9118c1b6f613d02e8a7373b57c7dd1e/packages/sugar-high) by huozhi and contributors. The scanner, line handling and output formats have changed. GitHub Light and Dark are derived from Primer through tm-themes.
 
-The upstream MIT notices are in [NOTICE.md](../NOTICE.md). The Hayasa artwork is reserved to its owner.
+Hayasa code is licensed under [MIT](../LICENSE). The upstream MIT notices are in [NOTICE.md](../NOTICE.md). The Hayasa artwork is reserved to its owner.

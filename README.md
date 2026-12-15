@@ -15,7 +15,7 @@ npm install @warenek/hayasa
 You can also install the release archive locally.
 
 ```sh
-npm install ./warenek-hayasa-0.2.0.tgz
+npm install ./warenek-hayasa-0.2.1.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+. Save the example as `example.mjs` and run `node example.mjs`.
@@ -108,8 +108,8 @@ Uncached HTML rendering in Node 26.3.0, median of seven fresh processes per conf
 
 First JS includes setup. Both large builds ran the same 135 files. The full Hayasa build retained 4.6 MiB of JS heap after GC, compared with 18.8 MiB for Prism 1.30.0. Prism shipped smaller one- and eight-language bundles and won the shared warm pass. The Node HTML entry can cache style ranges in normal use.
 
-The 0.2.0 engine matches the dev.15 build used in the [benchmark](https://github.com/WarEnek/hayasa/tree/main/benchmarks/dev15). Checks cover 459 unit tests, all 235 language imports, 97 aliases, 11,750 generated cases and 12 stress runs up to 10 MiB. Lexical rules can differ from TextMate grammars.
+The 0.2.1 engine matches the dev.15 build used in the [benchmark](https://github.com/WarEnek/hayasa/tree/main/benchmarks/dev15). Checks cover 459 unit tests, all 235 language imports, 97 aliases, 11,750 generated cases and 12 stress runs up to 10 MiB. Lexical rules can differ from TextMate grammars.
 
 ## Credits
 
-Fork of [Sugar High](https://github.com/huozhi/sugar-high). GitHub colors come from Primer via tm-themes. Keep [third-party notices](NOTICE.md) with redistributed code and palettes. Other Hayasa code is proprietary. See [security](SECURITY.md) and [changes](CHANGELOG.md).
+Fork of [Sugar High](https://github.com/huozhi/sugar-high). GitHub colors come from Primer via tm-themes. Keep [third-party notices](NOTICE.md) with redistributed code and palettes. Hayasa is available under the [MIT License](LICENSE). The logo is excluded. See [security](SECURITY.md) and [changes](CHANGELOG.md).
