@@ -6,6 +6,7 @@ import { examples } from '../site/examples.js';
 import { renderHtml } from '../dist/eight.js';
 import { build } from 'esbuild';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -57,21 +58,20 @@ const page = template
       .map((_, i) => i + 1)
       .join('\n'),
   );
-assert.doesNotMatch(page, /<!--/);
+
 assert.equal(page.match(/<h1\b/g)?.length, 1);
 assert.ok(page.includes('rel="alternate" type="text/markdown" href="' + base + 'index.md"'));
 assert.ok(page.includes('href="./llms.txt"'));
 await docPages({ base, docs, dir });
 await articles({ measurements, base, docs, dir });
 await Promise.all([
-  write('index.html', page),
   ...Object.entries(docs).map(([name, text]) => write(name, text + '\n')),
   write('notices.txt', [license, notice, 'Manrope Latin (Fontsource 5.3.2)', font].join('\n')),
   write('.nojekyll', ''),
   write('CNAME', 'hayasa.warenek.com\n'),
   write('robots.txt', 'User-agent: *\nContent-Signal: search=yes, ai-input=yes\nAllow: /\nSitemap: ' + base + 'sitemap.xml\n'),
   write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(docs).filter(name => name.endsWith('.md')).map(name => name === 'index.md' ? '' : name.replace('.md', '.html')).map((path) => '<url><loc>' + base + path + '</loc></url>').join('') + '</urlset>'),
-  copyFile('.github/hayasa.svg', join(dir, 'hayasa.svg')),
+  copyFile('site/hayasa.svg', join(dir, 'hayasa.svg')),
   copyFile('site/cards/apple-touch-icon.png', join(dir, 'apple-touch-icon.png')),
   copyFile('site/mark.svg', join(dir, 'mark.svg')),
   copyFile('site/fonts/manrope.woff2', join(dir, 'manrope.woff2')),
@@ -91,24 +91,25 @@ await Promise.all([
     external: ['./catalog.js', './manrope.woff2'],
   }),
 ]);
-const files = [
-  'index.html',
-  'style.css',
-  'app.js',
-  'worker.js',
-  'mark.svg',
-  'hayasa.svg',
-  'manrope.woff2',
-  'catalog.js',
-  'notices.txt',
-  '.nojekyll',
-];
-const sizes = await Promise.all(
-  files.map(async (file) => {
-    const bytes = await readFile(join(dir, file));
-    return file.endsWith('.woff2') ? bytes.length : gzipSync(bytes).length;
-  }),
+const hash = async (name) => createHash('sha256').update(await read(join(dir, name))).digest('hex').slice(0, 10);
+const [appHash, mascotHash, styles] = await Promise.all([
+  hash('app.js'), hash('hayasa.svg'), read(join(dir, 'style.css')),
+]);
+const html = page
+  .replace('<!-- styles -->', () => styles)
+  .replace('<!-- appHash -->', appHash)
+  .replace('<!-- mascotHash -->', mascotHash);
+assert.doesNotMatch(html, /<!--/);
+await write('index.html', html);
+const initialFiles = ['index.html', 'app.js', 'mark.svg', 'hayasa.svg', 'manrope.woff2'];
+async function compressedSize(file) {
+  const bytes = await readFile(join(dir, file));
+  return file.endsWith('.woff2') ? bytes.length : gzipSync(bytes).length;
+}
+const [worker, catalog, ...initialSizes] = await Promise.all(
+  ['worker.js', 'catalog.js', ...initialFiles].map(compressedSize),
 );
-const initial = sizes.slice(0, 7).reduce((sum, size) => sum + size, 0);
-console.log('Initial compressed bytes', initial, 'optional catalog', sizes[7]);
-assert.ok(initial < 100 * 1024);
+const initial = initialSizes.reduce((sum, size) => sum + size, 0);
+console.log('Initial compressed bytes', initial, 'visible editor with worker', initial + worker, 'optional catalog', catalog);
+assert.ok(initial < 65 * 1024);
+assert.ok(initial + worker < 80 * 1024);

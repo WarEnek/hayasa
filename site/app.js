@@ -21,7 +21,7 @@ const drafts = new Map(Object.entries({ ...examples, ...more }));
 let current = 'typescript';
 let seq = 0;
 let timer, worker, playing, notification, tickTimer;
-let lineCount = 0;
+let lineCount = lines.textContent.split('\n').length;
 let queued = false;
 let busy = false;
 
@@ -89,18 +89,22 @@ function receive({ data }) {
   $('#time').textContent = data.ms < 0.01 ? '< 0.01 ms' : data.ms.toFixed(2) + ' ms';
   sync();
 }
-function send() {
-  queued = false;
+function prepareWorker() {
   if (!worker) {
     try {
       worker = new Worker('./worker.js', { type: 'module' });
     } catch {
-      return fallback();
+      return;
     }
     worker.onmessage = receive;
     worker.onerror = fallback;
     worker.onmessageerror = fallback;
   }
+  return worker;
+}
+function send() {
+  queued = false;
+  if (!prepareWorker()) return fallback();
   busy = true;
   worker.postMessage({
     seq,
@@ -199,6 +203,21 @@ document.addEventListener('visibilitychange', () => {
 
 // Keep DOM focus in the search box so typing continues after arrow navigation.
 let active;
+const optionsById = new Map();
+function languageOption(item) {
+  if (optionsById.has(item.id)) return optionsById.get(item.id);
+  const option = document.createElement('div');
+  option.id = 'lang-' + item.id;
+  option.dataset.id = item.id;
+  option.setAttribute('role', 'option');
+  option.textContent = item.name;
+  const suffix = document.createElement('small');
+  suffix.textContent = item.id;
+  suffix.setAttribute('aria-hidden', 'true');
+  option.append(suffix);
+  optionsById.set(item.id, option);
+  return option;
+}
 function highlightOption(option) {
   active?.setAttribute('aria-selected', 'false');
   active = option;
@@ -221,15 +240,7 @@ function filter() {
   for (const item of languages) {
     const terms = [item.id, item.name.toLowerCase(), ...item.aliases];
     if (!terms.some((term) => term.includes(query))) continue;
-    const option = document.createElement('div');
-    option.id = 'lang-' + item.id;
-    option.dataset.id = item.id;
-    option.setAttribute('role', 'option');
-    option.textContent = item.name;
-    const suffix = document.createElement('small');
-    suffix.textContent = item.id;
-    suffix.setAttribute('aria-hidden', 'true');
-    option.append(suffix);
+    const option = languageOption(item);
     if (terms.includes(query)) options.unshift(option);
     else options.push(option);
   }
@@ -346,4 +357,20 @@ mobile.onchange = () => {
   if (mobile.matches && tabFocused) choose.focus({ preventScroll: true });
 };
 updateTabs();
-render();
+// The build already highlighted the example. Only restored form values need a new preview.
+if (editor.value !== editor.defaultValue) {
+  drafts.set(current, editor.value);
+  render();
+}
+editor.addEventListener('focus', prepareWorker, { once: true });
+
+// Warm a visible editor after page load so the first paste need not wait for the network.
+window.addEventListener('load', () => {
+  if (worker || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    prepareWorker();
+  });
+  observer.observe(surface);
+}, { once: true });
