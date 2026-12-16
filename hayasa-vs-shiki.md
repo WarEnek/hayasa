@@ -14,4 +14,4 @@ Shiki uses TextMate grammars and themes. Hayasa uses its own lexical scanner der
 - [Full benchmark methodology and all 13 configurations](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md)
 - [Raw samples, versions and hardware](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/results.json)
 - [Benchmark adapters](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs)
-- [API guide](https://warenek.github.io/hayasa/api.md)
+- [API guide](https://hayasa.warenek.com/api.md)

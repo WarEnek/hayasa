@@ -2,14 +2,15 @@
 
 > Hayasa is a JavaScript library for syntax highlighting in 235 languages with zero runtime dependencies.
 
-Version 0.3.2 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://warenek.github.io/hayasa/)
+Version 0.3.2 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://hayasa.warenek.com/)
 
 ## Documentation
 
-- [Quick start](https://warenek.github.io/hayasa/index.md) — Install Hayasa, render a code block and compare cold starts.
-- [API guide](https://warenek.github.io/hayasa/api.md) — Choose an import, update previews, stream code and handle untrusted input.
-- [Language catalog](https://warenek.github.io/hayasa/languages.md) — Look up canonical module IDs and aliases.
-- [Runtime details](https://warenek.github.io/hayasa/runtime.md) — Check worker limits, caching and troubleshooting.
+- [Quick start](https://hayasa.warenek.com/index.md) — Install Hayasa, render a code block and compare cold starts.
+- [API guide](https://hayasa.warenek.com/api.md) — Choose an import, update previews, stream code and handle untrusted input.
+- [Language catalog](https://hayasa.warenek.com/languages.md) — Look up canonical module IDs and aliases.
+- [Agent integration guide](https://hayasa.warenek.com/agents.md) — Install the scoped package, integrate workers and streaming, and verify results.
+- [Runtime details](https://hayasa.warenek.com/runtime.md) — Check worker limits, caching and troubleshooting.
 
 ## Install
 
@@ -33,7 +34,7 @@ const html = renderHtml({
 
 ## Playground example
 
-The [playground](https://warenek.github.io/hayasa/) runs locally in the browser. Edit the TypeScript example or stream it in chunks.
+The [playground](https://hayasa.warenek.com/) runs locally in the browser. Edit the TypeScript example or stream it in chunks.
 
 ~~~ts
 type Point = { x: number; y: number }

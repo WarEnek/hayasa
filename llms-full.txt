@@ -2,14 +2,15 @@
 
 > Hayasa is a JavaScript library for syntax highlighting in 235 languages with zero runtime dependencies.
 
-Version 0.3.2 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://warenek.github.io/hayasa/)
+Version 0.3.2 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://hayasa.warenek.com/)
 
 ## Documentation
 
-- [Quick start](https://warenek.github.io/hayasa/index.md) — Install Hayasa, render a code block and compare cold starts.
-- [API guide](https://warenek.github.io/hayasa/api.md) — Choose an import, update previews, stream code and handle untrusted input.
-- [Language catalog](https://warenek.github.io/hayasa/languages.md) — Look up canonical module IDs and aliases.
-- [Runtime details](https://warenek.github.io/hayasa/runtime.md) — Check worker limits, caching and troubleshooting.
+- [Quick start](https://hayasa.warenek.com/index.md) — Install Hayasa, render a code block and compare cold starts.
+- [API guide](https://hayasa.warenek.com/api.md) — Choose an import, update previews, stream code and handle untrusted input.
+- [Language catalog](https://hayasa.warenek.com/languages.md) — Look up canonical module IDs and aliases.
+- [Agent integration guide](https://hayasa.warenek.com/agents.md) — Install the scoped package, integrate workers and streaming, and verify results.
+- [Runtime details](https://hayasa.warenek.com/runtime.md) — Check worker limits, caching and troubleshooting.
 
 ## Install
 
@@ -33,7 +34,7 @@ const html = renderHtml({
 
 ## Playground example
 
-The [playground](https://warenek.github.io/hayasa/) runs locally in the browser. Edit the TypeScript example or stream it in chunks.
+The [playground](https://hayasa.warenek.com/) runs locally in the browser. Edit the TypeScript example or stream it in chunks.
 
 ~~~ts
 type Point = { x: number; y: number }
@@ -239,7 +240,7 @@ const result = await session.tokenize(input, { key: 'editor', priority: 1 })
 session.dispose()
 ```
 
-The Vite example assumes a HighlightInput named input. See the [complete example](https://warenek.github.io/hayasa/api.md#highlight-user-input-in-a-worker). A session runs one job at a time with the same limits as the guard. Higher priority runs first among waiting jobs. Equal priorities are FIFO. A new request with the same key cancels its predecessor. Active cancellation terminates the worker and discards its cache. Pass an AbortSignal via the signal option for explicit cancellation. Defaults are 32 waiting jobs and 15 seconds idle time. Set maxQueue and idleMs to suit the view. The worker keeps a single incremental highlighter for the last language and theme.
+The Vite example assumes a HighlightInput named input. See the [complete example](https://hayasa.warenek.com/api.md#highlight-user-input-in-a-worker). A session runs one job at a time with the same limits as the guard. Higher priority runs first among waiting jobs. Equal priorities are FIFO. A new request with the same key cancels its predecessor. Active cancellation terminates the worker and discards its cache. Pass an AbortSignal via the signal option for explicit cancellation. Defaults are 32 waiting jobs and 15 seconds idle time. Set maxQueue and idleMs to suit the view. The worker keeps a single incremental highlighter for the last language and theme.
 
 ---
 
@@ -487,6 +488,95 @@ The Vite example assumes a HighlightInput named input. See the [complete example
 
 ---
 
+# Using Hayasa in an application
+
+Hayasa is the JavaScript syntax-highlighting package named @warenek/hayasa on npm. The unscoped hayasa package is a different project. Install the scoped package.
+
+## Install and choose an entry
+
+~~~sh
+npm install @warenek/hayasa
+~~~
+
+Use a modern ESM bundler or Node.js 22.12+. For HTML output, import renderHtml from @warenek/hayasa/html. If the application needs one language, import from @warenek/hayasa/languages/<canonical-id>. Use @warenek/hayasa/eight for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. Use the full entry for a language chosen by a Markdown code fence.
+
+Resolve language aliases with codeLanguage from @warenek/hayasa/catalog. An alias such as ts is valid as a language argument. Module import paths require a canonical ID such as typescript. See the [language catalog](https://hayasa.warenek.com/languages.md).
+
+## Render trusted source
+
+~~~js
+import { renderHtml } from '@warenek/hayasa/html'
+
+const html = renderHtml({
+  content: 'const total = items.length',
+  language: 'js',
+  theme: 'dark'
+})
+~~~
+
+The result is a pre/code block with escaped source text and inline colors. Themes are light and dark. Unknown languages fall back to plain text. Preserve the source exactly, including trailing blank lines. Use overflow handling in the consuming UI.
+
+Only insert HTML returned by the renderer. Escape any separately appended labels, source fragments or user input. The synchronous API has no hard CPU or memory limit.
+
+## Process user input in a worker
+
+This Vite example creates one reusable session for a view.
+
+~~~js
+import { createWorkerSession } from '@warenek/hayasa/session'
+import HayasaWorker from '@warenek/hayasa/worker?worker'
+
+const session = createWorkerSession(() => new HayasaWorker())
+const input = { content: 'print(42)', language: 'python', theme: 'light' }
+try {
+  const result = await session.tokenize(input, { key: 'preview' })
+  if (result.status === 'highlighted') console.log(result.packet.runs)
+  else console.log(input.content)
+} finally {
+  session.dispose()
+}
+~~~
+
+The ?worker import is a Vite feature. For another bundler, construct its worker URL using the bundler's documented mechanism. In a mounted UI, keep the session alive while the view exists and dispose it on unmount. Reusing a request key cancels the previous request for that key. Render fallbacks with textContent.
+
+For a single bounded request, use @warenek/hayasa/guard. See [worker limits and packet decoding](https://hayasa.warenek.com/runtime.md). Pair a returned packet with the exact source revision that created it.
+
+## Stream code blocks
+
+~~~js
+import { createStreamScheduler, streamingSource } from '@warenek/hayasa/stream'
+import StreamWorker from '@warenek/hayasa/stream-worker?worker'
+
+const scheduler = createStreamScheduler(() => new StreamWorker())
+const key = Symbol()
+function update(content, language, open, paint) {
+  const source = open ? streamingSource(content, language) : content
+  if (!source) return
+  return scheduler.request(key, { content: source, language, theme: 'dark' }, paint)
+}
+~~~
+
+Use one key for each block. Cancel obsolete work when a view disappears. Render the unfinished tail and empty results as text. TypeScript, Python and JSON stream up to 1,048,576 UTF-16 units. SQL streams up to 4096. Final requests have a 30-second timeout and no size cap. Use a guard for untrusted input.
+
+## Integrate diffs
+
+For @pierre/diffs@1.4.2, alias shiki, shiki/wasm and @shikijs/transformers to @warenek/hayasa/pierre. Supply both themes. Test the integration against the installed diff-library version. This adapter targets a specific integration surface.
+
+## Verify the integration
+
+- Verify that the installed dependency is @warenek/hayasa, then inspect the built bundle for unwanted highlighter implementations.
+- Compare source text before and after rendering. Include empty input, unsupported language IDs, Unicode, HTML-like text, multiline strings and trailing blank lines.
+- Test the actual required language constructs in both light and dark themes.
+- For chat UIs, replay the same stream chunks and verify cancellation, fallback rendering and the final highlighted block.
+- Measure startup, main-thread time and loaded JavaScript separately. State whether imports, caches and DOM paint are included.
+- Hayasa uses lexical rules derived from Sugar High. Do not assume universal TextMate or Shiki color parity.
+
+## Documentation and attribution
+
+Use the [API guide](https://hayasa.warenek.com/api.md), [runtime details](https://hayasa.warenek.com/runtime.md) and [documentation index](https://hayasa.warenek.com/llms.txt). Keep LICENSE and NOTICE.md with redistributed code and palettes. The logo is excluded from the software license.
+
+---
+
 # Hayasa vs Shiki
 
 Compare syntax highlighting on the same eight real source files. Results are medians of seven fresh Node.js processes, recorded with Hayasa 0.2.2. They are historical measurements, not new measurements of the current release.
@@ -503,7 +593,7 @@ Shiki uses TextMate grammars and themes. Hayasa uses its own lexical scanner der
 - [Full benchmark methodology and all 13 configurations](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md)
 - [Raw samples, versions and hardware](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/results.json)
 - [Benchmark adapters](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs)
-- [API guide](https://warenek.github.io/hayasa/api.md)
+- [API guide](https://hayasa.warenek.com/api.md)
 
 ---
 
@@ -523,7 +613,7 @@ Hayasa includes HTML, token ranges, workers and streaming APIs. Check your requi
 - [Full benchmark methodology and all 13 configurations](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md)
 - [Raw samples, versions and hardware](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/results.json)
 - [Benchmark adapters](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs)
-- [API guide](https://warenek.github.io/hayasa/api.md)
+- [API guide](https://hayasa.warenek.com/api.md)
 
 ---
 
@@ -543,7 +633,7 @@ Hayasa includes HTML, token ranges, workers and streaming APIs. Check your requi
 - [Full benchmark methodology and all 13 configurations](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md)
 - [Raw samples, versions and hardware](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/results.json)
 - [Benchmark adapters](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs)
-- [API guide](https://warenek.github.io/hayasa/api.md)
+- [API guide](https://hayasa.warenek.com/api.md)
 
 ---
 
@@ -563,7 +653,7 @@ Speed Highlight retained less memory in this run. Hayasa reached the first block
 - [Full benchmark methodology and all 13 configurations](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md)
 - [Raw samples, versions and hardware](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/results.json)
 - [Benchmark adapters](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs)
-- [API guide](https://warenek.github.io/hayasa/api.md)
+- [API guide](https://hayasa.warenek.com/api.md)
 
 ---
 
@@ -602,8 +692,8 @@ Color and token-class comparison found zero differences across the eight tested 
 
 Compare startup, repeat rendering, memory and real chat behavior. Each page states the tested version and workload.
 
-- [Hayasa vs Shiki](https://warenek.github.io/hayasa/hayasa-vs-shiki.md)
-- [Hayasa vs Prism](https://warenek.github.io/hayasa/hayasa-vs-prism.md)
-- [Hayasa vs Highlight.js](https://warenek.github.io/hayasa/hayasa-vs-highlight-js.md)
-- [Hayasa vs Speed Highlight](https://warenek.github.io/hayasa/hayasa-vs-speed-highlight.md)
-- [Replacing Shiki with Hayasa in the Ardor chat](https://warenek.github.io/hayasa/ardor-chat.md)
+- [Hayasa vs Shiki](https://hayasa.warenek.com/hayasa-vs-shiki.md)
+- [Hayasa vs Prism](https://hayasa.warenek.com/hayasa-vs-prism.md)
+- [Hayasa vs Highlight.js](https://hayasa.warenek.com/hayasa-vs-highlight-js.md)
+- [Hayasa vs Speed Highlight](https://hayasa.warenek.com/hayasa-vs-speed-highlight.md)
+- [Replacing Shiki with Hayasa in the Ardor chat](https://hayasa.warenek.com/ardor-chat.md)
