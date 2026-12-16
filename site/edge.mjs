@@ -2,7 +2,8 @@
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    const path = url.pathname;
+    // Some clients append .md to the full URL, including the HTML extension.
+    const path = url.pathname.replace(/\.html\.md$/, '.md');
     const page = path === '/' || /^\/[\w-]+\.html$/.test(path);
     const direct = /^\/[\w-]+\.md$/.test(path);
     if ((!page && !direct) || !['GET', 'HEAD'].includes(request.method)) return fetch(request);

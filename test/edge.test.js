@@ -9,6 +9,7 @@ it.each([
   ['/api.html', 'text/html, text/markdown;q=0.3', '/api.html'],
   ['/api.html', 'text/markdown;q=0, */*', '/api.html'],
   ['/agents.html', 'text/markdown, text/html;q=0.2', '/agents.md'],
+  ['/docs.html.md', '*/*', '/docs.md'],
   ['/docs.md', 'text/html', '/docs.md'],
   ['/app.js', 'text/markdown', '/app.js'],
 ])('serves %s with %s as %s', async (path, accept, expected) => {
