@@ -1,10 +1,10 @@
+import { metadata } from './metadata.mjs';
 import { marked } from 'marked';
 import { writeFile } from 'node:fs/promises';
 
 export async function docPages({ base, docs, dir }) {
   for (const slug of ['docs', 'api', 'languages', 'runtime', 'agents']) {
     const source = docs[slug + '.md'];
-    const title = slug === 'api' ? 'Hayasa API guide' : source.split('\n')[0].slice(2);
     // Only render repository-owned Markdown at build time.
     const body = marked.parse(source)
       .replaceAll('<table>', '<div class="data"><table>')
@@ -18,11 +18,8 @@ export async function docPages({ base, docs, dir }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title>
-<link rel="canonical" href="${base}${slug}.html">
-<link rel="alternate" type="text/markdown" href="${base}${slug}.md">
+${await metadata(base, dir, slug)}
 <link rel="stylesheet" href="./style.css">
-<link rel="icon" href="./mark.svg">
 </head>
 <body>
 <header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header>

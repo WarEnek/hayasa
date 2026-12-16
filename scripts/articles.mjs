@@ -1,3 +1,4 @@
+import { metadata } from './metadata.mjs';
 import { writeFile } from 'node:fs/promises';
 
 const escape = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -70,7 +71,7 @@ export async function articles({ measurements, base, docs, dir }) {
       return '<div class="data"><table><thead><tr>' + block.headers.map((cell) => '<th scope="col">' + escape(cell) + '</th>').join('') + '</tr></thead><tbody>' + block.rows.map((row) => '<tr>' + row.map((cell, i) => '<' + (i ? 'td' : 'th scope="row"') + '>' + escape(cell) + '</' + (i ? 'td' : 'th') + '>').join('') + '</tr>').join('') + '</tbody></table></div>';
     }).join('\n');
     docs[slug + '.md'] = markdown;
-    await writeFile(dir + '/' + slug + '.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="' + escape(page.blocks[0].text) + '"><title>' + escape(page.title) + '</title><link rel="canonical" href="' + base + slug + '.html"><link rel="alternate" type="text/markdown" href="' + base + slug + '.md"><link rel="stylesheet" href="./style.css"><body><header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header><main class="article"><h1>' + escape(page.title) + '</h1>' + html + '</main><footer><a href="./">Playground</a><a href="./llms.txt">Documentation index</a><a href="./' + slug + '.md">Markdown</a></footer></body></html>');
+    await writeFile(dir + '/' + slug + '.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + await metadata(base, dir, slug) + '<link rel="stylesheet" href="./style.css"></head><body><header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header><main class="article"><h1>' + escape(page.title) + '</h1>' + html + '</main><footer><a href="./">Playground</a><a href="./llms.txt">Documentation index</a><a href="./' + slug + '.md">Markdown</a></footer></body></html>');
   }
   docs['llms.txt'] += '\n\n## Comparisons and case study\n\n' + Object.entries(pages).map(([slug, page]) => '- [' + page.title + '](' + base + slug + '.md)').join('\n');
   docs['llms-full.txt'] += '\n\n---\n\n' + Object.keys(pages).map((slug) => docs[slug + '.md']).join('\n\n---\n\n');
