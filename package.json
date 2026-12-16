@@ -1,8 +1,8 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Highlight 235 languages in JavaScript. Import one language or render code blocks, diffs and streaming text with zero runtime dependencies.",
-  "homepage": "https://github.com/WarEnek/hayasa#readme",
+  "homepage": "https://warenek.github.io/hayasa/",
   "bugs": {
     "url": "https://github.com/WarEnek/hayasa/issues"
   },
@@ -14,7 +14,14 @@
     "web-worker",
     "code-blocks",
     "typescript",
-    "sugar-high"
+    "sugar-high",
+    "javascript",
+    "prismjs",
+    "shiki",
+    "highlight.js",
+    "streaming",
+    "syntax",
+    "code-highlighting"
   ],
   "license": "MIT",
   "engines": {

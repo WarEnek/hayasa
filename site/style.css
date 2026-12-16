@@ -927,3 +927,34 @@ html:has(dialog[open]) {
     visibility: hidden;
   }
 }
+
+.article {
+  width: min(90%, 900px);
+  margin: 60px auto 90px;
+}
+.article h1 {
+  width: auto;
+  font-size: clamp(36px, 6vw, 68px);
+  letter-spacing: -.055em;
+  margin-bottom: 36px;
+}
+.article p, .article li {
+  margin-block: 20px;
+  line-height: 1.65;
+}
+.article a {
+  color: #3651c8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.article .data {
+  overflow-x: auto;
+  margin-block: 32px;
+}
+.article table {
+  min-width: 550px;
+  font-size: 14px;
+}
+.article th:first-child, .article td:first-child {
+  text-align: left;
+}

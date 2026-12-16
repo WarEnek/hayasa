@@ -1,3 +1,4 @@
+import { articles } from './articles.mjs';
 import { siteDocs } from './site-docs.mjs';
 import { examples } from '../site/examples.js';
 import { renderHtml } from '../dist/eight.js';
@@ -58,6 +59,7 @@ assert.equal(page.match(/<h1\b/g)?.length, 1);
 assert.ok(page.includes('rel="alternate" type="text/markdown" href="' + base + 'index.md"'));
 assert.ok(page.includes('href="./llms.txt"'));
 await mkdir(dir, { recursive: true });
+await articles({ measurements, base, docs, dir });
 await Promise.all([
   write('index.html', page),
   ...Object.entries(docs).map(([name, text]) => write(name, text + '\n')),

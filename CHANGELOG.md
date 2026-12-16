@@ -1,5 +1,12 @@
 # Changes
 
+## 0.3.2
+
+- Publish static comparison pages and the Ardor chat case study with Markdown alternatives.
+- Add the playground homepage and discovery keywords to npm metadata.
+- Preserve the 0.3.1 highlighting runtime.
+
+
 ## 0.3.1
 
 - Correct TypeScript nullish operators, property access and arrow-function bindings.
