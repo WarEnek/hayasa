@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hayasa runtime — Workers, caching and limits</title>
-<link rel="canonical" href="https://hayasa.warenek.com/runtime.html">
+<link rel="canonical" href="https://hayasa.warenek.com/runtime">
 <link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/runtime.md">
 <link rel="icon" href="./mark.svg">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Hayasa">
 <meta property="og:locale" content="en_US">
-<meta property="og:url" content="https://hayasa.warenek.com/runtime.html">
+<meta property="og:url" content="https://hayasa.warenek.com/runtime">
 <meta property="og:title" content="Hayasa runtime — Workers, caching and limits">
 <meta property="og:description" content="Learn how Hayasa handles repeated calls, worker sessions and cancellation. Troubleshoot browser rendering and memory use.">
 <meta property="og:image" content="https://hayasa.warenek.com/share-runtime.png?v=74be06445b">
@@ -28,13 +28,13 @@
 <meta name="twitter:description" content="Learn how Hayasa handles repeated calls, worker sessions and cancellation. Troubleshoot browser rendering and memory use.">
 <meta name="twitter:image" content="https://hayasa.warenek.com/share-runtime.png?v=74be06445b">
 <meta name="twitter:image:alt" content="Hayasa Runtime guide — Workers · Caching · Limits">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Hayasa runtime — Workers, caching and limits","headline":"Hayasa runtime — Workers, caching and limits","description":"Learn how Hayasa handles repeated calls, worker sessions and cancellation. Troubleshoot browser rendering and memory use.","url":"https://hayasa.warenek.com/runtime.html","image":"https://hayasa.warenek.com/share-runtime.png?v=74be06445b","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Hayasa runtime — Workers, caching and limits","headline":"Hayasa runtime — Workers, caching and limits","description":"Learn how Hayasa handles repeated calls, worker sessions and cancellation. Troubleshoot browser rendering and memory use.","url":"https://hayasa.warenek.com/runtime","image":"https://hayasa.warenek.com/share-runtime.png?v=74be06445b","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script>
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header>
+<header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons">Comparisons</a><a href="./docs">Docs</a></nav></header>
 <main class="article manual">
-<nav aria-label="Documentation"><a href="./docs.html">Start here</a><a href="./api.html">API</a><a href="./languages.html">Languages</a><a href="./runtime.html">Runtime</a><a href="./agents.html">Agents</a></nav>
+<nav aria-label="Documentation"><a href="./docs">Start here</a><a href="./api">API</a><a href="./languages">Languages</a><a href="./runtime">Runtime</a><a href="./agents">Agents</a></nav>
 <!--email_off--><h1>Runtime details</h1>
 <h2 id="repeated-calls-in-node">Repeated calls in Node</h2>
 <p>When Node resolves the <code>module-sync</code> condition, the HTML entry loads the general engine on demand. It retains at most 32 numeric style plans with a combined array payload of 128 KiB, plus keys and map overhead. Inputs of 32 through 32,768 UTF-16 units use a SHA-256 digest of the UTF-16LE text, language and theme as a lookup key. Source and HTML strings are never stored in the map. Each call escapes its own input. The cache is shared across calls within a module instance. Browser builds and single-language entries do not use this cache. Within a single generated file the Node renderer can also reuse ranges across independent, equal-width blocks that differ only in decimal digits. Ambiguous block boundaries fall back to the normal scanner.</p>
@@ -59,7 +59,7 @@ const result = await session.tokenize(input, { key: &#39;editor&#39;, priority: 
 // Render the source as text if result.status === &#39;plain&#39;.
 session.dispose()
 </code></pre>
-<p>The Vite example assumes a HighlightInput named input. See the <a href="./api.html#highlight-user-input-in-a-worker">complete example</a>. A session runs one job at a time with the same limits as the guard. Higher priority runs first among waiting jobs. Equal priorities are FIFO. A new request with the same key cancels its predecessor. Active cancellation terminates the worker and discards its cache. Pass an AbortSignal via the signal option for explicit cancellation. Defaults are 32 waiting jobs and 15 seconds idle time. Set maxQueue and idleMs to suit the view. The worker keeps a single incremental highlighter for the last language and theme.</p>
+<p>The Vite example assumes a HighlightInput named input. See the <a href="./api#highlight-user-input-in-a-worker">complete example</a>. A session runs one job at a time with the same limits as the guard. Higher priority runs first among waiting jobs. Equal priorities are FIFO. A new request with the same key cancels its predecessor. Active cancellation terminates the worker and discards its cache. Pass an AbortSignal via the signal option for explicit cancellation. Defaults are 32 waiting jobs and 15 seconds idle time. Set maxQueue and idleMs to suit the view. The worker keeps a single incremental highlighter for the last language and theme.</p>
 <!--/email_off-->
 </main>
 <footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./runtime.md">Markdown</a></footer>

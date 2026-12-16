@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hayasa integration guide for AI coding agents</title>
-<link rel="canonical" href="https://hayasa.warenek.com/agents.html">
+<link rel="canonical" href="https://hayasa.warenek.com/agents">
 <link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/agents.md">
 <link rel="icon" href="./mark.svg">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Hayasa">
 <meta property="og:locale" content="en_US">
-<meta property="og:url" content="https://hayasa.warenek.com/agents.html">
+<meta property="og:url" content="https://hayasa.warenek.com/agents">
 <meta property="og:title" content="Hayasa integration guide for AI coding agents">
 <meta property="og:description" content="Give a coding assistant instructions for integrating @warenek/hayasa, handling untrusted input, streaming code and testing the results.">
 <meta property="og:image" content="https://hayasa.warenek.com/share-agents.png?v=c841e207bb">
@@ -28,20 +28,20 @@
 <meta name="twitter:description" content="Give a coding assistant instructions for integrating @warenek/hayasa, handling untrusted input, streaming code and testing the results.">
 <meta name="twitter:image" content="https://hayasa.warenek.com/share-agents.png?v=c841e207bb">
 <meta name="twitter:image:alt" content="Hayasa Guide for AI agents — Integration · Streaming · Verification">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Hayasa integration guide for AI coding agents","headline":"Hayasa integration guide for AI coding agents","description":"Give a coding assistant instructions for integrating @warenek/hayasa, handling untrusted input, streaming code and testing the results.","url":"https://hayasa.warenek.com/agents.html","image":"https://hayasa.warenek.com/share-agents.png?v=c841e207bb","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Hayasa integration guide for AI coding agents","headline":"Hayasa integration guide for AI coding agents","description":"Give a coding assistant instructions for integrating @warenek/hayasa, handling untrusted input, streaming code and testing the results.","url":"https://hayasa.warenek.com/agents","image":"https://hayasa.warenek.com/share-agents.png?v=c841e207bb","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script>
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header>
+<header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons">Comparisons</a><a href="./docs">Docs</a></nav></header>
 <main class="article manual">
-<nav aria-label="Documentation"><a href="./docs.html">Start here</a><a href="./api.html">API</a><a href="./languages.html">Languages</a><a href="./runtime.html">Runtime</a><a href="./agents.html">Agents</a></nav>
+<nav aria-label="Documentation"><a href="./docs">Start here</a><a href="./api">API</a><a href="./languages">Languages</a><a href="./runtime">Runtime</a><a href="./agents">Agents</a></nav>
 <!--email_off--><h1>Using Hayasa in an application</h1>
 <p>Hayasa is the JavaScript syntax-highlighting package named @warenek/hayasa on npm. The unscoped hayasa package is a different project. Install the scoped package.</p>
 <h2 id="install-and-choose-an-entry">Install and choose an entry</h2>
 <pre><code class="language-sh">npm install @warenek/hayasa
 </code></pre>
 <p>Use a modern ESM bundler or Node.js 22.12+. For HTML output, import renderHtml from @warenek/hayasa/html. If the application needs one language, import from <code>@warenek/hayasa/languages/&lt;canonical-id&gt;</code>. Use @warenek/hayasa/eight for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. Use the full entry for a language chosen by a Markdown code fence.</p>
-<p>Resolve language aliases with codeLanguage from @warenek/hayasa/catalog. An alias such as ts is valid as a language argument. Module import paths require a canonical ID such as typescript. See the <a href="./languages.html">language catalog</a>.</p>
+<p>Resolve language aliases with codeLanguage from @warenek/hayasa/catalog. An alias such as ts is valid as a language argument. Module import paths require a canonical ID such as typescript. See the <a href="./languages">language catalog</a>.</p>
 <h2 id="render-trusted-source">Render trusted source</h2>
 <pre><code class="language-js">import { renderHtml } from &#39;@warenek/hayasa/html&#39;
 
@@ -69,7 +69,7 @@ try {
 }
 </code></pre>
 <p>The ?worker import is a Vite feature. For another bundler, construct its worker URL using the bundler&#39;s documented mechanism. In a mounted UI, keep the session alive while the view exists and dispose it on unmount. Reusing a request key cancels the previous request for that key. Render fallbacks with textContent.</p>
-<p>For a single bounded request, use @warenek/hayasa/guard. See <a href="./runtime.html">worker limits and packet decoding</a>. Pair a returned packet with the exact source revision that created it.</p>
+<p>For a single bounded request, use @warenek/hayasa/guard. See <a href="./runtime">worker limits and packet decoding</a>. Pair a returned packet with the exact source revision that created it.</p>
 <h2 id="stream-code-blocks">Stream code blocks</h2>
 <pre><code class="language-js">import { createStreamScheduler, streamingSource } from &#39;@warenek/hayasa/stream&#39;
 import StreamWorker from &#39;@warenek/hayasa/stream-worker?worker&#39;
@@ -95,7 +95,7 @@ function update(content, language, open, paint) {
 <li>Hayasa uses lexical rules derived from Sugar High. Do not assume universal TextMate or Shiki color parity.</li>
 </ul>
 <h2 id="documentation-and-attribution">Documentation and attribution</h2>
-<p>Use the <a href="./api.html">API guide</a>, <a href="./runtime.html">runtime details</a> and <a href="https://hayasa.warenek.com/llms.txt">documentation index</a>. Keep LICENSE and NOTICE.md with redistributed code and palettes. The logo is excluded from the software license.</p>
+<p>Use the <a href="./api">API guide</a>, <a href="./runtime">runtime details</a> and <a href="https://hayasa.warenek.com/llms.txt">documentation index</a>. Keep LICENSE and NOTICE.md with redistributed code and palettes. The logo is excluded from the software license.</p>
 <!--/email_off-->
 </main>
 <footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./agents.md">Markdown</a></footer>
