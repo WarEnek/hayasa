@@ -36,13 +36,15 @@
 <main class="article manual">
 <nav aria-label="Documentation"><a href="./docs.html">Start here</a><a href="./api.html">API</a><a href="./languages.html">Languages</a><a href="./runtime.html">Runtime</a><a href="./agents.html">Agents</a></nav>
 <!--email_off--><h1>Hayasa</h1>
-<p>Syntax highlighting for 235 languages and 97 aliases. No runtime dependencies.</p>
-<p>If you only show SQL, import SQL. If you build a chat or a Markdown viewer, let the code fence pick the language. For an editor, keep the source string and ask Hayasa which ranges to color.</p>
+<p>Hayasa highlights <strong>235 languages</strong> in browsers and Node.js with <strong>zero runtime dependencies</strong>. Import just SQL or let a Markdown fence choose from the full catalog with 97 aliases.</p>
+<ul>
+<li>Render escaped HTML with light and dark GitHub colors.</li>
+<li>Stream code in a chat and reuse completed lines during edits.</li>
+<li>Send compact color ranges from a worker for editors and diffs.</li>
+</ul>
+<p><strong>LLM friendly.</strong> Give your coding assistant the <a href="./agents.html">agent guide</a> or attach <a href="https://hayasa.warenek.com/llms-full.txt">llms-full.txt</a>. Browse individual guides in <a href="https://hayasa.warenek.com/llms.txt">llms.txt</a>.</p>
 <h2 id="install">Install</h2>
 <pre><code class="language-sh">npm install @warenek/hayasa
-</code></pre>
-<p>You can also install the release archive locally.</p>
-<pre><code class="language-sh">npm install ./warenek-hayasa-0.3.2.tgz
 </code></pre>
 <p>Use a modern ESM bundler or Node.js 22.12+. Save the example as <code>example.mjs</code> and run <code>node example.mjs</code>.</p>
 <pre><code class="language-js">import { highlightSyntax } from &#39;@warenek/hayasa/languages/sql&#39;
@@ -114,7 +116,7 @@ preview.reset()
 </code></pre>
 <p>Pass the full current text on each update. Hayasa reuses safe completed lines in JavaScript, TypeScript, Python and SQL. It rescans ambiguous input. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.</p>
 <h2 id="stream-code-blocks">Stream code blocks</h2>
-<p>Use one key per block.</p>
+<p>In Vite, use one key per block.</p>
 <pre><code class="language-js">import { createStreamScheduler, streamingSource } from &#39;@warenek/hayasa/stream&#39;
 import StreamWorker from &#39;@warenek/hayasa/stream-worker?worker&#39;
 
@@ -189,6 +191,38 @@ try {
 <p>Medians of seven processes per renderer. The warm ranking changed in a longer check. Speed Highlight kept the smallest Node heap.</p>
 <p><a href="https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare">All 13 configurations and follow-up runs</a></p>
 <p>Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.</p>
+<h2 id="streaming-in-a-chat">Streaming in a chat</h2>
+<p>In a separate Chrome test, the chat received a 690-line TypeScript file in 40 updates. Shiki 4.3.0 waited for the closing fence. The Hayasa integration kept completed rows on screen and updated the rest.</p>
+<div class="data"><table>
+<thead>
+<tr>
+<th>Median of three runs</th>
+<th align="right">Shiki integration</th>
+<th align="right">Hayasa integration</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Updates with highlighting</td>
+<td align="right">0 / 40</td>
+<td align="right"><strong>39 / 40</strong></td>
+</tr>
+<tr>
+<td>Main thread busy time</td>
+<td align="right">350.27 ms</td>
+<td align="right"><strong>312.17 ms</strong></td>
+</tr>
+<tr>
+<td>Time from closing fence to highlighted DOM</td>
+<td align="right">802.2 ms</td>
+<td align="right"><strong>8.4 ms</strong></td>
+</tr>
+<tr>
+<td>Retained worker heap</td>
+<td align="right">2.77 MiB</td>
+<td align="right"><strong>1.05 MiB</strong></td>
+</tr>
+</tbody></table></div>
+<p>On a shorter response the main thread times were effectively tied. <a href="https://github.com/WarEnek/hayasa/blob/main/benchmarks/streaming/README.md">Streaming measurements and limitations</a>.</p>
 <h2 id="credits">Credits</h2>
 <p>Fork of <a href="https://github.com/huozhi/sugar-high">Sugar High</a>. GitHub colors come from Primer via tm-themes. Keep <a href="https://github.com/WarEnek/hayasa/blob/main/NOTICE.md">third-party notices</a> with redistributed code and palettes. Hayasa is available under the <a href="https://github.com/WarEnek/hayasa/blob/main/LICENSE">MIT License</a>. The logo is excluded. See <a href="https://github.com/WarEnek/hayasa/blob/main/SECURITY.md">security</a> and <a href="https://github.com/WarEnek/hayasa/blob/main/CHANGELOG.md">changes</a>.</p>
 <!--/email_off-->
