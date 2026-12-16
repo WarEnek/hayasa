@@ -1,0 +1,486 @@
+# Hayasa
+
+> Hayasa is a JavaScript library for syntax highlighting in 235 languages with zero runtime dependencies.
+
+Version 0.3.1 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://warenek.github.io/hayasa/)
+
+## Documentation
+
+- [Quick start](https://warenek.github.io/hayasa/index.md) — Install Hayasa, render a code block and compare cold starts.
+- [API guide](https://warenek.github.io/hayasa/api.md) — Choose an import, update previews, stream code and handle untrusted input.
+- [Language catalog](https://warenek.github.io/hayasa/languages.md) — Look up canonical module IDs and aliases.
+- [Runtime details](https://warenek.github.io/hayasa/runtime.md) — Check worker limits, caching and troubleshooting.
+
+## Install
+
+~~~sh
+npm install @warenek/hayasa
+~~~
+
+## Render a code block
+
+Use renderHtml to turn source code into escaped HTML with inline colors. For untrusted input, run the highlighter in a worker.
+
+~~~js
+import { renderHtml } from '@warenek/hayasa/html'
+
+const html = renderHtml({
+  content: 'const total = items.length',
+  language: 'js',
+  theme: 'dark'
+})
+~~~
+
+## Playground example
+
+The [playground](https://warenek.github.io/hayasa/) runs locally in the browser. Edit the TypeScript example or stream it in chunks.
+
+~~~ts
+type Point = { x: number; y: number }
+
+function glide(from: Point, to: Point) {
+  const dx = to.x - from.x
+  const dy = to.y - from.y
+  return Math.hypot(dx, dy)
+}
+
+glide({ x: 0, y: 0 }, { x: 3, y: 4 })
+~~~
+
+## Time to first highlight
+
+From import to the first JavaScript block as HTML. Median of seven fresh Node.js v26.3.0 processes. The test used Hayasa 0.2.2.
+
+| Renderer | First block |
+| --- | ---: |
+| Hayasa | 7.24 ms |
+| Speed Highlight | 9.37 ms |
+| Prism | 16.31 ms |
+| Sugar High | 23.44 ms |
+| Highlight.js | 31.79 ms |
+
+[All 13 results and methodology](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md)
+
+---
+
+# Hayasa
+
+Syntax highlighting for 235 languages and 97 aliases. No runtime dependencies.
+
+If you only show SQL, import SQL. If you build a chat or a Markdown viewer, let the code fence pick the language. For an editor, keep the source string and ask Hayasa which ranges to color.
+
+## Install
+
+```sh
+npm install @warenek/hayasa
+```
+
+You can also install the release archive locally.
+
+```sh
+npm install ./warenek-hayasa-0.3.1.tgz
+```
+
+Use a modern ESM bundler or Node.js 22.12+. Save the example as `example.mjs` and run `node example.mjs`.
+
+```js
+import { highlightSyntax } from '@warenek/hayasa/languages/sql'
+
+const { tokens } = highlightSyntax('SELECT 1', 'display')
+console.log(tokens[0].map(token => token.content))
+// [ 'SELECT', ' ', '1' ]
+```
+
+## Render a code block
+
+```js
+import { renderHtml } from '@warenek/hayasa/html'
+
+const html = renderHtml({
+  content: 'const total = items.length',
+  language: 'js',
+  theme: 'dark'
+})
+```
+
+You get a complete `<pre><code>` block with escaped source and inline GitHub colors. Unknown languages fall back to plain text. Use `light` or `dark`. The synchronous API has no time or memory limit.
+
+## Pick an import
+
+| I need | Import from | Use |
+| --- | --- | --- |
+| One language | `@warenek/hayasa/languages/python` | `highlightSyntax`, `renderHtml`, `tokenizeCode` |
+| Eight common languages | `@warenek/hayasa/eight` | `renderHtml` |
+| All languages | `@warenek/hayasa` | `highlightSyntax(code, language, 'display')` |
+| Aliases only | `@warenek/hayasa/catalog` | `codeLanguage('ts')` returns `'typescript'` |
+| A palette | `@warenek/hayasa/themes` | `themes.dark.keyword` |
+
+Use canonical IDs for module paths. The eight-language renderer takes `javascript`, `typescript`, `python`, `sql`, `html`, `css`, `rust` and `json`. It measures 12,877 bytes gzip when served directly. Markdown includes presets for embedded code.
+
+## Update a preview
+
+```js
+import { createIncrementalHighlighter } from '@warenek/hayasa/incremental'
+import { visitRuns } from '@warenek/hayasa/decode'
+
+const preview = createIncrementalHighlighter('typescript', 'dark')
+const first = 'const price = 42;\n'
+preview.update(first)
+const source = first + 'const total = price * 2;'
+const packet = preview.update(source)
+
+visitRuns(packet, source, (row, start, end, paint) => {
+  console.log(row, source.slice(start, end), paint.color)
+})
+preview.reset()
+```
+
+Pass the full current text on each update. Hayasa reuses safe completed lines in JavaScript, TypeScript, Python and SQL. It rescans ambiguous input. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.
+
+## Stream code blocks
+
+Use one key per block.
+
+```js
+import { createStreamScheduler, streamingSource } from '@warenek/hayasa/stream'
+import StreamWorker from '@warenek/hayasa/stream-worker?worker'
+
+const scheduler = createStreamScheduler(() => new StreamWorker())
+const key = Symbol()
+function update(content, language, open, paint) {
+  const source = open ? streamingSource(content, language) : content
+  if (!source) return
+  return scheduler.request(key, { content: source, language, theme: 'dark' }, paint)
+}
+```
+
+Cancel on cleanup. Render the tail and empty results as text. TypeScript, Python and JSON stream up to 1,048,576 UTF-16 units, SQL up to 4096. Final requests have a 30 second timeout and no size cap. Use the guard below for untrusted input.
+
+For FileDiff in `@pierre/diffs@1.4.2`, alias `shiki`, `shiki/wasm` and `@shikijs/transformers` to `@warenek/hayasa/pierre`. Provide both themes.
+
+## Highlight user input in a worker
+
+In Vite, create a session per view. Reusing a key cancels the previous request. Dispose the session when the view unmounts.
+
+```js
+import { createWorkerSession } from '@warenek/hayasa/session'
+import HayasaWorker from '@warenek/hayasa/worker?worker'
+
+const session = createWorkerSession(() => new HayasaWorker())
+const input = { content: 'print(42)', language: 'python', theme: 'light' }
+try {
+  const result = await session.tokenize(input, { key: 'preview' })
+  if (result.status === 'highlighted') console.log(result.packet.runs)
+  else console.log(input.content)
+} finally {
+  session.dispose()
+}
+```
+
+Use `@warenek/hayasa/guard` for one request. The worker falls back to plain text after 1,500 ms or above 262,144 UTF-16 units, 20,000 lines or 16,384 units per line. Render fallback text with `textContent`.
+
+## Performance
+
+I timed Hayasa 0.2.2 and the other renderers on the same eight files in Node 26.3.0. **First** includes imports and the first pass. **Warm** is a repeat pass. Heap is retained JavaScript memory after garbage collection.
+
+| Renderer | First | Warm | Heap |
+| :-- | --: | --: | --: |
+| **Hayasa** | **20.21 ms** | **2.63 ms** | 1.08 MiB |
+| Speed Highlight | 22.60 ms | 2.81 ms | **0.83 MiB** |
+| Sugar High | 34.93 ms | 3.19 ms | 1.85 MiB |
+| Prism | 38.48 ms | 4.12 ms | 1.63 MiB |
+| Highlight.js | 87.26 ms | 7.67 ms | 3.34 MiB |
+
+Medians of seven processes per renderer. The warm ranking changed in a longer check. Speed Highlight kept the smallest Node heap.
+
+[All 13 configurations and follow-up runs](https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare)
+
+Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.
+
+## Credits
+
+Fork of [Sugar High](https://github.com/huozhi/sugar-high). GitHub colors come from Primer via tm-themes. Keep [third-party notices](https://github.com/WarEnek/hayasa/blob/main/NOTICE.md) with redistributed code and palettes. Hayasa is available under the [MIT License](https://github.com/WarEnek/hayasa/blob/main/LICENSE). The logo is excluded. See [security](https://github.com/WarEnek/hayasa/blob/main/SECURITY.md) and [changes](https://github.com/WarEnek/hayasa/blob/main/CHANGELOG.md).
+
+---
+
+# Runtime details
+
+## Repeated calls in Node
+
+When Node resolves the `module-sync` condition, the HTML entry loads the general engine on demand. It retains at most 32 numeric style plans with a combined array payload of 128 KiB, plus keys and map overhead. Inputs of 32 through 32,768 UTF-16 units use a SHA-256 digest of the UTF-16LE text, language and theme as a lookup key. Source and HTML strings are never stored in the map. Each call escapes its own input. The cache is shared across calls within a module instance. Browser builds and single-language entries do not use this cache. Within a single generated file the Node renderer can also reuse ranges across independent, equal-width blocks that differ only in decimal digits. Ambiguous block boundaries fall back to the normal scanner.
+
+## Browser rendering
+
+For text supplied by users, use a dedicated worker. The source distribution includes a complete example in `examples/playground.mjs`. In Vite, import `HayasaWorker` from `@warenek/hayasa/worker?worker` and pass `() => new HayasaWorker()` to the guard.
+
+The guard falls back to plain text after 1,500 ms or above 262,144 UTF-16 units, 20,000 lines or 16,384 units per line. It terminates the worker after each request. Cancel obsolete requests and bound concurrency. The synchronous APIs have no hard CPU or memory limits.
+
+`visitRuns(packet, source, callback)` validates the packet before calling `callback(row, start, end, paint)`. Offsets use UTF-16 with an exclusive end. Empty lines have no spans. Use the returned line count to preserve trailing blanks. A damaged packet returns undefined. Keep the exact original source and treat the packet as immutable.
+
+## Troubleshooting
+
+- **Plain text or an empty packet.** Check the case-sensitive ID with `codeLanguage`. Unknown languages keep the source in the display API and return an empty packet in the worker API. Check the guard’s reason before retrying.
+- **Wrong offsets after an edit.** Pair each packet with the source revision that produced it. Length checks cannot detect every same-length edit.
+- **Unexpected colors.** Hayasa uses lexical rules. Report the smallest synthetic input that shows a mismatch, including the theme and language ID.
+
+## Editing and background work
+
+For trusted text, import `createIncrementalHighlighter` from `@warenek/hayasa/incremental`. Call `createIncrementalHighlighter('js', 'dark')` once per editor and `update(content)` after each edit. Read `reusedUnits` for the reused UTF-16 prefix and call `reset()` when switching files. The highlighter retains one source prefix and a private copy of its encoded ranges. A change inside that prefix triggers a full scan. Only simple completed JavaScript, TypeScript, Python and SQL lines qualify. Complex prefixes and other languages use ordinary tokenization. This entry includes the full catalog.
+
+For user input, create a session per view and dispose it on unmount.
+
+```js
+import { createWorkerSession } from '@warenek/hayasa/session'
+import HayasaWorker from '@warenek/hayasa/worker?worker'
+
+const session = createWorkerSession(() => new HayasaWorker())
+const result = await session.tokenize(input, { key: 'editor', priority: 1 })
+// Render the source as text if result.status === 'plain'.
+session.dispose()
+```
+
+The Vite example assumes a HighlightInput named input. See the [complete example](https://warenek.github.io/hayasa/api.md#highlight-user-input-in-a-worker). A session runs one job at a time with the same limits as the guard. Higher priority runs first among waiting jobs. Equal priorities are FIFO. A new request with the same key cancels its predecessor. Active cancellation terminates the worker and discards its cache. Pass an AbortSignal via the signal option for explicit cancellation. Defaults are 32 waiting jobs and 15 seconds idle time. Set maxQueue and idleMs to suit the view. The worker keeps a single incremental highlighter for the last language and theme.
+
+---
+
+# Hayasa languages
+
+235 languages and 97 aliases. Use canonical IDs for module paths. Resolve an alias with `codeLanguage` from `@warenek/hayasa/catalog`.
+
+| Language | ID | Aliases |
+| --- | --- | --- |
+| ABAP | abap |  |
+| ActionScript | actionscript-3 |  |
+| Ada | ada |  |
+| Angular HTML | angular-html |  |
+| Angular TypeScript | angular-ts |  |
+| Apache Conf | apache |  |
+| Apex | apex |  |
+| APL | apl |  |
+| AppleScript | applescript |  |
+| Ara | ara |  |
+| AsciiDoc | asciidoc | adoc |
+| Assembly | asm |  |
+| Astro | astro |  |
+| AWK | awk |  |
+| Ballerina | ballerina |  |
+| Batch File | bat | batch |
+| Beancount | beancount |  |
+| Berry | berry | be |
+| BibTeX | bibtex |  |
+| Bicep | bicep |  |
+| BIRD2 Configuration | bird2 | bird |
+| Blade | blade |  |
+| 1C (Enterprise) | bsl | 1c |
+| C | c |  |
+| C3 | c3 |  |
+| Cadence | cadence | cdc |
+| Cairo | cairo |  |
+| Clarity | clarity |  |
+| Clojure | clojure | clj |
+| CMake | cmake |  |
+| COBOL | cobol |  |
+| CODEOWNERS | codeowners |  |
+| CodeQL | codeql | ql |
+| CoffeeScript | coffee | coffeescript |
+| Common Lisp | common-lisp | lisp |
+| Coq | coq |  |
+| C++ | cpp | c++ |
+| Crystal | crystal |  |
+| C# | csharp | c#, cs |
+| CSS | css |  |
+| CSV | csv |  |
+| CUE | cue |  |
+| Cypher | cypher | cql |
+| D | d |  |
+| Dart | dart |  |
+| DAX | dax |  |
+| Desktop | desktop |  |
+| Diff | diff |  |
+| Dockerfile | docker | dockerfile |
+| dotEnv | dotenv |  |
+| Dream Maker | dream-maker |  |
+| Edge | edge |  |
+| Elixir | elixir |  |
+| Elm | elm |  |
+| Emacs Lisp | emacs-lisp | elisp |
+| ERB | erb |  |
+| Erlang | erlang | erl |
+| Fennel | fennel |  |
+| Fish | fish |  |
+| Fluent | fluent | ftl |
+| Fortran (Fixed Form) | fortran-fixed-form | f, for, f77 |
+| Fortran (Free Form) | fortran-free-form | f90, f95, f03, f08, f18 |
+| F# | fsharp | f#, fs |
+| GDResource | gdresource | tscn, tres |
+| GDScript | gdscript | gd |
+| GDShader | gdshader |  |
+| Genie | genie |  |
+| Gherkin | gherkin |  |
+| Git Commit Message | git-commit |  |
+| Git Rebase Message | git-rebase |  |
+| Gleam | gleam |  |
+| Glimmer JS | glimmer-js | gjs |
+| Glimmer TS | glimmer-ts | gts |
+| GLSL | glsl |  |
+| GN | gn |  |
+| Gnuplot | gnuplot |  |
+| Go | go |  |
+| GraphQL | graphql | gql |
+| Groovy | groovy |  |
+| Hack | hack |  |
+| Ruby Haml | haml |  |
+| Handlebars | handlebars | hbs |
+| Haskell | haskell | hs |
+| Haxe | haxe |  |
+| HashiCorp HCL | hcl |  |
+| Hjson | hjson |  |
+| HLSL | hlsl |  |
+| HTML | html |  |
+| HTML (Derivative) | html-derivative |  |
+| HTTP | http |  |
+| Hurl | hurl |  |
+| HXML | hxml |  |
+| Hy | hy |  |
+| Imba | imba |  |
+| INI | ini | properties |
+| Java | java |  |
+| JavaScript | javascript | js, cjs, mjs |
+| Jinja | jinja |  |
+| Jison | jison |  |
+| JSON | json |  |
+| JSON5 | json5 |  |
+| JSON with Comments | jsonc |  |
+| JSON Lines | jsonl |  |
+| Jsonnet | jsonnet |  |
+| JSSM | jssm | fsl |
+| JSX | jsx |  |
+| Julia | julia | jl |
+| Just | just |  |
+| KDL | kdl |  |
+| Kotlin | kotlin | kt, kts |
+| Kusto | kusto | kql |
+| LaTeX | latex |  |
+| Lean 4 | lean | lean4 |
+| Less | less |  |
+| Liquid | liquid |  |
+| LLVM IR | llvm |  |
+| Log file | log |  |
+| Logo | logo |  |
+| Lua | lua |  |
+| Luau | luau |  |
+| Makefile | make | makefile |
+| Markdown | markdown | md |
+| Marko | marko |  |
+| MATLAB | matlab |  |
+| MDC | mdc |  |
+| MDX | mdx |  |
+| Mermaid | mermaid | mmd |
+| MIPS Assembly | mipsasm | mips |
+| Mojo | mojo |  |
+| MoonBit | moonbit | mbt, mbti |
+| Move | move |  |
+| Narrat Language | narrat | nar |
+| Nextflow | nextflow | nf |
+| Nextflow Groovy | nextflow-groovy |  |
+| Nginx | nginx |  |
+| Nim | nim |  |
+| Nix | nix |  |
+| nushell | nushell | nu |
+| Objective-C | objective-c | objc |
+| Objective-C++ | objective-cpp |  |
+| OCaml | ocaml |  |
+| Odin | odin |  |
+| OpenSCAD | openscad | scad |
+| Pascal | pascal |  |
+| Perl | perl |  |
+| PHP | php |  |
+| Pkl | pkl |  |
+| PL/SQL | plsql |  |
+| Gettext PO | po | pot, potx |
+| Polar | polar |  |
+| PostCSS | postcss |  |
+| PowerQuery | powerquery |  |
+| PowerShell | powershell | ps, ps1 |
+| Prisma | prisma |  |
+| Prolog | prolog |  |
+| Protocol Buffer 3 | proto | protobuf |
+| Pug | pug | jade |
+| Puppet | puppet |  |
+| PureScript | purescript |  |
+| Python | python | py |
+| QML | qml |  |
+| QML Directory | qmldir |  |
+| Qt Style Sheets | qss |  |
+| R | r |  |
+| Racket | racket |  |
+| Raku | raku | perl6 |
+| ASP.NET Razor | razor |  |
+| Windows Registry Script | reg |  |
+| RegExp | regexp | regex |
+| Rel | rel |  |
+| RISC-V | riscv |  |
+| RON | ron |  |
+| ROS Interface | rosmsg |  |
+| reStructuredText | rst |  |
+| Ruby | ruby | rb |
+| Rust | rust | rs |
+| SAS | sas |  |
+| Sass | sass |  |
+| Scala | scala |  |
+| Scheme | scheme |  |
+| SCSS | scss |  |
+| 1C (Query) | sdbl | 1c-query |
+| ShaderLab | shaderlab | shader |
+| Shell | shellscript | bash, sh, shell, zsh |
+| Shell Session | shellsession | console |
+| Smalltalk | smalltalk |  |
+| Solidity | solidity |  |
+| Closure Templates | soy | closure-templates |
+| SPARQL | sparql |  |
+| Splunk Query Language | splunk | spl |
+| SQL | sql |  |
+| SSH Config | ssh-config |  |
+| Stata | stata |  |
+| Stylus | stylus | styl |
+| SurrealQL | surrealql | surql |
+| Svelte | svelte |  |
+| Swift | swift |  |
+| SystemVerilog | system-verilog |  |
+| Systemd Units | systemd |  |
+| TalonScript | talonscript | talon |
+| Tasl | tasl |  |
+| Tcl | tcl |  |
+| Templ | templ |  |
+| Terraform | terraform | tf, tfvars |
+| TeX | tex |  |
+| TOML | toml |  |
+| TypeScript with Tags | ts-tags | lit |
+| TSV | tsv |  |
+| TSX | tsx |  |
+| Turtle | turtle |  |
+| Twig | twig |  |
+| TypeScript | typescript | ts, cts, mts |
+| TypeSpec | typespec | tsp |
+| Typst | typst | typ |
+| V | v |  |
+| Vala | vala |  |
+| Visual Basic | vb | cmd |
+| Verilog | verilog |  |
+| VHDL | vhdl |  |
+| Vim Script | viml | vim, vimscript |
+| Vue | vue |  |
+| Vue HTML | vue-html |  |
+| Vue Vine | vue-vine |  |
+| Vyper | vyper | vy |
+| WebAssembly | wasm |  |
+| Wenyan | wenyan | 文言 |
+| WGSL | wgsl |  |
+| Wikitext | wikitext | mediawiki, wiki |
+| WebAssembly Interface Types | wit |  |
+| Wolfram | wolfram | wl |
+| XML | xml |  |
+| XSL | xsl |  |
+| YAML | yaml | yml |
+| ZenScript | zenscript |  |
+| Zig | zig |  |
