@@ -33,7 +33,7 @@ const initial = initialSize(root);
 const total = [...sizes.values()].reduce((sum, size) => sum + size, 0);
 console.log('On-demand example, gzip bytes', { initial, total });
 assert.ok(initial <= 11000, 'JS and TS entry exceeds 11 kB');
-assert.ok(total <= 16000, 'All eight languages exceed 16 kB');
+assert.ok(total <= 17000, 'All eight languages exceed 17 kB');
 
 // Use the same eager imports, wrapper and output format as the Chrome comparison.
 const languages = ['javascript', 'typescript', 'python', 'sql', 'html', 'css', 'rust', 'json'];
@@ -47,4 +47,4 @@ const eager = await build({
 });
 const combined = gzipSync(eager.outputFiles[0].contents).length;
 console.log('Eight languages in one bundle, gzip bytes', combined);
-assert.ok(combined <= 14200, 'Eight-language renderer exceeds 14.2 kB');
+assert.ok(combined <= 16000, 'Eight-language renderer exceeds 16 kB');

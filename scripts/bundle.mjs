@@ -87,7 +87,7 @@ const groups = {
   bindings: [],
   'document-syntax': [],
   engine: ['block-syntax', 'paint-context', 'regions', 'smcl', 'string-parser', 'wenyan',
-    'jvm-names', 'language-rules', 'shell-syntax', 'tag-styles', 'token-edits'],
+    'jvm-names', 'language-rules', 'shell-syntax', 'tag-styles'],
   resolver: ['comments'],
   'structured-lines': ['config-lines'],
   highlight: ['paint-rules'],

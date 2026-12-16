@@ -1,6 +1,6 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Highlight 235 languages in JavaScript. Import one language or render code blocks, diffs and streaming text with zero runtime dependencies.",
   "homepage": "https://github.com/WarEnek/hayasa#readme",
   "bugs": {

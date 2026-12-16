@@ -782,6 +782,11 @@ function rubyNames(parts: Part[]) {
 const pythonBuiltins = /* @__PURE__ */ wordSet('abs all any ascii bin bool breakpoint bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval exec filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple type vars zip __import__');
 function pythonName(parts: Part[], index: number, next?: Part) {
   const p = parts[index];
+  if (p.type === 'property') p.type = 'identifier';
+  if (p.type === 'class' && typeIdentifier.test(p.value) && !/^(?:True|False|None|NotImplemented)$/.test(p.value)) {
+    p.type = parts[index - 2]?.value === 'class' ? 'typeName' : 'identifier';
+  }
+  if (p.type === 'identifier' && pythonBuiltins.has(p.value) && parts[index - 1]?.value !== '.') p.type = 'class';
   if (p.type === 'function' && parts[index - 2]?.value !== 'def') {
     p.type = pythonBuiltins.has(p.value) && parts[index - 1]?.value !== '.' ? 'class' : 'identifier';
   }
@@ -822,10 +827,10 @@ function scriptRole(id: string, p: Part, previous?: string, twoBack?: string, th
   ) {
     p.type = 'keyword';
   }
+  if ((id === 'typescript' || id === 'javascript') && p.type === 'property' && previous === '.') {
+    p.type = 'identifier';
+  }
   if (id === 'javascript') {
-    if (p.type === 'property' && previous === '.') {
-      p.type = 'identifier';
-    }
     if (p.type === 'class' && typeIdentifier.test(p.value) && lowercase.test(p.value)) {
       p.type = 'identifier';
     }
@@ -915,6 +920,20 @@ function scriptBindings(parts: Part[], text: string) {
   }
 }
 
+function arrowInitializer(words: Part[], start: number) {
+  if (words[start]?.value === 'async') start++;
+  if (words[start]?.value === 'function') return true;
+  let end = start;
+  if (words[start]?.value === '(') {
+    let depth = 1;
+    for (end = start + 1; end < words.length && end < start + 256; end++) {
+      if (words[end].value === '(') depth++;
+      if (words[end].value === ')' && --depth === 0) break;
+    }
+  } else if (words[start]?.type !== 'identifier' && words[start]?.type !== 'variable') return false;
+  return words[end + 1]?.value === '=>' ||
+    words[end + 1]?.value === '=' && words[end + 2]?.value === '>';
+}
 const openGroups = new Set(['(', '[', '{']);
 const closeGroups = new Set([')', ']', '}']);
 function constNames(words: Part[], start: number) {
@@ -926,6 +945,7 @@ function constNames(words: Part[], start: number) {
     }
     if (depth === 0 && (i === start || words[i - 1].value === ',')) {
       bindingName(words, i);
+      if (token.type === 'class' && words[i + 1]?.value === '=' && arrowInitializer(words, i + 2)) token.type = 'function';
     }
     if (token.type !== 'sign') {
       continue;
@@ -1116,17 +1136,33 @@ function monetaryLiteral(p: Part): Part | Part[] {
 export function scriptParts(id: string, parts: Part[], text: string) {
   expressions(parts, id);
   scriptBindings(parts, text);
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p.type === 'operator' || (p.type === 'sign' && (p.value === '??' ||
+        p.value === '?' && (parts[i - 1]?.value === '?' || parts[i + 1]?.value === '?')))) p.paint = 'keyword';
+  }
   return parts;
 }
 
 export function pythonParts(parts: Part[]) {
   markOperators(parts, pythonOperators);
   expressions(parts, 'python');
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (parts[i].value === '-' && parts[i + 1].value === '>' && parts[i].type !== 'string' && parts[i].type !== 'comment') {
+      parts[i].type = parts[i + 1].type = 'sign';
+    }
+  }
+  for (const p of parts) if (p.type === 'operator') p.paint = 'keyword';
   return parts;
 }
 
 export function sqlParts(parts: Part[], text: string) {
   sqlIdentifiers(parts, text);
+  for (let i = 1; i < parts.length - 1; i++) {
+    const p = parts[i];
+    if (p.type === 'space' && /^(?:group|order)$/i.test(parts[i - 1].value) &&
+        /^by$/i.test(parts[i + 1].value) && parts[i - 1].type === 'keyword' && parts[i + 1].type === 'keyword') p.paint = 'keyword';
+  }
   return text.includes('$') ? parts.flatMap(monetaryLiteral) : parts;
 }
 

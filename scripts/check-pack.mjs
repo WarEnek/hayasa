@@ -45,7 +45,7 @@ try {
   assert.equal(archive.name, metadata.name);
   assert.equal(archive.version, metadata.version);
   assert.equal(archive.filename, 'warenek-hayasa-' + metadata.version + '.tgz');
-  assert.ok(archive.size <= 180000, 'Tarball exceeds 180 kB');
+  assert.ok(archive.size <= 184000, 'Tarball exceeds 184 kB');
   const files = new Set(archive.files.map(file => file.path));
   for (const file of files) {
     assert.match(file, /^(?:package\.json|LICENSE|README\.md|NOTICE\.md|SECURITY\.md|CHANGELOG\.md|dist\/(?:runtime\/(?:lang\/|presets\/)?|languages\/)?[a-z0-9_-]+\.(?:js|d\.ts)|dist\/(?:languages|palettes)\.json)$/);

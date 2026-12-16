@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.1
+
+- Correct TypeScript nullish operators, property access and arrow-function bindings.
+- Correct Python builtins, imported names, return arrows and f-string expressions, including multiline strings and format specifications.
+- Match the color and token class of spaces in SQL GROUP BY and ORDER BY.
+- Preserve existing paint overrides when splitting tokens around interpolated expressions.
+- Expand size budgets to include the Python interpolation parser. The eight-language standalone budget is 13 kB gzip and the archive budget is 184 kB.
+
 ## 0.3.0
 
 - Add a stream scheduler for deferred workers and partial code blocks.

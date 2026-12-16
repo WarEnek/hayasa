@@ -7,6 +7,8 @@ const cases = [
   ['sql', "SELECT id, status FROM orders WHERE active = true;\n", [1, 5, 10]],
   ['json', '{"data":"', [1, 5, 10]],
   ['markdown', 'Text and **bold** with a link [label](url).\n', [1, 5, 10]],
+  ['python', 'def greet(name: str): return str(name)\n', [1, 5, 10]],
+  ['python', 'message = f"{name}: {count:04d}"\n', [1, 5, 10]],
 ];
 const [task, size] = process.argv.slice(2);
 if (task === undefined) {

@@ -23,7 +23,7 @@ const entry = [
   'export function renderHtml({ language, content, theme }) { return renderRows(content, theme, rows[language]); }',
 ].join('\n');
 
-const roles = [...SugarHigh.TokenTypes, 'attribute', 'variable', 'tagDelimiter', 'typeName', 'key', 'selector', 'number', 'operator', 'function'];
+const roles = [...SugarHigh.TokenTypes, 'attribute', 'variable', 'tagDelimiter', 'typeName', 'key', 'selector', 'number', 'operator', 'function', 'interpolation'];
 // This step runs before the package copies and minifies lib/ into dist/runtime.
 const result = await build({
   stdin: { contents: entry, resolveDir: process.cwd() },
@@ -69,7 +69,7 @@ if (single) {
   await writeFile('artifacts/hayasa-javascript.mjs', code);
   const size = gzipSync(code).length;
   console.log('JavaScript HTML gzip bytes', size);
-  assert.ok(size <= 5800, 'Standalone JavaScript exceeds 5.8 kB gzip');
+  assert.ok(size <= 6000, 'Standalone JavaScript exceeds 6.0 kB gzip');
 } else {
   // The specialized CSS renderer is bundled above and has no public subpath.
   await Promise.all(['js', 'd.ts'].map(ext => unlink('dist/eight-css.' + ext)));
@@ -83,7 +83,7 @@ if (single) {
   await writeFile('artifacts/hayasa-eight.js', code);
   const sizes = [code, globalScript].map(text => gzipSync(text).length);
   console.log('Standalone eight-language modules, gzip bytes (ESM, classic)', sizes);
-  assert.ok(Math.max(...sizes) < 11600, 'Standalone bundle exceeds the 11.6 kB gzip budget');
+  assert.ok(Math.max(...sizes) < 13000, 'Standalone bundle exceeds the 13.0 kB gzip budget');
 }
 
 // Only built-in grammar options are reachable here. SQL folds its extended

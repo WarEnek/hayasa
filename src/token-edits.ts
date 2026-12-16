@@ -34,6 +34,6 @@ export function applyEdits(parts: Part[], edits: Edit[]) {
 
 function appendSlice(result: Part[], part: Part, start: number, end: number) {
   if (start < end) {
-    result.push({ type: part.type, value: part.value.slice(start, end) });
+    result.push({ ...part, value: part.value.slice(start, end) });
   }
 }

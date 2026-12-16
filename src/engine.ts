@@ -9,6 +9,7 @@ import { decorate, type Part } from './parts.js';
 import { nativePreset } from './embedded-presets.js';
 import { documentation, refineRegions, refineSingleRow } from './regions.js';
 import { isSmcl, smclLines } from './smcl.js';
+import { visitPython } from './python-strings.js';
 import { stringParser } from './string-parser.js';
 import { structuredLine } from './structured-lines.js';
 import { wenyanLines } from './wenyan.js';
@@ -68,6 +69,7 @@ export function canStream(grammar: Grammar) {
 }
 
 export function streamRows(code: string, id: string, options: ParseOptions, emit: (parts: Part[]) => void) {
+  if (id === 'python') return visitPython(code, options, emit);
   const script = id === 'javascript' || id === 'typescript';
   if (!code.length) {
     emit(checkedRow(''));

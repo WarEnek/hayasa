@@ -5,10 +5,11 @@ import { parse, visitParsedLines } from '../lib/core.js';
 import * as pythonGrammar from '../lib/lang/python.js';
 import * as sqlGrammar from '../lib/lang/sql.js';
 import { parseScript } from '../lib/presets/javascript-runtime.js';
+import { visitPython } from './python-strings.js';
 import { htmlLines } from './html.js';
 import { checkedRow, type RowSource } from './rows.js';
 import { pythonString, sqlLiteral } from './literals.js';
-import { ownedTokens, jsonParts, type Part, pythonParts, rustParts, scriptParts, sqlParts, styleLine } from './parts.js';
+import { ownedTokens, jsonParts, type Part, rustParts, scriptParts, sqlParts, styleLine } from './parts.js';
 import { refineScript } from './script-regions.js';
 import { extendSql } from './resolver.js';
 import { sqlBatchLine } from './structured-lines.js';
@@ -54,9 +55,7 @@ const rust = {
 
 export const pythonRows: RowSource = (code, emit) => {
   if (!code) return emit(checkedRow(''));
-  visitParsedLines(code, python, ({ value, tokens }) => {
-    emit(checkedRow(value, pythonParts(ownedTokens(tokens))));
-  });
+  visitPython(code, python, emit);
 };
 
 let sqlReady = false;
