@@ -66,6 +66,8 @@ await Promise.all([
   write('notices.txt', [license, notice, 'Manrope Latin (Fontsource 5.3.2)', font].join('\n')),
   write('.nojekyll', ''),
   write('CNAME', 'hayasa.warenek.com\n'),
+  write('robots.txt', 'User-agent: *\nContent-Signal: search=yes, ai-input=yes\nAllow: /\nSitemap: ' + base + 'sitemap.xml\n'),
+  write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ['', 'comparisons.html', 'hayasa-vs-shiki.html', 'hayasa-vs-prism.html', 'hayasa-vs-highlight-js.html', 'hayasa-vs-speed-highlight.html', 'ardor-chat.html'].map((path) => '<url><loc>' + base + path + '</loc></url>').join('') + '</urlset>'),
   copyFile('.github/hayasa.svg', join(dir, 'hayasa.svg')),
   copyFile('site/mark.svg', join(dir, 'mark.svg')),
   copyFile('site/fonts/manrope.woff2', join(dir, 'manrope.woff2')),
