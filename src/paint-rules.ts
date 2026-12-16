@@ -2365,41 +2365,6 @@ export const paintRules: Record<string, () => ContextGrammar> = {
     ],
     property: [['sign', {}]],
   }),
-  shellscript: () => ({
-    identifier: [
-      [
-        'string',
-        { after: 'word', before: ':' },
-        { before: '.', field: 'type' },
-        { after: '-', before: 'digits' },
-        { after: '=', before: '-' },
-        { form: 'digits', back: '-' },
-      ],
-      ['variable', { form: 'digits', after: '$' }, { form: '$', before: 'digits' }],
-      ['pattern', { after: '-', head: '-' }],
-      ['class', { word: 'echo' }],
-      ['typeName', { form: 'word', ahead: ':' }],
-    ],
-    sign: [
-      ['keyword', { form: '=' }, { form: '|' }, { form: '*' }, { form: ')', prior: ';' }, { form: ')', prior: 'case' }],
-      ['string', { form: '/', field: 'type' }, { form: ':' }, { form: '.', precedes: 'in' }, { form: '-', back: '=' }],
-      ['pattern', { form: '-', head: '-' }],
-    ],
-    class: [
-      ['string', { terminator: 'title' }, { form: 'title', before: 'end' }, { after: '=', terminator: 'digits' }],
-    ],
-    keyword: [['string', { after: '.' }]],
-    string: [
-      [
-        'interpolation',
-        { after: '$', before: '$' },
-        { form: '$', back: '$' },
-        { form: '$', ahead: '$' },
-        { after: '$', before: '.' },
-        { after: '$', ahead: 'end' },
-      ],
-    ],
-  }),
   shellsession: () => ({
     identifier: [['class', { head: 'title' }, { prior: '$' }]],
     string: [

@@ -1,5 +1,9 @@
 # Changes
 
+## 0.3.6
+
+- Recognize shell commands, arguments, flags, pipelines and heredocs in Bash and its aliases.
+
 ## 0.3.5
 
 - Preserve italic, bold and underlined tokens in Pierre diffs for both themes.

@@ -1,3 +1,4 @@
+import { bashLines } from './bash.js';
 import { type ParsedLine, type ParseOptions, visitParsedLines } from '../lib/core.js';
 import { parseScript } from '../lib/presets/javascript-runtime.js';
 import { checkedRow, paintKey } from './rows.js';
@@ -85,6 +86,7 @@ export function streamRows(code: string, id: string, options: ParseOptions, emit
 }
 
 function syntaxLines(id: string, code: string, source: string[], preset: Grammar['preset']): Part[][] {
+  if (id === 'shellscript') return bashLines(source);
   if (id === 'csv' || id === 'tsv') {
     return delimitedRows(source, id === 'csv' ? ',' : '\t');
   }

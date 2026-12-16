@@ -86,7 +86,7 @@ const groups = {
   'dialect-names': [],
   bindings: [],
   'document-syntax': [],
-  engine: ['block-syntax', 'paint-context', 'regions', 'smcl', 'string-parser', 'wenyan',
+  engine: ['bash', 'block-syntax', 'paint-context', 'regions', 'smcl', 'string-parser', 'wenyan',
     'jvm-names', 'language-rules', 'shell-syntax', 'tag-styles'],
   resolver: ['comments'],
   'structured-lines': ['config-lines'],
