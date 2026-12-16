@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -53,16 +53,11 @@ try {
   for (const file of ['LICENSE', 'NOTICE.md', 'README.md', 'dist/worker.js', 'dist/index.d.ts', 'dist/eight.js', 'dist/runtime/core.js']) assert.ok(files.has(file), file);
   assert.equal(readFileSync('dist/eight.js', 'utf8'), readFileSync('artifacts/hayasa-eight.js', 'utf8'));
   const readme = readFileSync('README.md', 'utf8');
-  assert.ok(readme.includes('npm install ./' + archive.filename), 'README installation command is stale');
+  assert.ok(!existsSync('.github/README.md'), 'Use the root README for both GitHub and npm');
+  assert.ok(readme.includes('npm install ' + metadata.name));
+  assert.ok(readme.includes('](' + metadata.homepage + ')'), 'README and package homepage differ');
   const sample = readFileSync('examples/quickstart.mjs', 'utf8');
   assert.ok(readme.includes(sample.trim()), 'README and quick start differ');
-  const overview = readFileSync('.github/README.md', 'utf8');
-  assert.ok(overview.includes(sample.trim()), 'GitHub quick start is stale');
-  for (const [, target] of overview.matchAll(/(?:\]\(|src=")([^)"#\s]+)/g)) {
-    if (!target.startsWith('https://')) {
-      assert.ok(readFileSync(join('.github', target)).length > 0, 'Missing GitHub target ' + target);
-    }
-  }
   const changes = readFileSync('CHANGELOG.md', 'utf8');
   assert.equal(changes.match(/^## (\S+)/m)?.[1], archive.version, 'Missing release notes');
   for (const doc of ['README.md', 'CHANGELOG.md', 'SECURITY.md', 'NOTICE.md']) {

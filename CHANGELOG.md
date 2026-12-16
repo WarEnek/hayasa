@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.3
+
+- Share one README across npm and GitHub and link to hayasa.warenek.com.
+- Keep the 0.3.2 runtime unchanged.
+
 ## 0.3.2
 
 - Publish static comparison pages and the Ardor chat case study with Markdown alternatives.

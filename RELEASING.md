@@ -23,6 +23,6 @@ Run `pnpm run verify` and `pnpm run stress`. Repeat `pnpm run build` and `pnpm r
 
 ## Release files
 
-The GitHub overview is in .github/README.md. The npm README lives at the repository root. Keep the brand SVG in Git and the offline demo only. The npm overview loads the image from GitHub.
+GitHub and npm share the root README.md. Keep the full guide in this file and publish a new patch version for npm to pick up changes. Keep the brand SVG in Git and the offline demo only. The npm overview loads the image from GitHub.
 
 Distribute LICENSE and NOTICE.md alongside standalone scripts. The offline demo and npm archive carry the notices themselves. Include the approved package digest and version in the release description. Never attach the unreviewed working tree or local credentials.

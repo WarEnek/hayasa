@@ -1,8 +1,8 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.3.2",
-  "description": "Highlight 235 languages in JavaScript. Import one language or render code blocks, diffs and streaming text with zero runtime dependencies.",
-  "homepage": "https://warenek.github.io/hayasa/",
+  "version": "0.3.3",
+  "description": "JavaScript syntax highlighter for 235 languages with zero runtime dependencies. Render code blocks, diffs and streaming chat in browsers and Node.js.",
+  "homepage": "https://hayasa.warenek.com/",
   "bugs": {
     "url": "https://github.com/WarEnek/hayasa/issues"
   },

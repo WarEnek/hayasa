@@ -1,21 +1,21 @@
-<p align="center"><img src="https://raw.githubusercontent.com/WarEnek/hayasa/main/.github/hayasa.svg" width="200" alt="Hayasa"></p>
+[![Hayasa â€” Syntax highlighting for 235 languages](https://raw.githubusercontent.com/WarEnek/hayasa/main/.github/banner.svg)](https://hayasa.warenek.com/)
+
+[Playground](https://hayasa.warenek.com/) Â· [Docs](https://hayasa.warenek.com/docs.html) Â· [API](https://hayasa.warenek.com/api.html) Â· [Languages](https://hayasa.warenek.com/languages.html) Â· [Benchmarks](https://hayasa.warenek.com/comparisons.html) Â· [npm](https://www.npmjs.com/package/@warenek/hayasa)
 
 # Hayasa
 
-Syntax highlighting for 235 languages and 97 aliases. No runtime dependencies.
+Hayasa highlights **235 languages** in browsers and Node.js with **zero runtime dependencies**. Import just SQL or let a Markdown fence choose from the full catalog with 97 aliases.
 
-If you only show SQL, import SQL. If you build a chat or a Markdown viewer, let the code fence pick the language. For an editor, keep the source string and ask Hayasa which ranges to color.
+- Render escaped HTML with light and dark GitHub colors.
+- Stream code in a chat and reuse completed lines during edits.
+- Send compact color ranges from a worker for editors and diffs.
+
+**LLM friendly.** Give your coding assistant the [agent guide](https://hayasa.warenek.com/agents.md) or attach [llms-full.txt](https://hayasa.warenek.com/llms-full.txt). Browse individual guides in [llms.txt](https://hayasa.warenek.com/llms.txt).
 
 ## Install
 
 ```sh
 npm install @warenek/hayasa
-```
-
-You can also install the release archive locally.
-
-```sh
-npm install ./warenek-hayasa-0.3.2.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+. Save the example as `example.mjs` and run `node example.mjs`.
@@ -76,7 +76,7 @@ Pass the full current text on each update. Hayasa reuses safe completed lines in
 
 ## Stream code blocks
 
-Use one key per block.
+In Vite, use one key per block.
 
 ```js
 import { createStreamScheduler, streamingSource } from '@warenek/hayasa/stream'
@@ -133,6 +133,19 @@ Medians of seven processes per renderer. The warm ranking changed in a longer ch
 [All 13 configurations and follow-up runs](https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare)
 
 Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.
+
+## Streaming in a chat
+
+In a separate Chrome test, the chat received a 690-line TypeScript file in 40 updates. Shiki 4.3.0 waited for the closing fence. The Hayasa integration kept completed rows on screen and updated the rest.
+
+| Median of three runs | Shiki integration | Hayasa integration |
+| --- | ---: | ---: |
+| Updates with highlighting | 0 / 40 | **39 / 40** |
+| Main thread busy time | 350.27 ms | **312.17 ms** |
+| Time from closing fence to highlighted DOM | 802.2 ms | **8.4 ms** |
+| Retained worker heap | 2.77 MiB | **1.05 MiB** |
+
+On a shorter response the main thread times were effectively tied. [Streaming measurements and limitations](https://github.com/WarEnek/hayasa/blob/main/benchmarks/streaming/README.md).
 
 ## Credits
 
