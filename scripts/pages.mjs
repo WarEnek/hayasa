@@ -65,6 +65,7 @@ await Promise.all([
   ...Object.entries(docs).map(([name, text]) => write(name, text + '\n')),
   write('notices.txt', [license, notice, 'Manrope Latin (Fontsource 5.3.2)', font].join('\n')),
   write('.nojekyll', ''),
+  write('CNAME', 'hayasa.warenek.com\n'),
   copyFile('.github/hayasa.svg', join(dir, 'hayasa.svg')),
   copyFile('site/mark.svg', join(dir, 'mark.svg')),
   copyFile('site/fonts/manrope.woff2', join(dir, 'manrope.woff2')),

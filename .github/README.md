@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <a href="https://warenek.github.io/hayasa/"><strong>Live playground</strong></a> ·
+  <a href="https://hayasa.warenek.com/"><strong>Live playground</strong></a> ·
   <a href="https://www.npmjs.com/package/@warenek/hayasa">npm</a> ·
   <a href="../README.md">API guide</a> ·
-  <a href="https://warenek.github.io/hayasa/llms.txt">Documentation index</a> ·
+  <a href="https://hayasa.warenek.com/llms.txt">Documentation index</a> ·
   <a href="../benchmarks/compare/README.md">Benchmarks</a> ·
   <a href="../docs/runtime.md">Runtime</a> ·
   <a href="../CHANGELOG.md">Changes</a> ·

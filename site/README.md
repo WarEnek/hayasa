@@ -1,6 +1,6 @@
 # Hayasa playground
 
-The [live page](https://warenek.github.io/hayasa/) is static. From the repository root, run
+The [live page](https://hayasa.warenek.com/) is static. From the repository root, run
 
 ~~~sh
 pnpm install --frozen-lockfile --ignore-scripts
@@ -17,6 +17,6 @@ Quality builds the page. Publish only the generated files from artifacts/pages t
 
 ## Static documentation
 
-The Pages build writes [index.md](https://warenek.github.io/hayasa/index.md), the API and runtime guides, and a table from the built language catalog. [llms.txt](https://warenek.github.io/hayasa/llms.txt) links to the documents. [llms-full.txt](https://warenek.github.io/hayasa/llms-full.txt) combines them. The HTML and Markdown share the README example and the recorded benchmark samples. Keep the measured version separate from the package version.
+The Pages build writes [index.md](https://hayasa.warenek.com/index.md), the API and runtime guides, and a table from the built language catalog. [llms.txt](https://hayasa.warenek.com/llms.txt) links to the documents. [llms-full.txt](https://hayasa.warenek.com/llms-full.txt) combines them. The HTML and Markdown share the README example and the recorded benchmark samples. Keep the measured version separate from the package version.
 
 Use the explicit Markdown URLs on GitHub Pages. The project lives under /hayasa/ and cannot set host-wide robots rules or negotiate responses by Accept. None of the documentation files load with the playground.

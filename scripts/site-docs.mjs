@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const base = 'https://warenek.github.io/hayasa/';
+const base = 'https://hayasa.warenek.com/';
 const repo = 'https://github.com/WarEnek/hayasa/';
 const read = async (path) => (await readFile(path, 'utf8')).replaceAll('\r\n', '\n').trim();
 
 export async function siteDocs({ version, measurements, rows, content }) {
-  const [readme, runtime, catalog] = await Promise.all(
-    ['README.md', 'docs/runtime.md', 'dist/languages.json'].map(read),
+  const [readme, runtime, catalog, agents] = await Promise.all(
+    ['README.md', 'docs/runtime.md', 'dist/languages.json', 'docs/agents.md'].map(read),
   );
   const languages = JSON.parse(catalog);
   const aliases = languages.flatMap((language) => language.aliases);
@@ -23,6 +23,7 @@ export async function siteDocs({ version, measurements, rows, content }) {
     ['index.md', 'Quick start', 'Install Hayasa, render a code block and compare cold starts.'],
     ['api.md', 'API guide', 'Choose an import, update previews, stream code and handle untrusted input.'],
     ['languages.md', 'Language catalog', 'Look up canonical module IDs and aliases.'],
+    ['agents.md', 'Agent integration guide', 'Install the scoped package, integrate workers and streaming, and verify results.'],
     ['runtime.md', 'Runtime details', 'Check worker limits, caching and troubleshooting.'],
   ].map(([path, title, description]) => `- [${title}](${base}${path}) — ${description}`).join('\n');
   const intro = `# Hayasa
@@ -79,11 +80,12 @@ ${languages.map(({ name, id, aliases }) => `| ${name} | ${id} | ${aliases.join('
     'api.md': api,
     'runtime.md': runtime.replace('../README.md#', base + 'api.md#'),
     'languages.md': ids,
+    'agents.md': agents,
   };
   const docs = {
     ...pages,
     'llms.txt': `${intro}
-- [Complete documentation](${base}llms-full.txt) — All four documents in one file.`,
+- [Complete documentation](${base}llms-full.txt) — API, language catalog, runtime details and agent integration guide.`,
     'llms-full.txt': Object.values(pages).join('\n\n---\n\n'),
   };
   for (const [name, text] of Object.entries(docs)) {
