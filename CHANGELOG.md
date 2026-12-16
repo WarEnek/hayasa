@@ -1,5 +1,9 @@
 # Changes
 
+## 0.3.5
+
+- Preserve italic, bold and underlined tokens in Pierre diffs for both themes.
+
 ## 0.3.4
 
 - Fix README text encoding and use canonical documentation links.

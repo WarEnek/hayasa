@@ -85,6 +85,12 @@ export function createHighlighter() {
   };
 }
 
+const fontStyles = [
+  [1, "font-style:italic"],
+  [2, "font-weight:bold"],
+  [4, "text-decoration:underline"],
+] as const;
+
 function renderLine(
   row: SyntaxToken[],
   ranges: RangeDecoration[],
@@ -96,9 +102,18 @@ function renderLine(
   let rangeIndex = 0;
   for (const token of row) {
     const dark = token.htmlStyle["--syntax-dark"];
-    const style = theme
+    let style = theme
       ? `color:${theme === "dark" ? dark : token.color}`
       : `${prefix}light:${token.color};${prefix}dark:${dark}`;
+    if (token.fontStyle) {
+      for (const [mask, declaration] of fontStyles) {
+        if (token.fontStyle & mask) {
+          style += theme
+            ? `;${declaration}`
+            : `;${prefix}light-${declaration};${prefix}dark-${declaration}`;
+        }
+      }
+    }
     const start = position;
     const end = start + token.content.length;
     while (position < end) {

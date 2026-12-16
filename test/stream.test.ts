@@ -73,6 +73,30 @@ describe('stream worker', () => {
 });
 
 describe('FileDiff adapter', () => {
+
+  it.each(['light', 'dark', undefined])('keeps Markdown font styles across edits (%s)', theme => {
+    const highlighter = createHighlighter();
+    highlighter.loadLanguageSync('markdown');
+    if (theme) highlighter.loadThemeSync({ name: theme, type: theme, colors: {} });
+    const tree = highlighter.codeToHast('*edit* **bold** [link](url)', {
+      lang: 'markdown', theme, cssVariablePrefix: '--token-', transformers: [],
+      decorations: [{ start: { line: 0, character: 1 }, end: { line: 0, character: 5 }, properties: { mark: 'edit' } }],
+    });
+    const code = tree.children[0].children[0];
+    if (code.type !== 'element') throw new Error('Expected code');
+    const line = code.children[0];
+    if (line.type !== 'element') throw new Error('Expected an element');
+    const spans = line.children.filter(node => node.type === 'element');
+    const styles = spans.map(span => span.properties.style);
+    expect(spans[1].properties.mark).toBe('edit');
+    for (const prefix of theme ? [''] : ['--token-light-', '--token-dark-']) {
+      for (const style of styles.slice(0, 3)) expect(style).toContain(prefix + 'font-style:italic');
+      expect(styles.some(style => style.includes(prefix + 'font-weight:bold'))).toBe(true);
+      expect(styles.some(style => style.includes(prefix + 'text-decoration:underline'))).toBe(true);
+    }
+    highlighter.dispose();
+  });
+
   it('splits a token at inline decoration boundaries and applies transformers', () => {
     const highlighter = createHighlighter();
     highlighter.loadLanguageSync('ts');
