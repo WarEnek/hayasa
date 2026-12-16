@@ -1,4 +1,4 @@
-import { bashLines } from './bash.js';
+import { createBashScanner } from './bash.js';
 import { type ParsedLine, type ParseOptions, visitParsedLines } from '../lib/core.js';
 import { parseScript } from '../lib/presets/javascript-runtime.js';
 import { checkedRow, paintKey } from './rows.js';
@@ -43,6 +43,11 @@ export function visitLines(code: string, grammar: Grammar | undefined, emit: (pa
   function checked(parts?: Part[]) {
     if (index < source.length) emit(checkedRow(source[index++], parts));
   }
+  if (id === 'shellscript' && !paint) {
+    const scan = createBashScanner();
+    for (const line of source) checked(scan(line));
+    return;
+  }
   if (document) {
     const buffered: Part[][] = [];
     document(id, source, (lang, body) => embeddedSource(lang, body, preset),
@@ -86,7 +91,7 @@ export function streamRows(code: string, id: string, options: ParseOptions, emit
 }
 
 function syntaxLines(id: string, code: string, source: string[], preset: Grammar['preset']): Part[][] {
-  if (id === 'shellscript') return bashLines(source);
+  if (id === 'shellscript') return source.map(createBashScanner());
   if (id === 'csv' || id === 'tsv') {
     return delimitedRows(source, id === 'csv' ? ',' : '\t');
   }

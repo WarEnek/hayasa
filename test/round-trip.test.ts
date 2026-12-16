@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from '../lib/core.js';
 import * as javascript from '../lib/lang/javascript.js';
 import { codeLanguages, decodeRuns, highlightSyntax, tokenizeCode } from '../src/index.js';
+import { checkedRow } from '../src/rows.js';
 
 describe('scanner progress', () => {
   it('provides the start offset to JavaScript comment callbacks', () => {
@@ -27,6 +28,26 @@ describe('scanner progress', () => {
 });
 
 describe('source fidelity', () => {
+  it('keeps returned styles independent across tokens and calls', () => {
+    const source = 'echo one two';
+    const { tokens } = highlightSyntax(source, 'bash');
+    const first = tokens[0][2];
+    const second = tokens[0][4];
+    const expected = { ...first.htmlStyle };
+    first.htmlStyle.color = 'red';
+    first.htmlStyle['--syntax-dark'] = 'blue';
+    expect(second.htmlStyle).toEqual(expected);
+    expect(highlightSyntax(source, 'bash').tokens[0][2].htmlStyle).toEqual(expected);
+  });
+
+  it('keeps the style of a single token only when the whole line matches', () => {
+    const value = '# note';
+    expect(checkedRow(value, [{ type: 'comment', value }])).toEqual([{ type: 'comment', value }]);
+    for (const mismatch of ['', '# not', '# nope', '# notes']) {
+      expect(checkedRow(value, [{ type: 'comment', value: mismatch }])).toEqual([{ type: 'identifier', value }]);
+    }
+  });
+
   it('preserves scalars, UTF-16 offsets and line breaks in every language', () => {
     const content = 'x🐈α\r\n𝔸 = "👨‍👩‍👧"\n\n';
     const themes: ('light' | 'dark')[] = ['light', 'dark'];

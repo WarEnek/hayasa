@@ -16,6 +16,10 @@ export interface SyntaxToken {
 
 export type RowSource = (code: string, emit: (parts: Part[]) => void) => void;
 
+// Only the fixed palette is shared. Each token owns its mutable htmlStyle.
+type DisplayStyle = ReturnType<typeof syntaxPaint> & { darkColor: string };
+const displayStyles: Partial<Record<Part['type'], DisplayStyle>> = /* @__PURE__ */ Object.create(null);
+
 export function display(code: string, visit: RowSource, mode: 'tokens' | 'display' = 'tokens') {
   let offset = 0;
   const tokens: SyntaxToken[][] = [];
@@ -27,10 +31,10 @@ export function display(code: string, visit: RowSource, mode: 'tokens' | 'displa
         continue;
       }
       const key = paintKey(part);
-      const color = palettes.light[key];
-      const darkColor = palettes.dark[key];
-      const className = classification(key);
-      const fontStyle = fontStyles.get(key);
+      const { color, darkColor, className, fontStyle } = (displayStyles[key] ??= {
+        ...syntaxPaint(key, 'light'),
+        darkColor: palettes.dark[key],
+      });
       const prev = mode === 'display' ? row.at(-1) : undefined;
       if (
         prev &&
@@ -100,6 +104,7 @@ function joinSurrogates(parts: Part[]) {
 }
 
 function matchesLine(parts: Part[], text: string) {
+  if (parts.length === 1) return parts[0].value === text;
   let offset = 0;
   for (const { value } of parts) {
     if (value.length === 1 ? text.charCodeAt(offset) !== value.charCodeAt(0) : !text.startsWith(value, offset)) {

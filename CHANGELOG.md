@@ -1,5 +1,12 @@
 # Changes
 
+## 0.3.7
+
+- Correct Bash substitutions, arithmetic slices, redirections, nested commands and heredoc handling.
+- Reduce Bash scanner allocations and redundant regular-expression checks.
+- Reuse fixed display styles while keeping returned token styles independent.
+- Streamline packet encoding while preserving style indices and long-token boundaries.
+
 ## 0.3.6
 
 - Recognize shell commands, arguments, flags, pipelines and heredocs in Bash and its aliases.
@@ -58,85 +65,85 @@
 
 The engine is unchanged from dev.15. The notes below track the development builds.
 
-## 0.2.0-dev.15 Â· local candidate
+## 0.2.0-dev.15 Ã‚Â· local candidate
 
 - Read adjacent values in the script expression loop to avoid repeated V8 deoptimizations.
 - Decorate parser-owned rows in place and specialize standalone JavaScript rendering.
 - Compare four browser bundle configurations in isolated Node processes.
 
-## 0.2.0-dev.14 Â· local candidate
+## 0.2.0-dev.14 Ã‚Â· local candidate
 
 - Reuse context records within each document and read the original source rows directly.
 - Scan fixed comment endings with string search and retain callbacks for nested syntax.
 - Compare uncached HTML rendering with Prism in alternating order as well as isolated processes.
 
-## 0.2.0-dev.13 Â· local candidate
+## 0.2.0-dev.13 Ã‚Â· local candidate
 
 - Resolve line rules by language and apply whole-token color overrides without splitting the row.
 - Reduce temporary allocations while scanning words and checking context.
 
-## 0.2.0-dev.12 Â· local candidate
+## 0.2.0-dev.12 Ã‚Â· local candidate
 
 - Stream parsed rows into decoration and skip unused context analysis.
 - Reduce allocations while scanning comments and compact inherited keyword sets at build time.
 - Compare uncached HTML rendering on one source per catalog language.
 
-## 0.2.0-dev.11 Â· local candidate
+## 0.2.0-dev.11 Ã‚Â· local candidate
 
 - Reuse style ranges for independent numbered blocks in generated files.
 - Add a standalone eight-language HTML renderer for browsers and minify the packaged runtime.
 
-## 0.2.0-dev.10 Â· local candidate
+## 0.2.0-dev.10 Ã‚Â· local candidate
 
 - Reuse compact style ranges across repeated Node HTML calls and defer the full catalog until needed.
 - Build a fixed-option script scanner for single-language imports while retaining JSX and TypeScript generics.
 - Check the combined size of eight browser renderers as well as the split example.
 
-## 0.2.0-dev.9 Â· local candidate
+## 0.2.0-dev.9 Ã‚Â· local candidate
 
 - Resolve HTML tag styles at build time and keep packet code out of HTML imports.
 - Split JavaScript and TypeScript from the other direct imports for deferred loading.
 - Detect TypeScript declarations earlier and classify simple identifiers directly.
 - Isolate CSS, HTML, JSON and Rust imports from the general language engine.
 
-## 0.2.0-dev.8 Â· local candidate
+## 0.2.0-dev.8 Ã‚Â· local candidate
 
 - Expose renderHtml on single-language imports for smaller browser bundles.
 - Link embedded language definitions once during packaging.
 - Scan ordinary JavaScript and TypeScript runs together, preserving markup and template boundaries.
 - Remove an intermediate scanner callback and reuse equivalent HTML opening tags.
 
-## 0.2.0-dev.7 Â· local candidate
+## 0.2.0-dev.7 Ã‚Â· local candidate
 
 - Group private modules at build time to reduce native ESM startup work.
 - Reuse unchanged stylesheet tokens and streamline JavaScript classification.
 - Keep single-language entries separate from the full grammar registry.
 
-## 0.2.0-dev.6 Â· local candidate
+## 0.2.0-dev.6 Ã‚Â· local candidate
 
 - Render escaped HTML directly from lexer rows using the new /html entry.
 - Reduce intermediate work in CSS, SQL and script classification.
 - Compare the direct renderer with the packet adapter and require identical HTML on the benchmark inputs.
 
-## 0.2.0-dev.5 Â· local candidate
+## 0.2.0-dev.5 Ã‚Â· local candidate
 
 - Split the JavaScript, TypeScript, SQL and Python browser entries.
 - Add opt-in incremental packets and a reusable worker session.
 - Check package exports, declaration resolution and coverage before release.
 
-## 0.2.0-dev.4 Â· local candidate
+## 0.2.0-dev.4 Ã‚Â· local candidate
 
 - Add an offline playground and an executable quick start.
 - Include security guidance and the changelog in the archive. Check release notes and documentation links before staging.
 - The runtime API is unchanged. Existing dev.3 callers need no migration.
 
-## 0.2.0-dev.3 Â· local candidate
+## 0.2.0-dev.3 Ã‚Â· local candidate
 
 - Stream completed rows in JavaScript, TypeScript, SQL, JSON, Python, Rust, C#, C, C++ and Java. Preserve lexical state and keep the full path for cross-line post-processing.
 - Defer context rule allocation and exclude the full document pipeline from individual streaming language bundles.
 - Add tokenizeInWorker and visitRuns for clients that consume compact ranges. Existing token APIs remain available.
 
-## 0.2.0-dev.2 Â· local candidate
+## 0.2.0-dev.2 Ã‚Â· local candidate
 
 - Add individual highlighters for 235 language IDs, full and theme entries, and bounded browser worker rendering.
 - Stream JavaScript and TypeScript tokens and independent document rows to reduce peak memory.

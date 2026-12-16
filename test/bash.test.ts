@@ -19,7 +19,7 @@ describe('shell highlighting', () => {
     }
   });
 
-  it.each(["<<'EOT'", '<<"EOT"', '<<\\EOT', '<<EOT', '<<-EOT'])('ends %s before the next command', redirect => {
+  it.each(["<<'EOT'", '<<"EOT"', '<<\\EOT', '<<EOT', '<<-EOT', '10<<EOT'])('ends %s before the next command', redirect => {
     const end = redirect.includes('-') ? '\tEOT' : 'EOT';
     const code = ['cat ' + redirect, "it's", 'EOT more', end, 'npm test'].join('\r\n');
     const { tokens } = highlightSyntax(code, 'bash');
@@ -37,5 +37,101 @@ describe('shell highlighting', () => {
 
   it.each(['echo "<<EOF"', '# <<EOF', 'cat <<<word', 'echo $((1 << 2))', '((n << 2))'])('does not start a heredoc for %s', line => {
     expect(highlightSyntax(line + '\nnpm test', 'bash').tokens[1][0].color).toBe(themes.light.function);
+  });
+
+  it('preserves adjacent glob and escape tokens, offsets and surrounding text', () => {
+    const source = 'echo pre*\\?mid*end';
+    const { tokens } = highlightSyntax(source, 'bash');
+    const { key, string } = themes.light;
+    expect(tokens[0].slice(2).map(t => [t.content, t.offset, t.color])).toEqual([
+      ['pre', 5, string],
+      ['*', 8, key],
+      ['\\?', 9, key],
+      ['mid', 11, string],
+      ['*', 14, key],
+      ['end', 15, string],
+    ]);
+  });
+
+  it('separates an escaped slash from the replacement delimiter', () => {
+    const code = 'echo "${input/a\\/b/result}"';
+    const { tokens } = highlightSyntax(code, 'bash');
+    const separator = tokens[0].find(token => token.offset === code.lastIndexOf('/'));
+    expect(separator).toMatchObject({ content: '/', color: themes.light.operator });
+  });
+
+  it.each([
+    ['args+=(--one\n--key=value "$(id -u)" tail)', '--one', 'string'],
+    ['args+=(--one\n--key=value "$(id -u)" tail)', '--key=value', 'string'],
+    ['args+=(--one\n--key=value "$(id -u)" tail)', 'id', 'function'],
+    ['args+=(--one\n--key=value "$(id -u)" tail)', 'tail', 'string'],
+    ['dir="$(cd "$(dirname "$0")" && pwd)" bash -c true', 'dirname', 'function'],
+    ['dir="$(cd "$(dirname "$0")" && pwd)" bash -c true', 'bash', 'function'],
+    ['echo `id -u` done', '-u', 'key'],
+    ['local first second="$(mktemp -d)" third', 'third', 'identifier'],
+    ['echo "${outer:-${inner:-value}}"', 'outer', 'identifier'],
+    ['echo "${outer:-${inner:-value}}"', 'inner', 'identifier'],
+    ['echo "${!name}" "${foo^^}" "${args[@]}"', '@', 'operator'],
+    ['echo "${!name}" "${foo^^}" "${args[@]}"', '^^', 'operator'],
+    ['echo "${!name}" "${foo^^}" "${args[@]}"', 'name', 'identifier'],
+    ['[[ ( -L "$file" || -S "$file" ) && "$x" != foo ]]', '-L', 'operator'],
+    ['[[ ( -L "$file" || -S "$file" ) && "$x" != foo ]]', '!=', 'operator'],
+    ['case $x in a?*) for f in a b; do cp -R "$f" out; done ;; esac', 'cp', 'function'],
+    ['case $x in a?*) for f in a b; do cp -R "$f" out; done ;; esac', '?*', 'operator'],
+    ['read -r value <<< "$line"', '<<<', 'operator'],
+    ['while (( SECONDS < deadline )); do sleep 1; done', 'SECONDS', 'identifier'],
+    ['echo [\nnpm run', 'npm', 'function'],
+    ['cat -', '-', 'string'],
+    ['printf -n', '-n', 'key'],
+    ['printf 0.', '0.', 'string'],
+    ['printf .5', '.5', 'string'],
+    ['printf 1a', '1a', 'string'],
+    ['printf \u0661', '\u0661', 'string'],
+    ['\t  declare value=7', '7', 'number'],
+    ['for f in a b; do echo "$f"; done', 'in', 'keyword'],
+    ['select f in a b; do echo "$f"; done', 'f', 'identifier'],
+    ['sleep 0.025', '0.025', 'key'],
+    ['diff <(printf a) >(cat)', '<(', 'string'],
+    ['diff <(printf a) >(cat)', '>(', 'string'],
+    ['diff <(printf a) >(cat)', 'printf', 'class'],
+    ['run <(echo "$(id -u)") --end', '--end', 'key'],
+    ['value="${input//[[:space:]]/}"', '[[:space:]]', 'string'],
+    ['value="${input//a\\/b/c}"', '\\/', 'key'],
+    ['echo "${@: -2:1}"', '@', 'operator'],
+    ['echo "${var##*/}"', '*/', 'operator'],
+    ['[[ $target == *-linux ]]', '*', 'operator'],
+    ['[[ $target == *-linux ]]', '-linux', 'identifier'],
+    ['[[ $target =~ ^(foo|bar)\\.txt$ ]] && echo ok', '\\.', 'key'],
+    ['[[ $target =~ ^(foo|bar)\\.txt$ ]] && echo ok', 'echo', 'class'],
+    ['echo *.txt', '*', 'key'],
+    ['echo \\*', '\\*', 'key'],
+    ["IFS=$'\\n\\t' read -r x", '\\n', 'key'],
+    ["echo '$HOME\\n'", '\\n', 'string'],
+    ["echo $'x\\'y $HOME' end", '$HOME', 'string'],
+    ['echo "${value:$(offset):2}"', 'offset', 'function'],
+    ['echo "${value: -2:1}"', '-', 'operator'],
+    ['echo "${value:-default}"', ':-', 'operator'],
+    ['echo "${value:1:$count}"', '$count', 'identifier'],
+    ['exec 3>&-', '3', 'number'],
+    ['exec 3>&-', '>&-', 'operator'],
+    ['run 12< input', '12', 'number'],
+    ['run 2>&1', '>&', 'operator'],
+    ['run 2>&1', '1', 'number'],
+    ['first && second || last', '&&', 'operator'],
+    ['first && second || last', '||', 'operator'],
+    ['echo "${@:1:$#-2}"', '$#', 'key'],
+    ['echo "${@:1:$#-2}"', '-', 'operator'],
+    ['echo "${@:1:$#-2}"', '2', 'number'],
+    ['echo "${arr[4]}"', '4', 'number'],
+    ['case $x in (abc) echo ok ;; esac', 'echo', 'class'],
+    ['> out.txt echo ok', 'echo', 'class'],
+    ['$RUN --flag /tmp', '--flag', 'key'],
+    ['echo "a\\"$name" next', '$name', 'identifier'],
+  ] as const)('highlights %s at %s', (code, word, role) => {
+    const { tokens } = highlightSyntax(code, 'bash');
+    expect(tokens.map(row => row.map(token => token.content).join('')).join('\n')).toBe(code);
+    const offset = code.indexOf(word);
+    const token = tokens.flat().find(t => t.offset <= offset && t.offset + t.content.length >= offset + word.length);
+    expect(token?.color).toBe(themes.light[role]);
   });
 });

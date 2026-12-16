@@ -16,7 +16,8 @@ export interface HighlightPacket {
 
 export function packet(content: string, theme: HighlightInput['theme'], visit: RowSource, prefix?: HighlightPacket): HighlightPacket {
   // A run carries a five-bit index into this packet, independent of earlier requests.
-  const palette = createPalette(theme, prefix?.styles.map(style => ({ ...style })));
+  const styles = prefix?.styles.map(style => ({ ...style })) ?? [];
+  const byKey: Partial<Record<Part['type'], number>> = Object.create(null);
   let count = prefix?.runs.length ?? 0;
   let runs = new Uint32Array(count + Math.max(32, Math.min(Math.ceil(content.length / 3), 393216)));
   if (prefix) runs.set(prefix.runs);
@@ -28,23 +29,26 @@ export function packet(content: string, theme: HighlightInput['theme'], visit: R
   }
   visit(content, (parts) => {
     for (const part of parts) {
-      const length = part.value.length;
+      let length = part.value.length;
       if (!length) {
         continue;
       }
-      const style = palette.index(paintKey(part));
-      const last = runs[count - 1];
+      const key = paintKey(part);
+      const style = (byKey[key] ??= styleIndex(styles, syntaxPaint(key, theme)));
+      const last = count && runs[count - 1];
       if (last && (last & 31) === style && (last >>> 5) + length <= maxLength) {
-        runs[count - 1] += length * 32;
+        runs[count - 1] = last + length * 32;
       } else {
-        for (let left = length; left > 0; left -= maxLength) {
-          emit(Math.min(left, maxLength) * 32 + style);
+        while (length > maxLength) {
+          emit(maxLength * 32 + style);
+          length -= maxLength;
         }
+        emit(length * 32 + style);
       }
     }
     emit(0);
   });
-  return { styles: palette.styles, runs: count === runs.length ? runs : resize(runs, count) };
+  return { styles, runs: count === runs.length ? runs : resize(runs, count) };
 }
 
 // Prefer moving the backing store when supported. Never expose spare capacity
@@ -61,25 +65,12 @@ function resize(words: Uint32Array<ArrayBuffer>, size: number) {
 }
 
 const maxLength = 0x07ffffff;
-function createPalette(theme: string, styles: HighlightPaint[] = []) {
-  const byKey: Partial<Record<Part['type'], number>> = Object.create(null);
-  function index(key: Part['type']) {
-    const known = byKey[key];
-    if (known !== undefined) {
-      return known;
-    }
-    const paint = syntaxPaint(key, theme);
-    let i = styles.findIndex(
-      (s) => s.color === paint.color && s.className === paint.className && s.fontStyle === paint.fontStyle,
-    );
-    if (i < 0) {
-      i = styles.push(paint) - 1;
-      if (i >= 32) {
-        throw new Error('Too many syntax styles');
-      }
-    }
-    byKey[key] = i;
-    return i;
-  }
-  return { styles, index };
+
+function styleIndex(styles: HighlightPaint[], paint: HighlightPaint) {
+  const index = styles.findIndex(
+    (s) => s.color === paint.color && s.className === paint.className && s.fontStyle === paint.fontStyle,
+  );
+  if (index >= 0) return index;
+  if (styles.length >= 32) throw new Error('Too many syntax styles');
+  return styles.push(paint) - 1;
 }

@@ -1,4 +1,5 @@
 import { copyFile, readFile, unlink, writeFile } from 'node:fs/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import { dark, light } from '../dist/html-tags.js';
@@ -14,6 +15,12 @@ function registry(entries, includeEmbedded) {
   const imports = ["import { createResolver } from './resolver.js';"];
   const configs = [];
   for (const { id, config } of entries) {
+    // Vue and Svelte re-export HTML. Avoid bundling the embedded scanner twice.
+    const sharedIndex = includeEmbedded ? embedded.findIndex(entry => isDeepStrictEqual(entry.config, config)) : -1;
+    if (sharedIndex >= 0) {
+      configs.push("{id:'" + id + "',config:embedded[" + sharedIndex + "].config}");
+      continue;
+    }
     const name = 'p' + configs.length;
     imports.push("import * as " + name + " from '../lib/lang/" + id + ".js';");
     // Static property reads let esbuild skip the namespace getters.
@@ -42,6 +49,11 @@ for (const rule of Object.values(compact)) {
 }
 // Group common keywords in the same order across grammars for gzip.
 const frequency = new Map();
+for (const { config } of languages) {
+  for (const words of [config?.keywords, config?.typeKeywords]) {
+    if (words) for (const word of words) frequency.set(word, (frequency.get(word) ?? 0) + 1);
+  }
+}
 for (const [, , words] of Object.values(compact)) {
   for (const word of new Set(words.split(' '))) frequency.set(word, (frequency.get(word) ?? 0) + 1);
 }
@@ -55,7 +67,11 @@ for (const id of Object.keys(compact)) {
     assert.deepEqual(resolveCompact(id)[field], preset(id)[field], id + ' ' + field);
   }
 }
-const ordered = Object.entries(compact).sort(([, [a]], [, [b]]) => a < b ? -1 : a > b ? 1 : 0);
+const ordered = Object.entries(compact).sort(([, a], [, b]) => {
+  const left = a.join(' ');
+  const right = b.join(' ');
+  return left < right ? -1 : left > right ? 1 : 0;
+});
 await writeFile('dist/rules.js', 'export const extensions = ' + JSON.stringify(Object.fromEntries(ordered)));
 
 const native = languages.filter(lang => lang.config && !embedded.some(entry => entry.id === lang.id));
@@ -114,7 +130,13 @@ for (const entry of ['presets', 'embedded-presets', 'engine']) {
   const source = await readFile(path, 'utf8');
   const packed = source.replace(/new Set\(\[(?:"[\w@-]+",){3,}"[\w@-]+"\]\)/g, match =>
     'new Set("' + JSON.parse(match.slice(8, -1)).join(' ') + '".split(" "))');
-  await writeFile(path, packed);
+  // Order membership-only keyword sets consistently with the inherited rules.
+  const sorted = entry === 'engine' ? packed : packed.replace(/new Set\("([\w@ -]+)"\.split\(" "\)\)/g, (_, list) => {
+    const words = list.split(' ').sort();
+    words.sort((a, b) => (frequency.get(b) ?? 0) - (frequency.get(a) ?? 0));
+    return 'new Set("' + words.join(' ') + '".split(" "))';
+  });
+  await writeFile(path, sorted);
 }
 
 // Resolve palette and class boundaries once, before shipping the renderer.

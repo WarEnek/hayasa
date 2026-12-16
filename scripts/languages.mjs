@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { codeLanguages } from '../dist/language-catalog.js';
 import { canStream } from '../dist/engine.js';
 import { grammarFor } from '../dist/highlight.js';
@@ -10,6 +10,21 @@ import { languages } from '../lib/lang.js';
 const directory = new URL('../dist/languages/', import.meta.url);
 const native = new Set(languages.map(({ id }) => id));
 const direct = new Set(['javascript', 'typescript', 'python', 'sql', 'css', 'html', 'rust', 'json']);
+// The lexer needs only IDs and aliases. Let bundlers drop the display names
+// unless the consumer imports codeLanguages.
+const lookup = codeLanguages.map(({ id, aliases }) => {
+  const names = [id, ...aliases];
+  if (names.some(name => /[ |]/.test(name))) throw new Error('Invalid language lookup');
+  return names.join(' ');
+}).join('|');
+const catalog = new URL('../language-catalog.js', directory);
+const source = await readFile(catalog, 'utf8');
+const compact = source.replace('for (const { id, aliases } of languages) {',
+  'for (const row of ' + JSON.stringify(lookup) + '.split("|")) { const [id, ...aliases] = row.split(" ");');
+if (source === compact) throw new Error('Missing language lookup loop');
+await writeFile(new URL('../languages.json', directory), JSON.stringify(codeLanguages));
+await writeFile(catalog, compact);
+
 await mkdir(directory);
 for (const { id } of codeLanguages) {
   if (!/^[a-z0-9_-]+$/.test(id)) throw new Error('Invalid language ID');
