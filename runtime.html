@@ -13,7 +13,7 @@
 <header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header>
 <main class="article manual">
 <nav aria-label="Documentation"><a href="./docs.html">Start here</a><a href="./api.html">API</a><a href="./languages.html">Languages</a><a href="./runtime.html">Runtime</a><a href="./agents.html">Agents</a></nav>
-<h1>Runtime details</h1>
+<!--email_off--><h1>Runtime details</h1>
 <h2 id="repeated-calls-in-node">Repeated calls in Node</h2>
 <p>When Node resolves the <code>module-sync</code> condition, the HTML entry loads the general engine on demand. It retains at most 32 numeric style plans with a combined array payload of 128 KiB, plus keys and map overhead. Inputs of 32 through 32,768 UTF-16 units use a SHA-256 digest of the UTF-16LE text, language and theme as a lookup key. Source and HTML strings are never stored in the map. Each call escapes its own input. The cache is shared across calls within a module instance. Browser builds and single-language entries do not use this cache. Within a single generated file the Node renderer can also reuse ranges across independent, equal-width blocks that differ only in decimal digits. Ambiguous block boundaries fall back to the normal scanner.</p>
 <h2 id="browser-rendering">Browser rendering</h2>
@@ -38,7 +38,7 @@ const result = await session.tokenize(input, { key: &#39;editor&#39;, priority: 
 session.dispose()
 </code></pre>
 <p>The Vite example assumes a HighlightInput named input. See the <a href="./api.html#highlight-user-input-in-a-worker">complete example</a>. A session runs one job at a time with the same limits as the guard. Higher priority runs first among waiting jobs. Equal priorities are FIFO. A new request with the same key cancels its predecessor. Active cancellation terminates the worker and discards its cache. Pass an AbortSignal via the signal option for explicit cancellation. Defaults are 32 waiting jobs and 15 seconds idle time. Set maxQueue and idleMs to suit the view. The worker keeps a single incremental highlighter for the last language and theme.</p>
-
+<!--/email_off-->
 </main>
 <footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./runtime.md">Markdown</a></footer>
 </body>

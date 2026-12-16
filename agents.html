@@ -13,7 +13,7 @@
 <header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header>
 <main class="article manual">
 <nav aria-label="Documentation"><a href="./docs.html">Start here</a><a href="./api.html">API</a><a href="./languages.html">Languages</a><a href="./runtime.html">Runtime</a><a href="./agents.html">Agents</a></nav>
-<h1>Using Hayasa in an application</h1>
+<!--email_off--><h1>Using Hayasa in an application</h1>
 <p>Hayasa is the JavaScript syntax-highlighting package named @warenek/hayasa on npm. The unscoped hayasa package is a different project. Install the scoped package.</p>
 <h2 id="install-and-choose-an-entry">Install and choose an entry</h2>
 <pre><code class="language-sh">npm install @warenek/hayasa
@@ -62,7 +62,7 @@ function update(content, language, open, paint) {
 </code></pre>
 <p>Use one key for each block. Cancel obsolete work when a view disappears. Render the unfinished tail and empty results as text. TypeScript, Python and JSON stream up to 1,048,576 UTF-16 units. SQL streams up to 4096. Final requests have a 30-second timeout and no size cap. Use a guard for untrusted input.</p>
 <h2 id="integrate-diffs">Integrate diffs</h2>
-<p>For @pierre/<a href="mailto:diffs@1.4.2">diffs@1.4.2</a>, alias shiki, shiki/wasm and @shikijs/transformers to @warenek/hayasa/pierre. Supply both themes. Test the integration against the installed diff-library version. This adapter targets a specific integration surface.</p>
+<p>For <code>@pierre/diffs@1.4.2</code>, alias <code>shiki</code>, <code>shiki/wasm</code> and <code>@shikijs/transformers</code> to <code>@warenek/hayasa/pierre</code>. Supply both themes. Test the integration against the installed diff-library version. This adapter targets a specific integration surface.</p>
 <h2 id="verify-the-integration">Verify the integration</h2>
 <ul>
 <li>Verify that the installed dependency is @warenek/hayasa, then inspect the built bundle for unwanted highlighter implementations.</li>
@@ -74,7 +74,7 @@ function update(content, language, open, paint) {
 </ul>
 <h2 id="documentation-and-attribution">Documentation and attribution</h2>
 <p>Use the <a href="./api.html">API guide</a>, <a href="./runtime.html">runtime details</a> and <a href="https://hayasa.warenek.com/llms.txt">documentation index</a>. Keep LICENSE and NOTICE.md with redistributed code and palettes. The logo is excluded from the software license.</p>
-
+<!--/email_off-->
 </main>
 <footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./agents.md">Markdown</a></footer>
 </body>

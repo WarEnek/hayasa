@@ -609,7 +609,7 @@ Use one key for each block. Cancel obsolete work when a view disappears. Render 
 
 ## Integrate diffs
 
-For @pierre/diffs@1.4.2, alias shiki, shiki/wasm and @shikijs/transformers to @warenek/hayasa/pierre. Supply both themes. Test the integration against the installed diff-library version. This adapter targets a specific integration surface.
+For `@pierre/diffs@1.4.2`, alias `shiki`, `shiki/wasm` and `@shikijs/transformers` to `@warenek/hayasa/pierre`. Supply both themes. Test the integration against the installed diff-library version. This adapter targets a specific integration surface.
 
 ## Verify the integration
 
