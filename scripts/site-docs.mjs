@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const base = 'https://warenek.github.io/hayasa/';
+const repo = 'https://github.com/WarEnek/hayasa/';
+const read = async (path) => (await readFile(path, 'utf8')).replaceAll('\r\n', '\n').trim();
+
+export async function siteDocs({ version, measurements, rows, content }) {
+  const [readme, runtime, catalog] = await Promise.all(
+    ['README.md', 'docs/runtime.md', 'dist/languages.json'].map(read),
+  );
+  const languages = JSON.parse(catalog);
+  const aliases = languages.flatMap((language) => language.aliases);
+  const summary = `Hayasa is a JavaScript library for syntax highlighting in ${languages.length} languages with zero runtime dependencies.`;
+  const usage = 'Use renderHtml to turn source code into escaped HTML with inline colors. For untrusted input, run the highlighter in a worker.';
+  const method = `From import to the first JavaScript block as HTML. Median of seven fresh Node.js ${measurements.node} processes. The test used Hayasa ${measurements.versions['@warenek/hayasa']}.`;
+  const api = readme
+    .replace(/^[^]*?(?=^# Hayasa$)/m, '')
+    .replace(/\]\((NOTICE.md|LICENSE|SECURITY.md|CHANGELOG.md)\)/g, '](' + repo + 'blob/main/$1)');
+  const example = api.match(/## Render a code block\n+```js\n([\s\S]*?)\n```/u)?.[1];
+  assert.ok(example?.includes('renderHtml'), 'Missing README example');
+  const links = [
+    ['index.md', 'Quick start', 'Install Hayasa, render a code block and compare cold starts.'],
+    ['api.md', 'API guide', 'Choose an import, update previews, stream code and handle untrusted input.'],
+    ['languages.md', 'Language catalog', 'Look up canonical module IDs and aliases.'],
+    ['runtime.md', 'Runtime details', 'Check worker limits, caching and troubleshooting.'],
+  ].map(([path, title, description]) => `- [${title}](${base}${path}) — ${description}`).join('\n');
+  const intro = `# Hayasa
+
+> ${summary}
+
+Version ${version} · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](${repo}) · [Playground](${base})
+
+## Documentation
+
+${links}`;
+  const home = `${intro}
+
+## Install
+
+~~~sh
+npm install @warenek/hayasa
+~~~
+
+## Render a code block
+
+${usage}
+
+~~~js
+${example}
+~~~
+
+## Playground example
+
+The [playground](${base}) runs locally in the browser. Edit the TypeScript example or stream it in chunks.
+
+~~~ts
+${content}
+~~~
+
+## Time to first highlight
+
+${method}
+
+| Renderer | First block |
+| --- | ---: |
+${rows.map(([name, ms]) => `| ${name} | ${ms.toFixed(2)} ms |`).join('\n')}
+
+[All 13 results and methodology](${repo}blob/main/benchmarks/compare/README.md)`;
+  const ids = `# Hayasa languages
+
+${languages.length} languages and ${aliases.length} aliases. Use canonical IDs for module paths. Resolve an alias with \`codeLanguage\` from \`@warenek/hayasa/catalog\`.
+
+| Language | ID | Aliases |
+| --- | --- | --- |
+${languages.map(({ name, id, aliases }) => `| ${name} | ${id} | ${aliases.join(', ')} |`).join('\n')}`;
+  const pages = {
+    'index.md': home,
+    'api.md': api,
+    'runtime.md': runtime.replace('../README.md#', base + 'api.md#'),
+    'languages.md': ids,
+  };
+  const docs = {
+    ...pages,
+    'llms.txt': `${intro}
+- [Complete documentation](${base}llms-full.txt) — All four documents in one file.`,
+    'llms-full.txt': Object.values(pages).join('\n\n---\n\n'),
+  };
+  for (const [name, text] of Object.entries(docs)) {
+    assert.match(text, /^# .+\n/, name);
+    for (const [, href] of text.matchAll(/\]\(([^)]+)\)/g)) {
+      assert.match(href, /^https:\/\//, name);
+      if (href.startsWith(base) && href !== base) {
+        assert.ok(Object.hasOwn(docs, href.slice(base.length).split('#')[0]), href);
+      }
+    }
+  }
+  return { base, summary, usage, method, example, docs };
+}

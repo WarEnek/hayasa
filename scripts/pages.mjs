@@ -1,3 +1,4 @@
+import { siteDocs } from './site-docs.mjs';
 import { examples } from '../site/examples.js';
 import { renderHtml } from '../dist/eight.js';
 import { build } from 'esbuild';
@@ -34,7 +35,13 @@ const table = rows
   .map(([name, ms]) => '<tr><th scope="row">' + name + '</th><td>' + ms.toFixed(2) + ' ms</td></tr>')
   .join('');
 const content = examples.typescript;
+const { base, summary, usage, method, example, docs } = await siteDocs({ version, measurements, rows, content });
 const page = template
+  .replaceAll('<!-- base -->', base)
+  .replace('<!-- summary -->', summary)
+  .replace('<!-- usage -->', usage)
+  .replace('<!-- method -->', method)
+  .replace('<!-- example -->', () => example.replaceAll('&', '&amp;').replaceAll('<', '&lt;'))
   .replace('<!-- results -->', table)
   .replace('<!-- version -->', version)
   .replace('<!-- input -->', () => content.replaceAll('&', '&amp;').replaceAll('<', '&lt;'))
@@ -46,9 +53,14 @@ const page = template
       .map((_, i) => i + 1)
       .join('\n'),
   );
+assert.doesNotMatch(page, /<!--/);
+assert.equal(page.match(/<h1\b/g)?.length, 1);
+assert.ok(page.includes('rel="alternate" type="text/markdown" href="' + base + 'index.md"'));
+assert.ok(page.includes('href="./llms.txt"'));
 await mkdir(dir, { recursive: true });
 await Promise.all([
   write('index.html', page),
+  ...Object.entries(docs).map(([name, text]) => write(name, text + '\n')),
   write('notices.txt', [license, notice, 'Manrope Latin (Fontsource 5.3.2)', font].join('\n')),
   write('.nojekyll', ''),
   copyFile('.github/hayasa.svg', join(dir, 'hayasa.svg')),

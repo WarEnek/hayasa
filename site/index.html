@@ -3,10 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
-  <meta name="description" content="Try Hayasa, a local syntax highlighter for 235 languages. Edit a snippet, stream it, and see how fast it renders in your browser.">
+  <meta name="description" content="<!-- summary -->">
   <meta name="theme-color" content="#f1f4ff">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; form-action 'none'">
   <title>Hayasa — Syntax highlighting for 235 languages</title>
+  <link rel="canonical" href="<!-- base -->">
+  <link rel="alternate" type="text/markdown" href="<!-- base -->index.md">
   <link rel="icon" href="./mark.svg">
   <link rel="preload" href="./manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
@@ -34,7 +36,7 @@
       <div class="strips left" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="strips right" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <h1 id="title">Hayasa<img class="fly" src="./hayasa.svg" alt="" width="1263" height="717"></h1>
-      <p>Fast syntax highlighting for 235 languages.<br>Zero runtime dependencies.</p>
+      <p>A JavaScript library for syntax highlighting.<br>235 languages. Zero runtime dependencies.</p>
       <button class="install" data-copy="install" aria-label="Copy npm install @warenek/hayasa" title="Copy install command">
         <code>npm install @warenek/hayasa</code><svg><use href="#copy"/></svg>
       </button>
@@ -67,10 +69,18 @@
       </div>
       <noscript>Enable JavaScript for the playground. The installation command and documentation work without it.</noscript>
     </section>
+    <section class="guide" aria-labelledby="guide-title">
+      <div>
+        <h2 id="guide-title">Render a code block</h2>
+        <p><!-- usage --></p>
+        <a href="./api.md">API guide</a> · <a href="./languages.md">Languages and aliases</a>
+      </div>
+      <pre aria-label="JavaScript example"><code><!-- example --></code></pre>
+    </section>
     <section id="benchmarks" tabindex="-1" aria-labelledby="bench-title">
       <div>
         <h2 id="bench-title">Time to first<br>highlight</h2>
-        <p>From importing the library to returning the first JavaScript block as HTML. Median of seven fresh Node.js processes.</p>
+        <p><!-- method --></p>
         <a href="https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare">All 13 results and methodology <svg><use href="#arrow"/></svg></a>
       </div>
       <table>
@@ -84,6 +94,8 @@
     <span>Hayasa <a href="https://github.com/WarEnek/hayasa/releases">v<!-- version --></a></span>
     <a href="https://www.npmjs.com/package/@warenek/hayasa">npm <svg><use href="#arrow"/></svg></a>
     <a href="https://github.com/WarEnek/hayasa/blob/main/LICENSE">MIT License</a>
+    <a href="./index.md">Markdown</a>
+    <a href="./llms.txt">llms.txt</a>
     <a href="./notices.txt">Credits</a>
   </footer>
   <dialog id="picker" aria-labelledby="pick-title">

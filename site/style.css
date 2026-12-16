@@ -250,6 +250,7 @@ h1 {
   background: var(--red);
 }
 .demo,
+.guide,
 #benchmarks {
   width: min(90%, 900px);
   margin: auto;
@@ -458,9 +459,26 @@ textarea:focus {
   margin-right: 7px;
   vertical-align: 1px;
 }
+noscript {
+  display: block;
+  padding: 0 16px 16px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.guide pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: white;
+  font: 14px/1.6 var(--mono);
+}
+.guide,
 #benchmarks {
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
+  grid-template-columns: 1fr minmax(0, 1.15fr);
   gap: 10%;
   padding: 115px 0;
   align-items: center;
@@ -471,14 +489,20 @@ h2 {
   letter-spacing: -0.068em;
   line-height: 1.06;
 }
+.guide {
+  padding-bottom: 0;
+}
+.guide p,
 #benchmarks p {
   color: var(--sub);
   margin: 20px 0;
 }
+.guide a,
 #benchmarks a {
   color: #3651c8;
   font-weight: 700;
 }
+.guide a:hover,
 #benchmarks a:hover {
   text-decoration: underline;
 }
@@ -512,6 +536,7 @@ tbody tr:first-child > * {
   font-weight: 800;
 }
 footer {
+  flex-wrap: wrap;
   border-top: 1px solid #d9deee;
   padding: 28px 0 38px;
   gap: 24px;
@@ -716,6 +741,7 @@ html:has(dialog[open]) {
   .hero p {
     margin: 20px auto 25px;
   }
+  .guide,
   #benchmarks {
     gap: 6%;
   }
@@ -819,6 +845,15 @@ html:has(dialog[open]) {
     font-size: 12px;
     padding: 10px 15px 15px;
   }
+  .guide {
+    display: block;
+    padding-top: 70px;
+  }
+  .guide pre {
+    margin-top: 20px;
+    font-size: 13px;
+    padding: 16px;
+  }
   #benchmarks {
     display: block;
     padding: 70px 0;
@@ -833,7 +868,6 @@ html:has(dialog[open]) {
   footer {
     font-size: 12px;
     gap: 13px;
-    flex-wrap: wrap;
   }
   footer span a {
     display: none;

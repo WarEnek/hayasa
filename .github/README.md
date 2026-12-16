@@ -6,6 +6,7 @@
   <a href="https://warenek.github.io/hayasa/"><strong>Live playground</strong></a> ·
   <a href="https://www.npmjs.com/package/@warenek/hayasa">npm</a> ·
   <a href="../README.md">API guide</a> ·
+  <a href="https://warenek.github.io/hayasa/llms.txt">Documentation index</a> ·
   <a href="../benchmarks/compare/README.md">Benchmarks</a> ·
   <a href="../docs/runtime.md">Runtime</a> ·
   <a href="../CHANGELOG.md">Changes</a> ·
@@ -36,14 +37,14 @@ The full API accepts 97 aliases. The HTML renderer escapes source text and handl
 
 ## Performance
 
-I timed the same eight files in Node 26.3.0. **First** includes imports and the first pass. **Warm** is a repeat pass. Heap is retained JavaScript memory after garbage collection.
+I timed Hayasa 0.2.2 and the other renderers on the same eight files in Node 26.3.0. **First** includes imports and the first pass. **Warm** is a repeat pass. Heap is retained JavaScript memory after garbage collection.
 
 | Renderer | First | Warm | Heap |
 | :-- | --: | --: | --: |
 | **Hayasa** | **20.21 ms** | **2.63 ms** | 1.08 MiB |
 | Speed Highlight | 22.60 ms | 2.81 ms | **0.83 MiB** |
 | Sugar High | 34.93 ms | 3.19 ms | 1.85 MiB |
-| Prism | 36.37 ms | 4.12 ms | 1.63 MiB |
+| Prism | 38.48 ms | 4.12 ms | 1.63 MiB |
 | Highlight.js | 87.26 ms | 7.67 ms | 3.34 MiB |
 
 Medians of seven processes per renderer. The warm ranking changed in a longer check. Speed Highlight kept the smallest Node heap.
