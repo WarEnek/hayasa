@@ -1,4 +1,5 @@
 import { metadata } from './metadata.mjs';
+import { renderHtml as renderExample } from '../dist/render.js';
 import { docPages } from './doc-pages.mjs';
 import { articles } from './articles.mjs';
 import { siteDocs } from './site-docs.mjs';
@@ -46,7 +47,7 @@ const page = template
   .replace('<!-- metadata -->', () => head)
   .replace('<!-- usage -->', usage)
   .replace('<!-- method -->', method)
-  .replace('<!-- example -->', () => example.replaceAll('&', '&amp;').replaceAll('<', '&lt;'))
+  .replace('<!-- example -->', () => renderExample({ content: example, language: 'javascript', theme: 'dark' }))
   .replace('<!-- results -->', table)
   .replace('<!-- version -->', version)
   .replace('<!-- input -->', () => content.replaceAll('&', '&amp;').replaceAll('<', '&lt;'))

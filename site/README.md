@@ -24,3 +24,5 @@ GitHub Pages hosts the static files. Cloudflare proxies only hayasa.warenek.com 
 The page build copies the social previews from site/cards. To update the artwork or captions, run `node scripts/cards.mjs` with Google Chrome and playwright-core installed, then rebuild the site. An optional argument can point to an existing playwright-core/index.mjs. The original mascot and Manrope font come from the repository.
 
 Public HTML routes omit the extension, such as /docs and /api. GitHub Pages retains the .html files behind the Cloudflare Worker. Legacy .html paths and trailing slashes redirect permanently to the canonical URL. Query parameters are preserved. Markdown files retain .md extensions and remain available through Accept negotiation.
+
+Fenced code in the HTML documentation and the homepage quick start is highlighted by Hayasa during the Pages build. Markdown files keep their original source. Documentation requires no client-side highlighter or JavaScript.

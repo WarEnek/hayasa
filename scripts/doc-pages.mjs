@@ -1,12 +1,22 @@
 import { metadata } from './metadata.mjs';
-import { marked } from 'marked';
+import { renderHtml } from '../dist/render.js';
+import { Marked } from 'marked';
 import { writeFile } from 'node:fs/promises';
+
+const markdown = new Marked({
+  renderer: {
+    code({ text, lang }) {
+      return renderHtml({ content: text + '\n', language: lang?.split(/\s+/)[0] || 'text', theme: 'dark' })
+        .replace('<pre>', '<pre tabindex="0" aria-label="Code example">');
+    },
+  },
+});
 
 export async function docPages({ base, docs, dir }) {
   for (const slug of ['docs', 'api', 'languages', 'runtime', 'agents']) {
     const source = docs[slug + '.md'];
     // Only render repository-owned Markdown at build time.
-    const body = marked.parse(source)
+    const body = markdown.parse(source)
       .replaceAll('<table>', '<div class="data"><table>')
       .replaceAll('</table>', '</table></div>')
       .replace(/<h2>([^<]+)<\/h2>/g, (_, label) =>

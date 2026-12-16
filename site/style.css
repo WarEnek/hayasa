@@ -990,3 +990,18 @@ html:has(dialog[open]) {
   padding: 10px;
   text-align: left;
 }
+
+.manual pre {
+  margin-block: 24px;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  max-width: 100%;
+}
+.manual pre code, .guide pre code {
+  font: inherit;
+  letter-spacing: normal;
+}
+.code-example {
+  min-width: 0;
+}
