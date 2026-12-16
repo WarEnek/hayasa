@@ -2,7 +2,7 @@
 
 > Hayasa is a JavaScript library for syntax highlighting in 235 languages with zero runtime dependencies.
 
-Version 0.3.1 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://warenek.github.io/hayasa/)
+Version 0.3.2 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://warenek.github.io/hayasa/)
 
 ## Documentation
 

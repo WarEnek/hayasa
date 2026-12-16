@@ -13,7 +13,7 @@ npm install @warenek/hayasa
 You can also install the release archive locally.
 
 ```sh
-npm install ./warenek-hayasa-0.3.1.tgz
+npm install ./warenek-hayasa-0.3.2.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+. Save the example as `example.mjs` and run `node example.mjs`.

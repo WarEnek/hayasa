@@ -2,7 +2,7 @@
 
 > Hayasa is a JavaScript library for syntax highlighting in 235 languages with zero runtime dependencies.
 
-Version 0.3.1 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://warenek.github.io/hayasa/)
+Version 0.3.2 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://warenek.github.io/hayasa/)
 
 ## Documentation
 
@@ -78,7 +78,7 @@ npm install @warenek/hayasa
 You can also install the release archive locally.
 
 ```sh
-npm install ./warenek-hayasa-0.3.1.tgz
+npm install ./warenek-hayasa-0.3.2.tgz
 ```
 
 Use a modern ESM bundler or Node.js 22.12+. Save the example as `example.mjs` and run `node example.mjs`.
@@ -484,3 +484,126 @@ The Vite example assumes a HighlightInput named input. See the [complete example
 | YAML | yaml | yml |
 | ZenScript | zenscript |  |
 | Zig | zig |  |
+
+---
+
+# Hayasa vs Shiki
+
+Compare syntax highlighting on the same eight real source files. Results are medians of seven fresh Node.js processes, recorded with Hayasa 0.2.2. They are historical measurements, not new measurements of the current release.
+
+| Renderer | First JS (ms) | Eight files (ms) | Warm eight (ms) | Retained heap (MiB) |
+| --- | --- | --- | --- | --- |
+| Hayasa | 7.24 | 20.21 | 2.63 | 1.08 |
+| Shiki WASM | 241.91 | 542.67 | 60.07 | 10.34 |
+
+Imports and initialization count toward the first block. Warm calls run after initialization. Retained heap is JavaScript memory after garbage collection, not peak RAM. Different libraries support different languages and produce different output.
+
+Shiki uses TextMate grammars and themes. Hayasa uses its own lexical scanner derived from Sugar High. Color differences can occur on unfamiliar syntax. This comparison includes the Shiki WASM configuration.
+
+- [Full benchmark methodology and all 13 configurations](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md)
+- [Raw samples, versions and hardware](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/results.json)
+- [Benchmark adapters](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs)
+- [API guide](https://warenek.github.io/hayasa/api.md)
+
+---
+
+# Hayasa vs Prism
+
+Compare syntax highlighting on the same eight real source files. Results are medians of seven fresh Node.js processes, recorded with Hayasa 0.2.2. They are historical measurements, not new measurements of the current release.
+
+| Renderer | First JS (ms) | Eight files (ms) | Warm eight (ms) | Retained heap (MiB) |
+| --- | --- | --- | --- | --- |
+| Hayasa | 7.24 | 20.21 | 2.63 | 1.08 |
+| Prism | 16.31 | 38.48 | 4.12 | 1.63 |
+
+Imports and initialization count toward the first block. Warm calls run after initialization. Retained heap is JavaScript memory after garbage collection, not peak RAM. Different libraries support different languages and produce different output.
+
+Hayasa includes HTML, token ranges, workers and streaming APIs. Check your required languages and themes before migrating. Throughput, startup, memory and grammar fidelity are separate decisions.
+
+- [Full benchmark methodology and all 13 configurations](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md)
+- [Raw samples, versions and hardware](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/results.json)
+- [Benchmark adapters](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs)
+- [API guide](https://warenek.github.io/hayasa/api.md)
+
+---
+
+# Hayasa vs Highlight.js
+
+Compare syntax highlighting on the same eight real source files. Results are medians of seven fresh Node.js processes, recorded with Hayasa 0.2.2. They are historical measurements, not new measurements of the current release.
+
+| Renderer | First JS (ms) | Eight files (ms) | Warm eight (ms) | Retained heap (MiB) |
+| --- | --- | --- | --- | --- |
+| Hayasa | 7.24 | 20.21 | 2.63 | 1.08 |
+| Highlight.js | 31.79 | 87.26 | 7.67 | 3.34 |
+
+Imports and initialization count toward the first block. Warm calls run after initialization. Retained heap is JavaScript memory after garbage collection, not peak RAM. Different libraries support different languages and produce different output.
+
+Hayasa includes HTML, token ranges, workers and streaming APIs. Check your required languages and themes before migrating. Throughput, startup, memory and grammar fidelity are separate decisions.
+
+- [Full benchmark methodology and all 13 configurations](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md)
+- [Raw samples, versions and hardware](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/results.json)
+- [Benchmark adapters](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs)
+- [API guide](https://warenek.github.io/hayasa/api.md)
+
+---
+
+# Hayasa vs Speed Highlight
+
+Compare syntax highlighting on the same eight real source files. Results are medians of seven fresh Node.js processes, recorded with Hayasa 0.2.2. They are historical measurements, not new measurements of the current release.
+
+| Renderer | First JS (ms) | Eight files (ms) | Warm eight (ms) | Retained heap (MiB) |
+| --- | --- | --- | --- | --- |
+| Hayasa | 7.24 | 20.21 | 2.63 | 1.08 |
+| Speed Highlight | 9.37 | 22.60 | 2.81 | 0.83 |
+
+Imports and initialization count toward the first block. Warm calls run after initialization. Retained heap is JavaScript memory after garbage collection, not peak RAM. Different libraries support different languages and produce different output.
+
+Speed Highlight retained less memory in this run. Hayasa reached the first block sooner. The warm ranking changed during a longer follow-up run. Choose against your own workload.
+
+- [Full benchmark methodology and all 13 configurations](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md)
+- [Raw samples, versions and hardware](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/results.json)
+- [Benchmark adapters](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs)
+- [API guide](https://warenek.github.io/hayasa/api.md)
+
+---
+
+# Replacing Shiki with Hayasa in the Ardor chat
+
+The chat inside ardor.cloud renders streamed source code. We replaced Shiki with Hayasa in Agent Chat and replayed the same TypeScript, Python, JSON and SQL examples on the ARD-4102 feature stage. The integration uses Hayasa 0.3.1.
+
+| Language | Shiki median (ms) | Hayasa 0.3.1 median (ms) |
+| --- | --- | --- |
+| TypeScript | 329.41 | 14.29 |
+| Python | 233.72 | 18.41 |
+| JSON | 33.58 | 16.93 |
+| SQL | 216.76 | Highlighted before closing, 20/20 |
+
+Each latency starts when the final stream batch arrives and ends at the first Chrome Paint of the ready highlighted block. There were 20 repeats per language per engine. SQL had already painted before the final batch with Hayasa. The same 16 source partitions and nominal 30 ms gaps were replayed in each configuration.
+
+| Metric | Shiki | Hayasa 0.3.1 |
+| --- | --- | --- |
+| Main-thread TaskDuration across 80 replays | 17.41 s | 9.37 s |
+| Worker and static JS dependencies, individually gzip compressed | 1,730,975 bytes | 80,376 bytes |
+
+Main-thread time includes UI work and instrumentation. Phases were sequential, so browser scheduling and background activity can affect the comparison. Bundle sizes describe built files, not transferred bytes on a clean cold network load. Cache behavior changes actual transfers.
+
+An earlier build also reduced the median time from page navigation to all eight saved code blocks being highlighted from 7.98 s to 6.57 s over five runs per engine. The intervals overlapped. This is a feature-stage observation, not a guarantee that every chat loads 1.21 times faster.
+
+Color and token-class comparison found zero differences across the eight tested saved blocks, covering 1,558 non-newline characters. This establishes parity for these examples. It does not establish parity for every input in all 235 languages.
+
+- [Agent Chat integration and measurement notes](https://github.com/Ardor-Cerebrum/agent-chat-app/pull/56)
+- [Public Hayasa regression tests](https://github.com/WarEnek/hayasa/blob/v0.3.1/test/syntax-parity.test.ts)
+- [Hayasa 0.3.1 release](https://github.com/WarEnek/hayasa/releases/tag/v0.3.1)
+- [Ardor](https://ardor.cloud/)
+
+---
+
+# Hayasa syntax highlighting comparisons
+
+Compare startup, repeat rendering, memory and real chat behavior. Each page states the tested version and workload.
+
+- [Hayasa vs Shiki](https://warenek.github.io/hayasa/hayasa-vs-shiki.md)
+- [Hayasa vs Prism](https://warenek.github.io/hayasa/hayasa-vs-prism.md)
+- [Hayasa vs Highlight.js](https://warenek.github.io/hayasa/hayasa-vs-highlight-js.md)
+- [Hayasa vs Speed Highlight](https://warenek.github.io/hayasa/hayasa-vs-speed-highlight.md)
+- [Replacing Shiki with Hayasa in the Ardor chat](https://warenek.github.io/hayasa/ardor-chat.md)
