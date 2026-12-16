@@ -61,7 +61,7 @@ export async function articles({ measurements, base, docs, dir }) {
   for (const [slug, page] of Object.entries(pages)) {
     const markdown = '# ' + page.title + '\n\n' + page.blocks.map((block) => {
       if (block.text) return block.text;
-      if (block.links) return block.links.map(([title, url]) => '- [' + title + '](' + url.startsWith(base) ? url.replace(/\.html$/, '.md') : url + ')').join('\n');
+      if (block.links) return block.links.map(([title, url]) => '- [' + title + '](' + (url.startsWith(base) ? url.replace(/\.html$/, '.md') : url) + ')').join('\n');
       return '| ' + block.headers.join(' | ') + ' |\n| ' + block.headers.map(() => '---').join(' | ') + ' |\n' + block.rows.map((row) => '| ' + row.join(' | ') + ' |').join('\n');
     }).join('\n\n');
     const html = page.blocks.map((block) => {
