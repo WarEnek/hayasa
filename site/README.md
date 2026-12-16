@@ -19,4 +19,4 @@ Quality builds the page. Publish only the generated files from artifacts/pages t
 
 The Pages build writes [index.md](https://hayasa.warenek.com/index.md), the API and runtime guides, and a table from the built language catalog. [llms.txt](https://hayasa.warenek.com/llms.txt) links to the documents. [llms-full.txt](https://hayasa.warenek.com/llms-full.txt) combines them. The HTML and Markdown share the README example and the recorded benchmark samples. Keep the measured version separate from the package version.
 
-Use the explicit Markdown URLs on GitHub Pages. The project lives under /hayasa/ and cannot set host-wide robots rules or negotiate responses by Accept. None of the documentation files load with the playground.
+GitHub Pages hosts the static files. Cloudflare proxies only hayasa.warenek.com for this Worker. Deploy changes to site/edge.mjs with `wrangler deploy --config site/wrangler.jsonc`. Check both the HTML Link header and `curl -i -H "Accept: text/markdown" https://hayasa.warenek.com/`. Local static previews use explicit .md links. The documentation renderer runs only during the build.

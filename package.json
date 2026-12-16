@@ -139,6 +139,7 @@
     "@size-limit/file": "14.3.0",
     "@vitest/coverage-v8": "4.1.12",
     "esbuild": "0.28.2",
+    "marked": "17.0.1",
     "publint": "0.3.25",
     "size-limit": "14.3.0",
     "terser": "5.51.4",

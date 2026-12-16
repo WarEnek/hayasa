@@ -1,3 +1,4 @@
+import { docPages } from './doc-pages.mjs';
 import { articles } from './articles.mjs';
 import { siteDocs } from './site-docs.mjs';
 import { examples } from '../site/examples.js';
@@ -59,6 +60,7 @@ assert.equal(page.match(/<h1\b/g)?.length, 1);
 assert.ok(page.includes('rel="alternate" type="text/markdown" href="' + base + 'index.md"'));
 assert.ok(page.includes('href="./llms.txt"'));
 await mkdir(dir, { recursive: true });
+await docPages({ base, docs, dir });
 await articles({ measurements, base, docs, dir });
 await Promise.all([
   write('index.html', page),
@@ -67,7 +69,7 @@ await Promise.all([
   write('.nojekyll', ''),
   write('CNAME', 'hayasa.warenek.com\n'),
   write('robots.txt', 'User-agent: *\nContent-Signal: search=yes, ai-input=yes\nAllow: /\nSitemap: ' + base + 'sitemap.xml\n'),
-  write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ['', 'comparisons.html', 'hayasa-vs-shiki.html', 'hayasa-vs-prism.html', 'hayasa-vs-highlight-js.html', 'hayasa-vs-speed-highlight.html', 'ardor-chat.html'].map((path) => '<url><loc>' + base + path + '</loc></url>').join('') + '</urlset>'),
+  write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(docs).filter(name => name.endsWith('.md')).map(name => name === 'index.md' ? '' : name.replace('.md', '.html')).map((path) => '<url><loc>' + base + path + '</loc></url>').join('') + '</urlset>'),
   copyFile('.github/hayasa.svg', join(dir, 'hayasa.svg')),
   copyFile('site/mark.svg', join(dir, 'mark.svg')),
   copyFile('site/fonts/manrope.woff2', join(dir, 'manrope.woff2')),

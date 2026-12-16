@@ -27,7 +27,7 @@
     <a class="brand" href="#top"><img src="./mark.svg" width="29" height="29" alt="">Hayasa</a>
     <nav aria-label="Main">
       <a href="#benchmarks">Benchmarks</a>
-      <a href="https://github.com/WarEnek/hayasa/blob/main/README.md">Docs</a>
+      <a href="./docs.html">Docs</a>
       <a href="https://github.com/WarEnek/hayasa">GitHub <svg><use href="#arrow"/></svg></a>
     </nav>
   </header>
@@ -73,9 +73,17 @@
       <div>
         <h2 id="guide-title">Render a code block</h2>
         <p><!-- usage --></p>
-        <a href="./agents.md">Agent guide</a> · <a href="./api.md">API guide</a> · <a href="./languages.md">Languages and aliases</a>
+        <a href="./docs.html">Docs</a> · <a href="./api.html">API guide</a> · <a href="./languages.html">Languages and aliases</a>
       </div>
       <pre aria-label="JavaScript example"><code><!-- example --></code></pre>
+    </section>
+    <section class="guide" aria-labelledby="agents-title">
+      <div>
+        <h2 id="agents-title">LLM friendly</h2>
+        <p>Paste this prompt into your coding assistant. If it can’t open links, attach the full guide as a text file.</p>
+        <a href="./docs.html#llm-friendly">How it works</a> · <a href="./agents.md">Agent guide</a> · <a href="./llms-full.txt">Full guide</a>
+      </div>
+      <pre><code>Read https://hayasa.warenek.com/agents.md and add syntax highlighting to my Vite editor with @warenek/hayasa. Use a worker and verify that the displayed code matches the input.</code></pre>
     </section>
     <section id="benchmarks" tabindex="-1" aria-labelledby="bench-title">
       <div>

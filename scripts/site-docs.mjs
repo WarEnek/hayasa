@@ -6,8 +6,8 @@ const repo = 'https://github.com/WarEnek/hayasa/';
 const read = async (path) => (await readFile(path, 'utf8')).replaceAll('\r\n', '\n').trim();
 
 export async function siteDocs({ version, measurements, rows, content }) {
-  const [readme, runtime, catalog, agents] = await Promise.all(
-    ['README.md', 'docs/runtime.md', 'dist/languages.json', 'docs/agents.md'].map(read),
+  const [readme, runtime, catalog, agents, guide] = await Promise.all(
+    ['README.md', 'docs/runtime.md', 'dist/languages.json', 'docs/agents.md', 'docs/docs.md'].map(read),
   );
   const languages = JSON.parse(catalog);
   const aliases = languages.flatMap((language) => language.aliases);
@@ -21,6 +21,7 @@ export async function siteDocs({ version, measurements, rows, content }) {
   assert.ok(example?.includes('renderHtml'), 'Missing README example');
   const links = [
     ['index.md', 'Quick start', 'Install Hayasa, render a code block and compare cold starts.'],
+    ['docs.md', 'Documentation', 'Run your first example and give a coding assistant the right context.'],
     ['api.md', 'API guide', 'Choose an import, update previews, stream code and handle untrusted input.'],
     ['languages.md', 'Language catalog', 'Look up canonical module IDs and aliases.'],
     ['agents.md', 'Agent integration guide', 'Install the scoped package, integrate workers and streaming, and verify results.'],
@@ -77,6 +78,7 @@ ${languages.length} languages and ${aliases.length} aliases. Use canonical IDs f
 ${languages.map(({ name, id, aliases }) => `| ${name} | ${id} | ${aliases.join(', ')} |`).join('\n')}`;
   const pages = {
     'index.md': home,
+    'docs.md': guide,
     'api.md': api,
     'runtime.md': runtime.replace('../README.md#', base + 'api.md#'),
     'languages.md': ids,
