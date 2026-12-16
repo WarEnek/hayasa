@@ -22,3 +22,5 @@ The Pages build writes [index.md](https://hayasa.warenek.com/index.md), the API 
 GitHub Pages hosts the static files. Cloudflare proxies only hayasa.warenek.com for this Worker. Deploy changes to site/edge.mjs with `wrangler deploy --config site/wrangler.jsonc`. Check both the HTML Link header and `curl -i -H "Accept: text/markdown" https://hayasa.warenek.com/`. Local static previews use explicit .md links. The documentation renderer runs only during the build.
 
 The page build copies the social previews from site/cards. To update the artwork or captions, run `node scripts/cards.mjs` with Google Chrome and playwright-core installed, then rebuild the site. An optional argument can point to an existing playwright-core/index.mjs. The original mascot and Manrope font come from the repository.
+
+Public HTML routes omit the extension, such as /docs and /api. GitHub Pages retains the .html files behind the Cloudflare Worker. Legacy .html paths and trailing slashes redirect permanently to the canonical URL. Query parameters are preserved. Markdown files retain .md extensions and remain available through Accept negotiation.

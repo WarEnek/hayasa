@@ -5,7 +5,7 @@ import { siteDocs } from './site-docs.mjs';
 import { examples } from '../site/examples.js';
 import { renderHtml } from '../dist/eight.js';
 import { build } from 'esbuild';
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -70,7 +70,7 @@ await Promise.all([
   write('.nojekyll', ''),
   write('CNAME', 'hayasa.warenek.com\n'),
   write('robots.txt', 'User-agent: *\nContent-Signal: search=yes, ai-input=yes\nAllow: /\nSitemap: ' + base + 'sitemap.xml\n'),
-  write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(docs).filter(name => name.endsWith('.md')).map(name => name === 'index.md' ? '' : name.replace('.md', '.html')).map((path) => '<url><loc>' + base + path + '</loc></url>').join('') + '</urlset>'),
+  write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + Object.keys(docs).filter(name => name.endsWith('.md')).map(name => name === 'index.md' ? '' : name.slice(0, -3)).map((path) => '<url><loc>' + base + path + '</loc></url>').join('') + '</urlset>'),
   copyFile('site/hayasa.svg', join(dir, 'hayasa.svg')),
   copyFile('site/cards/apple-touch-icon.png', join(dir, 'apple-touch-icon.png')),
   copyFile('site/mark.svg', join(dir, 'mark.svg')),
@@ -101,6 +101,13 @@ const html = page
   .replace('<!-- mascotHash -->', mascotHash);
 assert.doesNotMatch(html, /<!--/);
 await write('index.html', html);
+// Keep file-based Pages output while advertising the public routes served by Cloudflare.
+for (const name of await readdir(dir)) {
+  if (!name.endsWith('.html')) continue;
+  const path = join(dir, name);
+  const content = await read(path);
+  await writeFile(path, content.replace(/href="([^"]*)\.html(?=["#])/g, 'href="$1'));
+}
 const initialFiles = ['index.html', 'app.js', 'mark.svg', 'hayasa.svg', 'manrope.woff2'];
 async function compressedSize(file) {
   const bytes = await readFile(join(dir, file));

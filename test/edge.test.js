@@ -6,9 +6,9 @@ afterEach(() => vi.unstubAllGlobals());
 it.each([
   ['/', '*/*', '/'],
   ['/', 'text/markdown', '/index.md'],
-  ['/api.html', 'text/html, text/markdown;q=0.3', '/api.html'],
-  ['/api.html', 'text/markdown;q=0, */*', '/api.html'],
-  ['/agents.html', 'text/markdown, text/html;q=0.2', '/agents.md'],
+  ['/api', 'text/html, text/markdown;q=0.3', '/api.html'],
+  ['/api', 'text/markdown;q=0, */*', '/api.html'],
+  ['/agents', 'text/markdown, text/html;q=0.2', '/agents.md'],
   ['/docs.html.md', '*/*', '/docs.md'],
   ['/docs.md', 'text/html', '/docs.md'],
   ['/app.js', 'text/markdown', '/app.js'],
@@ -22,4 +22,10 @@ it.each([
   if (!path.endsWith('.md')) expect(response.headers.get('Vary')).toMatch(/\bAccept(,|$)/);
   if (expected.endsWith('.md')) expect(response.headers.get('Content-Type')).toContain('text/markdown');
   else expect(response.headers.get('Link')).toContain('rel="alternate"; type="text/markdown"');
+});
+
+it.each(['/api.html', '/api/', '/index.html', '/index'])('redirects %s permanently', async path => {
+  const response = await edge.fetch(new Request('https://hayasa.warenek.com' + path + '?ref=share'));
+  expect(response.status).toBe(301);
+  expect(response.headers.get('Location')).toBe('https://hayasa.warenek.com' + (path.startsWith('/index') ? '/' : '/api') + '?ref=share');
 });

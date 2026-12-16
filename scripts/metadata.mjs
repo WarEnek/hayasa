@@ -22,7 +22,7 @@ for (const [id, name] of Object.entries({ shiki: 'Shiki', prism: 'Prism', 'highl
 
 export async function metadata(base, dir, slug) {
   const [title, description, heading, caption] = pages[slug];
-  const url = base + (slug === 'index' ? '' : slug + '.html');
+  const url = base + (slug === 'index' ? '' : slug);
   const file = 'share-' + slug + '.png';
   const png = await readFile('site/cards/' + file);
   assert.equal(png.readUInt32BE(16), 1200);

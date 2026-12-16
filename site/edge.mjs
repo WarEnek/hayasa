@@ -1,19 +1,27 @@
+const routes = new Set(['docs', 'api', 'languages', 'runtime', 'agents', 'comparisons',
+  'ardor-chat', 'hayasa-vs-shiki', 'hayasa-vs-prism', 'hayasa-vs-highlight-js', 'hayasa-vs-speed-highlight']);
+
 // GitHub Pages stores the two representations under different cache keys.
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    // Some clients append .md to the full URL, including the HTML extension.
-    const path = url.pathname.replace(/\.html\.md$/, '.md');
-    const page = path === '/' || /^\/[\w-]+\.html$/.test(path);
-    const direct = /^\/[\w-]+\.md$/.test(path);
-    if ((!page && !direct) || !['GET', 'HEAD'].includes(request.method)) return fetch(request);
-
-    const md = path === '/' ? '/index.md' : path.replace(/\.html$/, '.md');
-    const html = md === '/index.md' ? '/' : md.replace(/\.md$/, '.html');
+    if (!['GET', 'HEAD'].includes(request.method)) return fetch(request);
+    const slug = url.pathname.slice(1).replace(/\.html(?:\.md)?$|\.md$|\/$/g, '');
+    const known = routes.has(slug) || slug === 'index';
+    const direct = known && url.pathname.endsWith('.md');
+    const clean = slug === 'index' ? '/' : '/' + slug;
+    if (known && !direct && url.pathname !== clean) {
+      url.pathname = clean;
+      return Response.redirect(url.href, 301);
+    }
+    const page = url.pathname === '/' || (known && !direct);
+    if (!page && !direct) return fetch(request);
+    const md = url.pathname === '/' || slug === 'index' ? '/index.md' : '/' + slug + '.md';
+    const html = slug === 'index' || url.pathname === '/' ? '/' : clean;
     const format = direct ? 'markdown' : negotiate(request.headers.get('Accept'));
     if (!format) return new Response(null, { status: 406, headers: { Vary: 'Accept' } });
     const markdown = format === 'markdown';
-    if (markdown) url.pathname = md;
+    url.pathname = markdown ? md : (html === '/' ? '/' : html + '.html');
     const origin = await fetch(new Request(url, request));
     if (origin.status === 404 && markdown) {
       return new Response(request.method === 'HEAD' ? null : '# Page not found\n\n[Documentation](' + url.origin + '/llms.txt)\n',
