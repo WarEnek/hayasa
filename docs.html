@@ -38,7 +38,7 @@
 <!--email_off--><h1>Hayasa documentation</h1>
 <p>Hayasa turns source code into syntax-highlighted HTML. Start with a static snippet, then choose the right import for your app.</p>
 <h2 id="first-highlight">First highlight</h2>
-<pre tabindex="0" aria-label="Code example"><code><span style="color:#e1e4e8">npm install @warenek/hayasa</span>
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#b392f0">npm</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">install</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">@warenek/hayasa</span>
 </code></pre><p>Save this as <code>example.mjs</code> and run <code>node example.mjs</code> with Node.js 22.12 or later.</p>
 <pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { renderHtml } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/languages/typescript'</span>
 
@@ -63,7 +63,7 @@
 </blockquote>
 <p>If the assistant cannot open links, attach <a href="https://hayasa.warenek.com/llms-full.txt">the full documentation</a> as a text file. For a smaller context, choose one page from <a href="https://hayasa.warenek.com/llms.txt">llms.txt</a>. Every page also has a Markdown link in the footer.</p>
 <p>To fetch a page as Markdown from a script, send an explicit Accept header.</p>
-<pre tabindex="0" aria-label="Code example"><code><span style="color:#e1e4e8">curl -</span><span style="color:#79b8ff">H</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'Accept: text/markdown'</span><span style="color:#e1e4e8"> https</span><span style="color:#9ecbff">://hayasa</span><span style="color:#e1e4e8">.</span><span style="color:#79b8ff">warenek</span><span style="color:#e1e4e8">.</span><span style="color:#79b8ff">com</span><span style="color:#9ecbff">/api</span><span style="color:#e1e4e8">.</span><span style="color:#79b8ff">html</span>
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#b392f0">curl</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">-H</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'Accept: text/markdown'</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">https://hayasa.warenek.com/api.html</span>
 </code></pre><!--/email_off-->
 </main>
 <footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./docs.md">Markdown</a></footer>
