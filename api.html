@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hayasa API guide</title>
+<link rel="canonical" href="https://hayasa.warenek.com/api.html">
+<link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/api.md">
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./mark.svg">
+</head>
+<body>
+<header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header>
+<main class="article manual">
+<nav aria-label="Documentation"><a href="./docs.html">Start here</a><a href="./api.html">API</a><a href="./languages.html">Languages</a><a href="./runtime.html">Runtime</a><a href="./agents.html">Agents</a></nav>
+<h1>Hayasa</h1>
+<p>Syntax highlighting for 235 languages and 97 aliases. No runtime dependencies.</p>
+<p>If you only show SQL, import SQL. If you build a chat or a Markdown viewer, let the code fence pick the language. For an editor, keep the source string and ask Hayasa which ranges to color.</p>
+<h2 id="install">Install</h2>
+<pre><code class="language-sh">npm install @warenek/hayasa
+</code></pre>
+<p>You can also install the release archive locally.</p>
+<pre><code class="language-sh">npm install ./warenek-hayasa-0.3.2.tgz
+</code></pre>
+<p>Use a modern ESM bundler or Node.js 22.12+. Save the example as <code>example.mjs</code> and run <code>node example.mjs</code>.</p>
+<pre><code class="language-js">import { highlightSyntax } from &#39;@warenek/hayasa/languages/sql&#39;
+
+const { tokens } = highlightSyntax(&#39;SELECT 1&#39;, &#39;display&#39;)
+console.log(tokens[0].map(token =&gt; token.content))
+// [ &#39;SELECT&#39;, &#39; &#39;, &#39;1&#39; ]
+</code></pre>
+<h2 id="render-a-code-block">Render a code block</h2>
+<pre><code class="language-js">import { renderHtml } from &#39;@warenek/hayasa/html&#39;
+
+const html = renderHtml({
+  content: &#39;const total = items.length&#39;,
+  language: &#39;js&#39;,
+  theme: &#39;dark&#39;
+})
+</code></pre>
+<p>You get a complete <code>&lt;pre&gt;&lt;code&gt;</code> block with escaped source and inline GitHub colors. Unknown languages fall back to plain text. Use <code>light</code> or <code>dark</code>. The synchronous API has no time or memory limit.</p>
+<h2 id="pick-an-import">Pick an import</h2>
+<div class="data"><table>
+<thead>
+<tr>
+<th>I need</th>
+<th>Import from</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>One language</td>
+<td><code>@warenek/hayasa/languages/python</code></td>
+<td><code>highlightSyntax</code>, <code>renderHtml</code>, <code>tokenizeCode</code></td>
+</tr>
+<tr>
+<td>Eight common languages</td>
+<td><code>@warenek/hayasa/eight</code></td>
+<td><code>renderHtml</code></td>
+</tr>
+<tr>
+<td>All languages</td>
+<td><code>@warenek/hayasa</code></td>
+<td><code>highlightSyntax(code, language, &#39;display&#39;)</code></td>
+</tr>
+<tr>
+<td>Aliases only</td>
+<td><code>@warenek/hayasa/catalog</code></td>
+<td><code>codeLanguage(&#39;ts&#39;)</code> returns <code>&#39;typescript&#39;</code></td>
+</tr>
+<tr>
+<td>A palette</td>
+<td><code>@warenek/hayasa/themes</code></td>
+<td><code>themes.dark.keyword</code></td>
+</tr>
+</tbody></table></div>
+<p>Use canonical IDs for module paths. The eight-language renderer takes <code>javascript</code>, <code>typescript</code>, <code>python</code>, <code>sql</code>, <code>html</code>, <code>css</code>, <code>rust</code> and <code>json</code>. It measures 12,877 bytes gzip when served directly. Markdown includes presets for embedded code.</p>
+<h2 id="update-a-preview">Update a preview</h2>
+<pre><code class="language-js">import { createIncrementalHighlighter } from &#39;@warenek/hayasa/incremental&#39;
+import { visitRuns } from &#39;@warenek/hayasa/decode&#39;
+
+const preview = createIncrementalHighlighter(&#39;typescript&#39;, &#39;dark&#39;)
+const first = &#39;const price = 42;\n&#39;
+preview.update(first)
+const source = first + &#39;const total = price * 2;&#39;
+const packet = preview.update(source)
+
+visitRuns(packet, source, (row, start, end, paint) =&gt; {
+  console.log(row, source.slice(start, end), paint.color)
+})
+preview.reset()
+</code></pre>
+<p>Pass the full current text on each update. Hayasa reuses safe completed lines in JavaScript, TypeScript, Python and SQL. It rescans ambiguous input. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.</p>
+<h2 id="stream-code-blocks">Stream code blocks</h2>
+<p>Use one key per block.</p>
+<pre><code class="language-js">import { createStreamScheduler, streamingSource } from &#39;@warenek/hayasa/stream&#39;
+import StreamWorker from &#39;@warenek/hayasa/stream-worker?worker&#39;
+
+const scheduler = createStreamScheduler(() =&gt; new StreamWorker())
+const key = Symbol()
+function update(content, language, open, paint) {
+  const source = open ? streamingSource(content, language) : content
+  if (!source) return
+  return scheduler.request(key, { content: source, language, theme: &#39;dark&#39; }, paint)
+}
+</code></pre>
+<p>Cancel on cleanup. Render the tail and empty results as text. TypeScript, Python and JSON stream up to 1,048,576 UTF-16 units, SQL up to 4096. Final requests have a 30 second timeout and no size cap. Use the guard below for untrusted input.</p>
+<p>For FileDiff in <code>@pierre/diffs@1.4.2</code>, alias <code>shiki</code>, <code>shiki/wasm</code> and <code>@shikijs/transformers</code> to <code>@warenek/hayasa/pierre</code>. Provide both themes.</p>
+<h2 id="highlight-user-input-in-a-worker">Highlight user input in a worker</h2>
+<p>In Vite, create a session per view. Reusing a key cancels the previous request. Dispose the session when the view unmounts.</p>
+<pre><code class="language-js">import { createWorkerSession } from &#39;@warenek/hayasa/session&#39;
+import HayasaWorker from &#39;@warenek/hayasa/worker?worker&#39;
+
+const session = createWorkerSession(() =&gt; new HayasaWorker())
+const input = { content: &#39;print(42)&#39;, language: &#39;python&#39;, theme: &#39;light&#39; }
+try {
+  const result = await session.tokenize(input, { key: &#39;preview&#39; })
+  if (result.status === &#39;highlighted&#39;) console.log(result.packet.runs)
+  else console.log(input.content)
+} finally {
+  session.dispose()
+}
+</code></pre>
+<p>Use <code>@warenek/hayasa/guard</code> for one request. The worker falls back to plain text after 1,500 ms or above 262,144 UTF-16 units, 20,000 lines or 16,384 units per line. Render fallback text with <code>textContent</code>.</p>
+<h2 id="performance">Performance</h2>
+<p>I timed Hayasa 0.2.2 and the other renderers on the same eight files in Node 26.3.0. <strong>First</strong> includes imports and the first pass. <strong>Warm</strong> is a repeat pass. Heap is retained JavaScript memory after garbage collection.</p>
+<div class="data"><table>
+<thead>
+<tr>
+<th align="left">Renderer</th>
+<th align="right">First</th>
+<th align="right">Warm</th>
+<th align="right">Heap</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>Hayasa</strong></td>
+<td align="right"><strong>20.21 ms</strong></td>
+<td align="right"><strong>2.63 ms</strong></td>
+<td align="right">1.08 MiB</td>
+</tr>
+<tr>
+<td align="left">Speed Highlight</td>
+<td align="right">22.60 ms</td>
+<td align="right">2.81 ms</td>
+<td align="right"><strong>0.83 MiB</strong></td>
+</tr>
+<tr>
+<td align="left">Sugar High</td>
+<td align="right">34.93 ms</td>
+<td align="right">3.19 ms</td>
+<td align="right">1.85 MiB</td>
+</tr>
+<tr>
+<td align="left">Prism</td>
+<td align="right">38.48 ms</td>
+<td align="right">4.12 ms</td>
+<td align="right">1.63 MiB</td>
+</tr>
+<tr>
+<td align="left">Highlight.js</td>
+<td align="right">87.26 ms</td>
+<td align="right">7.67 ms</td>
+<td align="right">3.34 MiB</td>
+</tr>
+</tbody></table></div>
+<p>Medians of seven processes per renderer. The warm ranking changed in a longer check. Speed Highlight kept the smallest Node heap.</p>
+<p><a href="https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare">All 13 configurations and follow-up runs</a></p>
+<p>Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.</p>
+<h2 id="credits">Credits</h2>
+<p>Fork of <a href="https://github.com/huozhi/sugar-high">Sugar High</a>. GitHub colors come from Primer via tm-themes. Keep <a href="https://github.com/WarEnek/hayasa/blob/main/NOTICE.md">third-party notices</a> with redistributed code and palettes. Hayasa is available under the <a href="https://github.com/WarEnek/hayasa/blob/main/LICENSE">MIT License</a>. The logo is excluded. See <a href="https://github.com/WarEnek/hayasa/blob/main/SECURITY.md">security</a> and <a href="https://github.com/WarEnek/hayasa/blob/main/CHANGELOG.md">changes</a>.</p>
+
+</main>
+<footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./api.md">Markdown</a></footer>
+</body>
+</html>

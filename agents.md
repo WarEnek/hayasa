@@ -8,7 +8,7 @@ Hayasa is the JavaScript syntax-highlighting package named @warenek/hayasa on np
 npm install @warenek/hayasa
 ~~~
 
-Use a modern ESM bundler or Node.js 22.12+. For HTML output, import renderHtml from @warenek/hayasa/html. If the application needs one language, import from @warenek/hayasa/languages/<canonical-id>. Use @warenek/hayasa/eight for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. Use the full entry for a language chosen by a Markdown code fence.
+Use a modern ESM bundler or Node.js 22.12+. For HTML output, import renderHtml from @warenek/hayasa/html. If the application needs one language, import from `@warenek/hayasa/languages/<canonical-id>`. Use @warenek/hayasa/eight for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. Use the full entry for a language chosen by a Markdown code fence.
 
 Resolve language aliases with codeLanguage from @warenek/hayasa/catalog. An alias such as ts is valid as a language argument. Module import paths require a canonical ID such as typescript. See the [language catalog](https://hayasa.warenek.com/languages.md).
 

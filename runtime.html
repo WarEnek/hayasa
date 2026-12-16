@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Runtime details</title>
+<link rel="canonical" href="https://hayasa.warenek.com/runtime.html">
+<link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/runtime.md">
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./mark.svg">
+</head>
+<body>
+<header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header>
+<main class="article manual">
+<nav aria-label="Documentation"><a href="./docs.html">Start here</a><a href="./api.html">API</a><a href="./languages.html">Languages</a><a href="./runtime.html">Runtime</a><a href="./agents.html">Agents</a></nav>
+<h1>Runtime details</h1>
+<h2 id="repeated-calls-in-node">Repeated calls in Node</h2>
+<p>When Node resolves the <code>module-sync</code> condition, the HTML entry loads the general engine on demand. It retains at most 32 numeric style plans with a combined array payload of 128 KiB, plus keys and map overhead. Inputs of 32 through 32,768 UTF-16 units use a SHA-256 digest of the UTF-16LE text, language and theme as a lookup key. Source and HTML strings are never stored in the map. Each call escapes its own input. The cache is shared across calls within a module instance. Browser builds and single-language entries do not use this cache. Within a single generated file the Node renderer can also reuse ranges across independent, equal-width blocks that differ only in decimal digits. Ambiguous block boundaries fall back to the normal scanner.</p>
+<h2 id="browser-rendering">Browser rendering</h2>
+<p>For text supplied by users, use a dedicated worker. The source distribution includes a complete example in <code>examples/playground.mjs</code>. In Vite, import <code>HayasaWorker</code> from <code>@warenek/hayasa/worker?worker</code> and pass <code>() =&gt; new HayasaWorker()</code> to the guard.</p>
+<p>The guard falls back to plain text after 1,500 ms or above 262,144 UTF-16 units, 20,000 lines or 16,384 units per line. It terminates the worker after each request. Cancel obsolete requests and bound concurrency. The synchronous APIs have no hard CPU or memory limits.</p>
+<p><code>visitRuns(packet, source, callback)</code> validates the packet before calling <code>callback(row, start, end, paint)</code>. Offsets use UTF-16 with an exclusive end. Empty lines have no spans. Use the returned line count to preserve trailing blanks. A damaged packet returns undefined. Keep the exact original source and treat the packet as immutable.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><strong>Plain text or an empty packet.</strong> Check the case-sensitive ID with <code>codeLanguage</code>. Unknown languages keep the source in the display API and return an empty packet in the worker API. Check the guard’s reason before retrying.</li>
+<li><strong>Wrong offsets after an edit.</strong> Pair each packet with the source revision that produced it. Length checks cannot detect every same-length edit.</li>
+<li><strong>Unexpected colors.</strong> Hayasa uses lexical rules. Report the smallest synthetic input that shows a mismatch, including the theme and language ID.</li>
+</ul>
+<h2 id="editing-and-background-work">Editing and background work</h2>
+<p>For trusted text, import <code>createIncrementalHighlighter</code> from <code>@warenek/hayasa/incremental</code>. Call <code>createIncrementalHighlighter(&#39;js&#39;, &#39;dark&#39;)</code> once per editor and <code>update(content)</code> after each edit. Read <code>reusedUnits</code> for the reused UTF-16 prefix and call <code>reset()</code> when switching files. The highlighter retains one source prefix and a private copy of its encoded ranges. A change inside that prefix triggers a full scan. Only simple completed JavaScript, TypeScript, Python and SQL lines qualify. Complex prefixes and other languages use ordinary tokenization. This entry includes the full catalog.</p>
+<p>For user input, create a session per view and dispose it on unmount.</p>
+<pre><code class="language-js">import { createWorkerSession } from &#39;@warenek/hayasa/session&#39;
+import HayasaWorker from &#39;@warenek/hayasa/worker?worker&#39;
+
+const session = createWorkerSession(() =&gt; new HayasaWorker())
+const result = await session.tokenize(input, { key: &#39;editor&#39;, priority: 1 })
+// Render the source as text if result.status === &#39;plain&#39;.
+session.dispose()
+</code></pre>
+<p>The Vite example assumes a HighlightInput named input. See the <a href="./api.html#highlight-user-input-in-a-worker">complete example</a>. A session runs one job at a time with the same limits as the guard. Higher priority runs first among waiting jobs. Equal priorities are FIFO. A new request with the same key cancels its predecessor. Active cancellation terminates the worker and discards its cache. Pass an AbortSignal via the signal option for explicit cancellation. Defaults are 32 waiting jobs and 15 seconds idle time. Set maxQueue and idleMs to suit the view. The worker keeps a single incremental highlighter for the last language and theme.</p>
+
+</main>
+<footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./runtime.md">Markdown</a></footer>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hayasa documentation</title>
+<link rel="canonical" href="https://hayasa.warenek.com/docs.html">
+<link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/docs.md">
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./mark.svg">
+</head>
+<body>
+<header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header>
+<main class="article manual">
+<nav aria-label="Documentation"><a href="./docs.html">Start here</a><a href="./api.html">API</a><a href="./languages.html">Languages</a><a href="./runtime.html">Runtime</a><a href="./agents.html">Agents</a></nav>
+<h1>Hayasa documentation</h1>
+<p>Hayasa turns source code into syntax-highlighted HTML. Start with a static snippet, then choose the right import for your app.</p>
+<h2 id="first-highlight">First highlight</h2>
+<pre><code class="language-sh">npm install @warenek/hayasa
+</code></pre>
+<p>Save this as <code>example.mjs</code> and run <code>node example.mjs</code> with Node.js 22.12 or later.</p>
+<pre><code class="language-js">import { renderHtml } from &#39;@warenek/hayasa/languages/typescript&#39;
+
+const html = renderHtml({
+  content: &#39;const answer: number = 42&#39;,
+  language: &#39;typescript&#39;,
+  theme: &#39;light&#39;
+})
+console.log(html)
+</code></pre>
+<p>You should see a <code>&lt;pre&gt;</code> block with inline colors. Try editing the snippet in the <a href="https://hayasa.warenek.com/">playground</a>.</p>
+<h2 id="choose-a-workflow">Choose a workflow</h2>
+<ul>
+<li><a href="./api.html">API and imports</a> — pick a single language, eight common languages or the full catalog.</li>
+<li><a href="./languages.html">Languages and aliases</a> — find a module path or resolve a Markdown fence like <code>ts</code>.</li>
+<li><a href="./runtime.html">Runtime guide</a> — handle user input in a worker, reuse a session and debug rendering.</li>
+<li><a href="./api.html#stream-code-blocks">Streaming</a> — highlight partial code blocks in a chat.</li>
+</ul>
+<h2 id="llm-friendly">LLM friendly</h2>
+<p>Give your coding assistant the <a href="./agents.html">agent guide</a> and describe the project. For example, paste this request into your chat.</p>
+<blockquote>
+<p>Read <a href="./agents.html">https://hayasa.warenek.com/agents.md</a> and add Python highlighting to my Vite editor with @warenek/hayasa. Run user code highlighting in a worker. Check that the displayed text matches the input and dispose the session on unmount.</p>
+</blockquote>
+<p>If the assistant cannot open links, attach <a href="https://hayasa.warenek.com/llms-full.txt">the full documentation</a> as a text file. For a smaller context, choose one page from <a href="https://hayasa.warenek.com/llms.txt">llms.txt</a>. Every page also has a Markdown link in the footer.</p>
+<p>To fetch a page as Markdown from a script, send an explicit Accept header.</p>
+<pre><code class="language-sh">curl -H &#39;Accept: text/markdown&#39; https://hayasa.warenek.com/api.html
+</code></pre>
+
+</main>
+<footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./docs.md">Markdown</a></footer>
+</body>
+</html>

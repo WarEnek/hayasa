@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Using Hayasa in an application</title>
+<link rel="canonical" href="https://hayasa.warenek.com/agents.html">
+<link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/agents.md">
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./mark.svg">
+</head>
+<body>
+<header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header>
+<main class="article manual">
+<nav aria-label="Documentation"><a href="./docs.html">Start here</a><a href="./api.html">API</a><a href="./languages.html">Languages</a><a href="./runtime.html">Runtime</a><a href="./agents.html">Agents</a></nav>
+<h1>Using Hayasa in an application</h1>
+<p>Hayasa is the JavaScript syntax-highlighting package named @warenek/hayasa on npm. The unscoped hayasa package is a different project. Install the scoped package.</p>
+<h2 id="install-and-choose-an-entry">Install and choose an entry</h2>
+<pre><code class="language-sh">npm install @warenek/hayasa
+</code></pre>
+<p>Use a modern ESM bundler or Node.js 22.12+. For HTML output, import renderHtml from @warenek/hayasa/html. If the application needs one language, import from <code>@warenek/hayasa/languages/&lt;canonical-id&gt;</code>. Use @warenek/hayasa/eight for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. Use the full entry for a language chosen by a Markdown code fence.</p>
+<p>Resolve language aliases with codeLanguage from @warenek/hayasa/catalog. An alias such as ts is valid as a language argument. Module import paths require a canonical ID such as typescript. See the <a href="./languages.html">language catalog</a>.</p>
+<h2 id="render-trusted-source">Render trusted source</h2>
+<pre><code class="language-js">import { renderHtml } from &#39;@warenek/hayasa/html&#39;
+
+const html = renderHtml({
+  content: &#39;const total = items.length&#39;,
+  language: &#39;js&#39;,
+  theme: &#39;dark&#39;
+})
+</code></pre>
+<p>The result is a pre/code block with escaped source text and inline colors. Themes are light and dark. Unknown languages fall back to plain text. Preserve the source exactly, including trailing blank lines. Use overflow handling in the consuming UI.</p>
+<p>Only insert HTML returned by the renderer. Escape any separately appended labels, source fragments or user input. The synchronous API has no hard CPU or memory limit.</p>
+<h2 id="process-user-input-in-a-worker">Process user input in a worker</h2>
+<p>This Vite example creates one reusable session for a view.</p>
+<pre><code class="language-js">import { createWorkerSession } from &#39;@warenek/hayasa/session&#39;
+import HayasaWorker from &#39;@warenek/hayasa/worker?worker&#39;
+
+const session = createWorkerSession(() =&gt; new HayasaWorker())
+const input = { content: &#39;print(42)&#39;, language: &#39;python&#39;, theme: &#39;light&#39; }
+try {
+  const result = await session.tokenize(input, { key: &#39;preview&#39; })
+  if (result.status === &#39;highlighted&#39;) console.log(result.packet.runs)
+  else console.log(input.content)
+} finally {
+  session.dispose()
+}
+</code></pre>
+<p>The ?worker import is a Vite feature. For another bundler, construct its worker URL using the bundler&#39;s documented mechanism. In a mounted UI, keep the session alive while the view exists and dispose it on unmount. Reusing a request key cancels the previous request for that key. Render fallbacks with textContent.</p>
+<p>For a single bounded request, use @warenek/hayasa/guard. See <a href="./runtime.html">worker limits and packet decoding</a>. Pair a returned packet with the exact source revision that created it.</p>
+<h2 id="stream-code-blocks">Stream code blocks</h2>
+<pre><code class="language-js">import { createStreamScheduler, streamingSource } from &#39;@warenek/hayasa/stream&#39;
+import StreamWorker from &#39;@warenek/hayasa/stream-worker?worker&#39;
+
+const scheduler = createStreamScheduler(() =&gt; new StreamWorker())
+const key = Symbol()
+function update(content, language, open, paint) {
+  const source = open ? streamingSource(content, language) : content
+  if (!source) return
+  return scheduler.request(key, { content: source, language, theme: &#39;dark&#39; }, paint)
+}
+</code></pre>
+<p>Use one key for each block. Cancel obsolete work when a view disappears. Render the unfinished tail and empty results as text. TypeScript, Python and JSON stream up to 1,048,576 UTF-16 units. SQL streams up to 4096. Final requests have a 30-second timeout and no size cap. Use a guard for untrusted input.</p>
+<h2 id="integrate-diffs">Integrate diffs</h2>
+<p>For @pierre/<a href="mailto:diffs@1.4.2">diffs@1.4.2</a>, alias shiki, shiki/wasm and @shikijs/transformers to @warenek/hayasa/pierre. Supply both themes. Test the integration against the installed diff-library version. This adapter targets a specific integration surface.</p>
+<h2 id="verify-the-integration">Verify the integration</h2>
+<ul>
+<li>Verify that the installed dependency is @warenek/hayasa, then inspect the built bundle for unwanted highlighter implementations.</li>
+<li>Compare source text before and after rendering. Include empty input, unsupported language IDs, Unicode, HTML-like text, multiline strings and trailing blank lines.</li>
+<li>Test the actual required language constructs in both light and dark themes.</li>
+<li>For chat UIs, replay the same stream chunks and verify cancellation, fallback rendering and the final highlighted block.</li>
+<li>Measure startup, main-thread time and loaded JavaScript separately. State whether imports, caches and DOM paint are included.</li>
+<li>Hayasa uses lexical rules derived from Sugar High. Do not assume universal TextMate or Shiki color parity.</li>
+</ul>
+<h2 id="documentation-and-attribution">Documentation and attribution</h2>
+<p>Use the <a href="./api.html">API guide</a>, <a href="./runtime.html">runtime details</a> and <a href="https://hayasa.warenek.com/llms.txt">documentation index</a>. Keep LICENSE and NOTICE.md with redistributed code and palettes. The logo is excluded from the software license.</p>
+
+</main>
+<footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./agents.md">Markdown</a></footer>
+</body>
+</html>

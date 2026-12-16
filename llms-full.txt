@@ -7,6 +7,7 @@ Version 0.3.2 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub
 ## Documentation
 
 - [Quick start](https://hayasa.warenek.com/index.md) — Install Hayasa, render a code block and compare cold starts.
+- [Documentation](https://hayasa.warenek.com/docs.md) — Run your first example and give a coding assistant the right context.
 - [API guide](https://hayasa.warenek.com/api.md) — Choose an import, update previews, stream code and handle untrusted input.
 - [Language catalog](https://hayasa.warenek.com/languages.md) — Look up canonical module IDs and aliases.
 - [Agent integration guide](https://hayasa.warenek.com/agents.md) — Install the scoped package, integrate workers and streaming, and verify results.
@@ -61,6 +62,54 @@ From import to the first JavaScript block as HTML. Median of seven fresh Node.js
 | Highlight.js | 31.79 ms |
 
 [All 13 results and methodology](https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md)
+
+---
+
+# Hayasa documentation
+
+Hayasa turns source code into syntax-highlighted HTML. Start with a static snippet, then choose the right import for your app.
+
+## First highlight
+
+~~~sh
+npm install @warenek/hayasa
+~~~
+
+Save this as `example.mjs` and run `node example.mjs` with Node.js 22.12 or later.
+
+~~~js
+import { renderHtml } from '@warenek/hayasa/languages/typescript'
+
+const html = renderHtml({
+  content: 'const answer: number = 42',
+  language: 'typescript',
+  theme: 'light'
+})
+console.log(html)
+~~~
+
+You should see a `<pre>` block with inline colors. Try editing the snippet in the [playground](https://hayasa.warenek.com/).
+
+## Choose a workflow
+
+- [API and imports](https://hayasa.warenek.com/api.md) — pick a single language, eight common languages or the full catalog.
+- [Languages and aliases](https://hayasa.warenek.com/languages.md) — find a module path or resolve a Markdown fence like `ts`.
+- [Runtime guide](https://hayasa.warenek.com/runtime.md) — handle user input in a worker, reuse a session and debug rendering.
+- [Streaming](https://hayasa.warenek.com/api.md#stream-code-blocks) — highlight partial code blocks in a chat.
+
+## LLM friendly
+
+Give your coding assistant the [agent guide](https://hayasa.warenek.com/agents.md) and describe the project. For example, paste this request into your chat.
+
+> Read https://hayasa.warenek.com/agents.md and add Python highlighting to my Vite editor with @warenek/hayasa. Run user code highlighting in a worker. Check that the displayed text matches the input and dispose the session on unmount.
+
+If the assistant cannot open links, attach [the full documentation](https://hayasa.warenek.com/llms-full.txt) as a text file. For a smaller context, choose one page from [llms.txt](https://hayasa.warenek.com/llms.txt). Every page also has a Markdown link in the footer.
+
+To fetch a page as Markdown from a script, send an explicit Accept header.
+
+~~~sh
+curl -H 'Accept: text/markdown' https://hayasa.warenek.com/api.html
+~~~
 
 ---
 
@@ -498,7 +547,7 @@ Hayasa is the JavaScript syntax-highlighting package named @warenek/hayasa on np
 npm install @warenek/hayasa
 ~~~
 
-Use a modern ESM bundler or Node.js 22.12+. For HTML output, import renderHtml from @warenek/hayasa/html. If the application needs one language, import from @warenek/hayasa/languages/<canonical-id>. Use @warenek/hayasa/eight for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. Use the full entry for a language chosen by a Markdown code fence.
+Use a modern ESM bundler or Node.js 22.12+. For HTML output, import renderHtml from @warenek/hayasa/html. If the application needs one language, import from `@warenek/hayasa/languages/<canonical-id>`. Use @warenek/hayasa/eight for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. Use the full entry for a language chosen by a Markdown code fence.
 
 Resolve language aliases with codeLanguage from @warenek/hayasa/catalog. An alias such as ts is valid as a language argument. Module import paths require a canonical ID such as typescript. See the [language catalog](https://hayasa.warenek.com/languages.md).
 

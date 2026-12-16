@@ -7,6 +7,7 @@ Version 0.3.2 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub
 ## Documentation
 
 - [Quick start](https://hayasa.warenek.com/index.md) — Install Hayasa, render a code block and compare cold starts.
+- [Documentation](https://hayasa.warenek.com/docs.md) — Run your first example and give a coding assistant the right context.
 - [API guide](https://hayasa.warenek.com/api.md) — Choose an import, update previews, stream code and handle untrusted input.
 - [Language catalog](https://hayasa.warenek.com/languages.md) — Look up canonical module IDs and aliases.
 - [Agent integration guide](https://hayasa.warenek.com/agents.md) — Install the scoped package, integrate workers and streaming, and verify results.
