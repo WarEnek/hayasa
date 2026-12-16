@@ -44,25 +44,22 @@
 </ul>
 <p><strong>LLM friendly.</strong> Give your coding assistant the <a href="./agents">agent guide</a> or attach <a href="https://hayasa.warenek.com/llms-full.txt">llms-full.txt</a>. Browse individual guides in <a href="https://hayasa.warenek.com/llms.txt">llms.txt</a>.</p>
 <h2 id="install">Install</h2>
-<pre><code class="language-sh">npm install @warenek/hayasa
-</code></pre>
-<p>Use a modern ESM bundler or Node.js 22.12+. Save the example as <code>example.mjs</code> and run <code>node example.mjs</code>.</p>
-<pre><code class="language-js">import { highlightSyntax } from &#39;@warenek/hayasa/languages/sql&#39;
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#e1e4e8">npm install @warenek/hayasa</span>
+</code></pre><p>Use a modern ESM bundler or Node.js 22.12+. Save the example as <code>example.mjs</code> and run <code>node example.mjs</code>.</p>
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { highlightSyntax } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/languages/sql'</span>
 
-const { tokens } = highlightSyntax(&#39;SELECT 1&#39;, &#39;display&#39;)
-console.log(tokens[0].map(token =&gt; token.content))
-// [ &#39;SELECT&#39;, &#39; &#39;, &#39;1&#39; ]
-</code></pre>
-<h2 id="render-a-code-block">Render a code block</h2>
-<pre><code class="language-js">import { renderHtml } from &#39;@warenek/hayasa/html&#39;
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> { </span><span style="color:#79b8ff">tokens</span><span style="color:#e1e4e8"> } </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">highlightSyntax</span><span style="color:#e1e4e8">(</span><span style="color:#9ecbff">'SELECT 1'</span><span style="color:#e1e4e8">, </span><span style="color:#9ecbff">'display'</span><span style="color:#e1e4e8">)</span>
+<span style="color:#e1e4e8">console.</span><span style="color:#b392f0">log</span><span style="color:#e1e4e8">(tokens[</span><span style="color:#79b8ff">0</span><span style="color:#e1e4e8">].</span><span style="color:#b392f0">map</span><span style="color:#e1e4e8">(</span><span style="color:#ffab70">token</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=&gt;</span><span style="color:#e1e4e8"> token.content))</span>
+<span style="color:#6a737d">// [ 'SELECT', ' ', '1' ]</span>
+</code></pre><h2 id="render-a-code-block">Render a code block</h2>
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { renderHtml } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/html'</span>
 
-const html = renderHtml({
-  content: &#39;const total = items.length&#39;,
-  language: &#39;js&#39;,
-  theme: &#39;dark&#39;
-})
-</code></pre>
-<p>You get a complete <code>&lt;pre&gt;&lt;code&gt;</code> block with escaped source and inline GitHub colors. Unknown languages fall back to plain text. Use <code>light</code> or <code>dark</code>. The synchronous API has no time or memory limit.</p>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">html</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">renderHtml</span><span style="color:#e1e4e8">({</span>
+<span style="color:#e1e4e8">  content: </span><span style="color:#9ecbff">'const total = items.length'</span><span style="color:#e1e4e8">,</span>
+<span style="color:#e1e4e8">  language: </span><span style="color:#9ecbff">'js'</span><span style="color:#e1e4e8">,</span>
+<span style="color:#e1e4e8">  theme: </span><span style="color:#9ecbff">'dark'</span>
+<span style="color:#e1e4e8">})</span>
+</code></pre><p>You get a complete <code>&lt;pre&gt;&lt;code&gt;</code> block with escaped source and inline GitHub colors. Unknown languages fall back to plain text. Use <code>light</code> or <code>dark</code>. The synchronous API has no time or memory limit.</p>
 <h2 id="pick-an-import">Pick an import</h2>
 <div class="data"><table>
 <thead>
@@ -100,52 +97,49 @@ const html = renderHtml({
 </tbody></table></div>
 <p>Use canonical IDs for module paths. The eight-language renderer takes <code>javascript</code>, <code>typescript</code>, <code>python</code>, <code>sql</code>, <code>html</code>, <code>css</code>, <code>rust</code> and <code>json</code>. It measures 12,877 bytes gzip when served directly. Markdown includes presets for embedded code.</p>
 <h2 id="update-a-preview">Update a preview</h2>
-<pre><code class="language-js">import { createIncrementalHighlighter } from &#39;@warenek/hayasa/incremental&#39;
-import { visitRuns } from &#39;@warenek/hayasa/decode&#39;
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { createIncrementalHighlighter } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/incremental'</span>
+<span style="color:#f97583">import</span><span style="color:#e1e4e8"> { visitRuns } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/decode'</span>
 
-const preview = createIncrementalHighlighter(&#39;typescript&#39;, &#39;dark&#39;)
-const first = &#39;const price = 42;\n&#39;
-preview.update(first)
-const source = first + &#39;const total = price * 2;&#39;
-const packet = preview.update(source)
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">preview</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">createIncrementalHighlighter</span><span style="color:#e1e4e8">(</span><span style="color:#9ecbff">'typescript'</span><span style="color:#e1e4e8">, </span><span style="color:#9ecbff">'dark'</span><span style="color:#e1e4e8">)</span>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">first</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'const price = 42;\n'</span>
+<span style="color:#e1e4e8">preview.</span><span style="color:#b392f0">update</span><span style="color:#e1e4e8">(first)</span>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">source</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> first </span><span style="color:#f97583">+</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'const total = price * 2;'</span>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">packet</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> preview.</span><span style="color:#b392f0">update</span><span style="color:#e1e4e8">(source)</span>
 
-visitRuns(packet, source, (row, start, end, paint) =&gt; {
-  console.log(row, source.slice(start, end), paint.color)
-})
-preview.reset()
-</code></pre>
-<p>Pass the full current text on each update. Hayasa reuses safe completed lines in JavaScript, TypeScript, Python and SQL. It rescans ambiguous input. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.</p>
+<span style="color:#b392f0">visitRuns</span><span style="color:#e1e4e8">(packet, source, (</span><span style="color:#ffab70">row</span><span style="color:#e1e4e8">, </span><span style="color:#ffab70">start</span><span style="color:#e1e4e8">, </span><span style="color:#ffab70">end</span><span style="color:#e1e4e8">, </span><span style="color:#ffab70">paint</span><span style="color:#e1e4e8">) </span><span style="color:#f97583">=&gt;</span><span style="color:#e1e4e8"> {</span>
+<span style="color:#e1e4e8">  console.</span><span style="color:#b392f0">log</span><span style="color:#e1e4e8">(row, source.</span><span style="color:#b392f0">slice</span><span style="color:#e1e4e8">(start, end), paint.color)</span>
+<span style="color:#e1e4e8">})</span>
+<span style="color:#e1e4e8">preview.</span><span style="color:#b392f0">reset</span><span style="color:#e1e4e8">()</span>
+</code></pre><p>Pass the full current text on each update. Hayasa reuses safe completed lines in JavaScript, TypeScript, Python and SQL. It rescans ambiguous input. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.</p>
 <h2 id="stream-code-blocks">Stream code blocks</h2>
 <p>In Vite, use one key per block.</p>
-<pre><code class="language-js">import { createStreamScheduler, streamingSource } from &#39;@warenek/hayasa/stream&#39;
-import StreamWorker from &#39;@warenek/hayasa/stream-worker?worker&#39;
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { createStreamScheduler, streamingSource } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/stream'</span>
+<span style="color:#f97583">import</span><span style="color:#e1e4e8"> StreamWorker </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/stream-worker?worker'</span>
 
-const scheduler = createStreamScheduler(() =&gt; new StreamWorker())
-const key = Symbol()
-function update(content, language, open, paint) {
-  const source = open ? streamingSource(content, language) : content
-  if (!source) return
-  return scheduler.request(key, { content: source, language, theme: &#39;dark&#39; }, paint)
-}
-</code></pre>
-<p>Cancel on cleanup. Render the tail and empty results as text. TypeScript, Python and JSON stream up to 1,048,576 UTF-16 units, SQL up to 4096. Final requests have a 30 second timeout and no size cap. Use the guard below for untrusted input.</p>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">scheduler</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">createStreamScheduler</span><span style="color:#e1e4e8">(() </span><span style="color:#f97583">=&gt;</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">new</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">StreamWorker</span><span style="color:#e1e4e8">())</span>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">key</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">Symbol</span><span style="color:#e1e4e8">()</span>
+<span style="color:#f97583">function</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">update</span><span style="color:#e1e4e8">(</span><span style="color:#ffab70">content</span><span style="color:#e1e4e8">, </span><span style="color:#ffab70">language</span><span style="color:#e1e4e8">, </span><span style="color:#ffab70">open</span><span style="color:#e1e4e8">, </span><span style="color:#ffab70">paint</span><span style="color:#e1e4e8">) {</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">source</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> open ? </span><span style="color:#b392f0">streamingSource</span><span style="color:#e1e4e8">(content, language) : content</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">if</span><span style="color:#e1e4e8"> (</span><span style="color:#f97583">!</span><span style="color:#e1e4e8">source) </span><span style="color:#f97583">return</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">return</span><span style="color:#e1e4e8"> scheduler.</span><span style="color:#b392f0">request</span><span style="color:#e1e4e8">(key, { content: source, language, theme: </span><span style="color:#9ecbff">'dark'</span><span style="color:#e1e4e8"> }, paint)</span>
+<span style="color:#e1e4e8">}</span>
+</code></pre><p>Cancel on cleanup. Render the tail and empty results as text. TypeScript, Python and JSON stream up to 1,048,576 UTF-16 units, SQL up to 4096. Final requests have a 30 second timeout and no size cap. Use the guard below for untrusted input.</p>
 <p>For FileDiff in <code>@pierre/diffs@1.4.2</code>, alias <code>shiki</code>, <code>shiki/wasm</code> and <code>@shikijs/transformers</code> to <code>@warenek/hayasa/pierre</code>. Provide both themes.</p>
 <h2 id="highlight-user-input-in-a-worker">Highlight user input in a worker</h2>
 <p>In Vite, create a session per view. Reusing a key cancels the previous request. Dispose the session when the view unmounts.</p>
-<pre><code class="language-js">import { createWorkerSession } from &#39;@warenek/hayasa/session&#39;
-import HayasaWorker from &#39;@warenek/hayasa/worker?worker&#39;
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { createWorkerSession } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/session'</span>
+<span style="color:#f97583">import</span><span style="color:#e1e4e8"> HayasaWorker </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/worker?worker'</span>
 
-const session = createWorkerSession(() =&gt; new HayasaWorker())
-const input = { content: &#39;print(42)&#39;, language: &#39;python&#39;, theme: &#39;light&#39; }
-try {
-  const result = await session.tokenize(input, { key: &#39;preview&#39; })
-  if (result.status === &#39;highlighted&#39;) console.log(result.packet.runs)
-  else console.log(input.content)
-} finally {
-  session.dispose()
-}
-</code></pre>
-<p>Use <code>@warenek/hayasa/guard</code> for one request. The worker falls back to plain text after 1,500 ms or above 262,144 UTF-16 units, 20,000 lines or 16,384 units per line. Render fallback text with <code>textContent</code>.</p>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">session</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">createWorkerSession</span><span style="color:#e1e4e8">(() </span><span style="color:#f97583">=&gt;</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">new</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">HayasaWorker</span><span style="color:#e1e4e8">())</span>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">input</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> { content: </span><span style="color:#9ecbff">'print(42)'</span><span style="color:#e1e4e8">, language: </span><span style="color:#9ecbff">'python'</span><span style="color:#e1e4e8">, theme: </span><span style="color:#9ecbff">'light'</span><span style="color:#e1e4e8"> }</span>
+<span style="color:#f97583">try</span><span style="color:#e1e4e8"> {</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">result</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">await</span><span style="color:#e1e4e8"> session.</span><span style="color:#b392f0">tokenize</span><span style="color:#e1e4e8">(input, { key: </span><span style="color:#9ecbff">'preview'</span><span style="color:#e1e4e8"> })</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">if</span><span style="color:#e1e4e8"> (result.status </span><span style="color:#f97583">===</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'highlighted'</span><span style="color:#e1e4e8">) console.</span><span style="color:#b392f0">log</span><span style="color:#e1e4e8">(result.packet.runs)</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">else</span><span style="color:#e1e4e8"> console.</span><span style="color:#b392f0">log</span><span style="color:#e1e4e8">(input.content)</span>
+<span style="color:#e1e4e8">} </span><span style="color:#f97583">finally</span><span style="color:#e1e4e8"> {</span>
+<span style="color:#e1e4e8">  session.</span><span style="color:#b392f0">dispose</span><span style="color:#e1e4e8">()</span>
+<span style="color:#e1e4e8">}</span>
+</code></pre><p>Use <code>@warenek/hayasa/guard</code> for one request. The worker falls back to plain text after 1,500 ms or above 262,144 UTF-16 units, 20,000 lines or 16,384 units per line. Render fallback text with <code>textContent</code>.</p>
 <h2 id="performance">Performance</h2>
 <p>I timed Hayasa 0.2.2 and the other renderers on the same eight files in Node 26.3.0. <strong>First</strong> includes imports and the first pass. <strong>Warm</strong> is a repeat pass. Heap is retained JavaScript memory after garbage collection.</p>
 <div class="data"><table>

@@ -38,51 +38,47 @@
 <!--email_off--><h1>Using Hayasa in an application</h1>
 <p>Hayasa is the JavaScript syntax-highlighting package named @warenek/hayasa on npm. The unscoped hayasa package is a different project. Install the scoped package.</p>
 <h2 id="install-and-choose-an-entry">Install and choose an entry</h2>
-<pre><code class="language-sh">npm install @warenek/hayasa
-</code></pre>
-<p>Use a modern ESM bundler or Node.js 22.12+. For HTML output, import renderHtml from @warenek/hayasa/html. If the application needs one language, import from <code>@warenek/hayasa/languages/&lt;canonical-id&gt;</code>. Use @warenek/hayasa/eight for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. Use the full entry for a language chosen by a Markdown code fence.</p>
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#e1e4e8">npm install @warenek/hayasa</span>
+</code></pre><p>Use a modern ESM bundler or Node.js 22.12+. For HTML output, import renderHtml from @warenek/hayasa/html. If the application needs one language, import from <code>@warenek/hayasa/languages/&lt;canonical-id&gt;</code>. Use @warenek/hayasa/eight for JavaScript, TypeScript, Python, SQL, HTML, CSS, Rust and JSON. Use the full entry for a language chosen by a Markdown code fence.</p>
 <p>Resolve language aliases with codeLanguage from @warenek/hayasa/catalog. An alias such as ts is valid as a language argument. Module import paths require a canonical ID such as typescript. See the <a href="./languages">language catalog</a>.</p>
 <h2 id="render-trusted-source">Render trusted source</h2>
-<pre><code class="language-js">import { renderHtml } from &#39;@warenek/hayasa/html&#39;
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { renderHtml } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/html'</span>
 
-const html = renderHtml({
-  content: &#39;const total = items.length&#39;,
-  language: &#39;js&#39;,
-  theme: &#39;dark&#39;
-})
-</code></pre>
-<p>The result is a pre/code block with escaped source text and inline colors. Themes are light and dark. Unknown languages fall back to plain text. Preserve the source exactly, including trailing blank lines. Use overflow handling in the consuming UI.</p>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">html</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">renderHtml</span><span style="color:#e1e4e8">({</span>
+<span style="color:#e1e4e8">  content: </span><span style="color:#9ecbff">'const total = items.length'</span><span style="color:#e1e4e8">,</span>
+<span style="color:#e1e4e8">  language: </span><span style="color:#9ecbff">'js'</span><span style="color:#e1e4e8">,</span>
+<span style="color:#e1e4e8">  theme: </span><span style="color:#9ecbff">'dark'</span>
+<span style="color:#e1e4e8">})</span>
+</code></pre><p>The result is a pre/code block with escaped source text and inline colors. Themes are light and dark. Unknown languages fall back to plain text. Preserve the source exactly, including trailing blank lines. Use overflow handling in the consuming UI.</p>
 <p>Only insert HTML returned by the renderer. Escape any separately appended labels, source fragments or user input. The synchronous API has no hard CPU or memory limit.</p>
 <h2 id="process-user-input-in-a-worker">Process user input in a worker</h2>
 <p>This Vite example creates one reusable session for a view.</p>
-<pre><code class="language-js">import { createWorkerSession } from &#39;@warenek/hayasa/session&#39;
-import HayasaWorker from &#39;@warenek/hayasa/worker?worker&#39;
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { createWorkerSession } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/session'</span>
+<span style="color:#f97583">import</span><span style="color:#e1e4e8"> HayasaWorker </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/worker?worker'</span>
 
-const session = createWorkerSession(() =&gt; new HayasaWorker())
-const input = { content: &#39;print(42)&#39;, language: &#39;python&#39;, theme: &#39;light&#39; }
-try {
-  const result = await session.tokenize(input, { key: &#39;preview&#39; })
-  if (result.status === &#39;highlighted&#39;) console.log(result.packet.runs)
-  else console.log(input.content)
-} finally {
-  session.dispose()
-}
-</code></pre>
-<p>The ?worker import is a Vite feature. For another bundler, construct its worker URL using the bundler&#39;s documented mechanism. In a mounted UI, keep the session alive while the view exists and dispose it on unmount. Reusing a request key cancels the previous request for that key. Render fallbacks with textContent.</p>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">session</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">createWorkerSession</span><span style="color:#e1e4e8">(() </span><span style="color:#f97583">=&gt;</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">new</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">HayasaWorker</span><span style="color:#e1e4e8">())</span>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">input</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> { content: </span><span style="color:#9ecbff">'print(42)'</span><span style="color:#e1e4e8">, language: </span><span style="color:#9ecbff">'python'</span><span style="color:#e1e4e8">, theme: </span><span style="color:#9ecbff">'light'</span><span style="color:#e1e4e8"> }</span>
+<span style="color:#f97583">try</span><span style="color:#e1e4e8"> {</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">result</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">await</span><span style="color:#e1e4e8"> session.</span><span style="color:#b392f0">tokenize</span><span style="color:#e1e4e8">(input, { key: </span><span style="color:#9ecbff">'preview'</span><span style="color:#e1e4e8"> })</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">if</span><span style="color:#e1e4e8"> (result.status </span><span style="color:#f97583">===</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'highlighted'</span><span style="color:#e1e4e8">) console.</span><span style="color:#b392f0">log</span><span style="color:#e1e4e8">(result.packet.runs)</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">else</span><span style="color:#e1e4e8"> console.</span><span style="color:#b392f0">log</span><span style="color:#e1e4e8">(input.content)</span>
+<span style="color:#e1e4e8">} </span><span style="color:#f97583">finally</span><span style="color:#e1e4e8"> {</span>
+<span style="color:#e1e4e8">  session.</span><span style="color:#b392f0">dispose</span><span style="color:#e1e4e8">()</span>
+<span style="color:#e1e4e8">}</span>
+</code></pre><p>The ?worker import is a Vite feature. For another bundler, construct its worker URL using the bundler&#39;s documented mechanism. In a mounted UI, keep the session alive while the view exists and dispose it on unmount. Reusing a request key cancels the previous request for that key. Render fallbacks with textContent.</p>
 <p>For a single bounded request, use @warenek/hayasa/guard. See <a href="./runtime">worker limits and packet decoding</a>. Pair a returned packet with the exact source revision that created it.</p>
 <h2 id="stream-code-blocks">Stream code blocks</h2>
-<pre><code class="language-js">import { createStreamScheduler, streamingSource } from &#39;@warenek/hayasa/stream&#39;
-import StreamWorker from &#39;@warenek/hayasa/stream-worker?worker&#39;
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { createStreamScheduler, streamingSource } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/stream'</span>
+<span style="color:#f97583">import</span><span style="color:#e1e4e8"> StreamWorker </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/stream-worker?worker'</span>
 
-const scheduler = createStreamScheduler(() =&gt; new StreamWorker())
-const key = Symbol()
-function update(content, language, open, paint) {
-  const source = open ? streamingSource(content, language) : content
-  if (!source) return
-  return scheduler.request(key, { content: source, language, theme: &#39;dark&#39; }, paint)
-}
-</code></pre>
-<p>Use one key for each block. Cancel obsolete work when a view disappears. Render the unfinished tail and empty results as text. TypeScript, Python and JSON stream up to 1,048,576 UTF-16 units. SQL streams up to 4096. Final requests have a 30-second timeout and no size cap. Use a guard for untrusted input.</p>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">scheduler</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">createStreamScheduler</span><span style="color:#e1e4e8">(() </span><span style="color:#f97583">=&gt;</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">new</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">StreamWorker</span><span style="color:#e1e4e8">())</span>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">key</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">Symbol</span><span style="color:#e1e4e8">()</span>
+<span style="color:#f97583">function</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">update</span><span style="color:#e1e4e8">(</span><span style="color:#ffab70">content</span><span style="color:#e1e4e8">, </span><span style="color:#ffab70">language</span><span style="color:#e1e4e8">, </span><span style="color:#ffab70">open</span><span style="color:#e1e4e8">, </span><span style="color:#ffab70">paint</span><span style="color:#e1e4e8">) {</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">source</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> open ? </span><span style="color:#b392f0">streamingSource</span><span style="color:#e1e4e8">(content, language) : content</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">if</span><span style="color:#e1e4e8"> (</span><span style="color:#f97583">!</span><span style="color:#e1e4e8">source) </span><span style="color:#f97583">return</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">return</span><span style="color:#e1e4e8"> scheduler.</span><span style="color:#b392f0">request</span><span style="color:#e1e4e8">(key, { content: source, language, theme: </span><span style="color:#9ecbff">'dark'</span><span style="color:#e1e4e8"> }, paint)</span>
+<span style="color:#e1e4e8">}</span>
+</code></pre><p>Use one key for each block. Cancel obsolete work when a view disappears. Render the unfinished tail and empty results as text. TypeScript, Python and JSON stream up to 1,048,576 UTF-16 units. SQL streams up to 4096. Final requests have a 30-second timeout and no size cap. Use a guard for untrusted input.</p>
 <h2 id="integrate-diffs">Integrate diffs</h2>
 <p>For <code>@pierre/diffs@1.4.2</code>, alias <code>shiki</code>, <code>shiki/wasm</code> and <code>@shikijs/transformers</code> to <code>@warenek/hayasa/pierre</code>. Supply both themes. Test the integration against the installed diff-library version. This adapter targets a specific integration surface.</p>
 <h2 id="verify-the-integration">Verify the integration</h2>

@@ -38,19 +38,17 @@
 <!--email_off--><h1>Hayasa documentation</h1>
 <p>Hayasa turns source code into syntax-highlighted HTML. Start with a static snippet, then choose the right import for your app.</p>
 <h2 id="first-highlight">First highlight</h2>
-<pre><code class="language-sh">npm install @warenek/hayasa
-</code></pre>
-<p>Save this as <code>example.mjs</code> and run <code>node example.mjs</code> with Node.js 22.12 or later.</p>
-<pre><code class="language-js">import { renderHtml } from &#39;@warenek/hayasa/languages/typescript&#39;
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#e1e4e8">npm install @warenek/hayasa</span>
+</code></pre><p>Save this as <code>example.mjs</code> and run <code>node example.mjs</code> with Node.js 22.12 or later.</p>
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { renderHtml } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/languages/typescript'</span>
 
-const html = renderHtml({
-  content: &#39;const answer: number = 42&#39;,
-  language: &#39;typescript&#39;,
-  theme: &#39;light&#39;
-})
-console.log(html)
-</code></pre>
-<p>You should see a <code>&lt;pre&gt;</code> block with inline colors. Try editing the snippet in the <a href="https://hayasa.warenek.com/">playground</a>.</p>
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">html</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">renderHtml</span><span style="color:#e1e4e8">({</span>
+<span style="color:#e1e4e8">  content: </span><span style="color:#9ecbff">'const answer: number = 42'</span><span style="color:#e1e4e8">,</span>
+<span style="color:#e1e4e8">  language: </span><span style="color:#9ecbff">'typescript'</span><span style="color:#e1e4e8">,</span>
+<span style="color:#e1e4e8">  theme: </span><span style="color:#9ecbff">'light'</span>
+<span style="color:#e1e4e8">})</span>
+<span style="color:#e1e4e8">console.</span><span style="color:#b392f0">log</span><span style="color:#e1e4e8">(html)</span>
+</code></pre><p>You should see a <code>&lt;pre&gt;</code> block with inline colors. Try editing the snippet in the <a href="https://hayasa.warenek.com/">playground</a>.</p>
 <h2 id="choose-a-workflow">Choose a workflow</h2>
 <ul>
 <li><a href="./api">API and imports</a> — pick a single language, eight common languages or the full catalog.</li>
@@ -65,9 +63,8 @@ console.log(html)
 </blockquote>
 <p>If the assistant cannot open links, attach <a href="https://hayasa.warenek.com/llms-full.txt">the full documentation</a> as a text file. For a smaller context, choose one page from <a href="https://hayasa.warenek.com/llms.txt">llms.txt</a>. Every page also has a Markdown link in the footer.</p>
 <p>To fetch a page as Markdown from a script, send an explicit Accept header.</p>
-<pre><code class="language-sh">curl -H &#39;Accept: text/markdown&#39; https://hayasa.warenek.com/api.html
-</code></pre>
-<!--/email_off-->
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#e1e4e8">curl -</span><span style="color:#79b8ff">H</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'Accept: text/markdown'</span><span style="color:#e1e4e8"> https</span><span style="color:#9ecbff">://hayasa</span><span style="color:#e1e4e8">.</span><span style="color:#79b8ff">warenek</span><span style="color:#e1e4e8">.</span><span style="color:#79b8ff">com</span><span style="color:#9ecbff">/api</span><span style="color:#e1e4e8">.</span><span style="color:#79b8ff">html</span>
+</code></pre><!--/email_off-->
 </main>
 <footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./docs.md">Markdown</a></footer>
 </body>
