@@ -1,6 +1,6 @@
-[![Hayasa â€” Syntax highlighting for 235 languages](https://raw.githubusercontent.com/WarEnek/hayasa/main/.github/banner.svg)](https://hayasa.warenek.com/)
+[![Hayasa - Syntax highlighting for 235 languages](https://raw.githubusercontent.com/WarEnek/hayasa/main/.github/banner.svg)](https://hayasa.warenek.com/)
 
-[Playground](https://hayasa.warenek.com/) Â· [Docs](https://hayasa.warenek.com/docs.html) Â· [API](https://hayasa.warenek.com/api.html) Â· [Languages](https://hayasa.warenek.com/languages.html) Â· [Benchmarks](https://hayasa.warenek.com/comparisons.html) Â· [npm](https://www.npmjs.com/package/@warenek/hayasa)
+[Playground](https://hayasa.warenek.com/) | [Docs](https://hayasa.warenek.com/docs) | [API](https://hayasa.warenek.com/api) | [Languages](https://hayasa.warenek.com/languages) | [Benchmarks](https://hayasa.warenek.com/comparisons) | [npm](https://www.npmjs.com/package/@warenek/hayasa)
 
 # Hayasa
 

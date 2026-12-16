@@ -53,6 +53,7 @@ try {
   for (const file of ['LICENSE', 'NOTICE.md', 'README.md', 'dist/worker.js', 'dist/index.d.ts', 'dist/eight.js', 'dist/runtime/core.js']) assert.ok(files.has(file), file);
   assert.equal(readFileSync('dist/eight.js', 'utf8'), readFileSync('artifacts/hayasa-eight.js', 'utf8'));
   const readme = readFileSync('README.md', 'utf8');
+  assert.doesNotMatch(readme, /[\u00c2\u00c3\ufffd]|\u00e2[\u0080\u20ac]/u, 'README contains broken encoding');
   assert.ok(!existsSync('.github/README.md'), 'Use the root README for both GitHub and npm');
   assert.ok(readme.includes('npm install ' + metadata.name));
   assert.ok(readme.includes('](' + metadata.homepage + ')'), 'README and package homepage differ');
