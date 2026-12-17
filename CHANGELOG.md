@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.11
+
+- Improve Bash highlighting for named array indices, positional parameters, heredoc defaults, arithmetic updates and brace ranges.
+- Refine regex groups and repetition bounds, array options, boolean comparisons and dotted version numbers in both GitHub themes.
+
 ## 0.3.10
 
 - Improve Bash colors for array brackets in command position, regex repetitions, quoted option suffixes and boolean argument values.

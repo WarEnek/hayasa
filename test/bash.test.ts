@@ -4,6 +4,24 @@ import { describe, expect, it } from 'vitest';
 import { highlightSyntax, tokenizeCode, decodeRuns } from '../src/index.js';
 
 describe('shell highlighting', () => {
+  it('restores the positional parameter color after a nested default', () => {
+    const source = 'out="${2:-${dir}/file}"';
+    const { tokens } = highlightSyntax(source, 'bash');
+    const closing = tokens[0].find((token) => token.offset === source.lastIndexOf('}'));
+    expect(closing?.color).toBe(themes.light.key);
+    expect(closing?.htmlStyle['--syntax-dark']).toBe(themes.dark.key);
+  });
+
+  it('keeps the heredoc string color on punctuation in a default value', () => {
+    const { tokens } = highlightSyntax('cat <<END\n${host:-*.example.org}\nEND', 'bash');
+    const dots = tokens[1].filter((token) => token.content === '.');
+    expect(dots).toHaveLength(2);
+    for (const dot of dots) {
+      expect(dot.color).toBe(themes.light.string);
+      expect(dot.htmlStyle['--syntax-dark']).toBe(themes.dark.string);
+    }
+  });
+
   it.each([
     ['p="${path#"$root/"}"', '/"'],
     ['cmd+=(${args[@]+"${args[@]}"})', ']}"'],
@@ -44,9 +62,14 @@ describe('shell highlighting', () => {
     ['date +%s', '+%s', 'string'],
     ['run > .', '.', 'string'],
     ['exec 9>&-', '>&-', 'operator'],
+    ['[[ $name =~ ^prefix(-[a-z0-9]+)*$ ]]', '+', 'operator'],
     ['n=$((disabled_count + 1))', 'disabled_count', 'identifier'],
-    ['[[ $name =~ ^prefix(-[a-z0-9]+)*$ ]]', '-[a-z0-9]+', 'identifier'],
+    ['[[ $name =~ ^prefix(-[a-z0-9]+)*$ ]]', '-[a-z0-9]', 'identifier'],
     ['echo "${image##*@}"', '@', 'identifier'],
+    ['(run) 9>"$dir/file"', '9', 'number'],
+    ['[[ $mode == --apply ]]', '--apply', 'identifier'],
+    ['case $url in git@host) run ;; esac', '@', 'pattern'],
+    ['for i in {1..60}; do echo "$i"; done', '..', 'operator'],
   ] as const)('keeps correct presentation for %s at %s', (source, word, paint) => {
     const rows = highlightSyntax(source, 'bash').tokens;
     const offset = source.indexOf(word);
@@ -59,12 +82,12 @@ describe('shell highlighting', () => {
   });
 
   it.each([
-    'echo "${value:-α.😀}"',
+    'echo "${value:-Î±.ðŸ˜€}"',
     'echo "${value:-a\r.b}"',
     'echo "${value:-a\u2028.b}"',
     'echo "${value:-a\u2029.b}"',
-    'echo pre*\\😀tail',
-    'echo "${outer:-${inner:-😀}}"',
+    'echo pre*\\ðŸ˜€tail',
+    'echo "${outer:-${inner:-ðŸ˜€}}"',
     'echo "unterminated\\',
     'echo \uD800 x \uDC00',
   ])('preserves all source fragments and offsets for %s', (source) => {
@@ -102,6 +125,23 @@ describe('shell highlighting', () => {
     ['run --filter=path=\'x\'=true', '=true', 'key'],
     ['run feature.enabled=false', 'false', 'key'],
     ['run mode=trueish', 'trueish', 'string'],
+    ['args=(-flag="path")', '-flag', 'function'],
+    ['run --version 0.80.5', '0.80.5', 'key'],
+    ['install tool==6.0.2', '6.0.2', 'number'],
+    ['for ((i=0; i<5; i++)); do :; done', '++', 'operator'],
+    ['((--count))', '--', 'operator'],
+    ['[[ $flag == true ]]', 'true', 'key'],
+    ['[[ $flag != false ]]', 'false', 'key'],
+    ['echo "${items[index]}"', 'items', 'identifier'],
+    ['echo "${items[index]}"', 'index', 'string'],
+    ['output=${1:?missing}', '1', 'variable'],
+    ['output="${2:-${dir}/file}"', '2', 'key'],
+    ['echo "${pair#*=}"', '=', 'string'],
+    ['[[ $v =~ ^(ab|cd){3}$ ]]', '|', 'operator'],
+    ['[[ $v =~ ^([0-9]{1,3})$ ]]', '3', 'number'],
+    ['[[ $v =~ ^([0-9]{1,3})$ ]]', ',', 'operator'],
+    ['[[ $v =~ ^[+|?]$ ]]', '+|?', 'identifier'],
+    ['for i in {-3..9..2}; do :; done', '-3', 'number'],
     ['echo "${value^^}"', '^^', 'string'],
     ['run && next', '&&', 'sign'],
     ['MODE=fast "$tool" --arg', '"', 'string'],
@@ -255,6 +295,9 @@ describe('shell highlighting', () => {
     ['[[ $target == *-linux ]]', '-linux', 'identifier'],
     ['[[ $target =~ ^(foo|bar)\\.txt$ ]] && echo ok', '\\.', 'key'],
     ['[[ $target =~ ^(foo|bar)\\.txt$ ]] && echo ok', 'echo', 'class'],
+    ['for ((n=0; n<3; n++)); do :; done', '++', 'operator'],
+    ['((--count))', '--', 'operator'],
+    ['echo "${items[index]}"', 'index', 'identifier'],
     ['echo *.txt', '*', 'key'],
     ['echo \\*', '\\*', 'key'],
     ["IFS=$'\\n\\t' read -r x", '\\n', 'key'],
