@@ -1,5 +1,9 @@
 # Changes
 
+## 0.3.9
+
+- Keep quotes inside Bash parameter expansions local to the operand. Nested array expansions, quoted path prefixes, defaults and substitutions now preserve highlighting on subsequent lines.
+
 ## 0.3.8
 
 - Match GitHub Light and Dark Bash styling for assignments, parameter expansions, redirections, arithmetic and nested commands while preserving corrected Bash token roles.

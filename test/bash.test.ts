@@ -5,6 +5,38 @@ import { highlightSyntax, tokenizeCode, decodeRuns } from '../src/index.js';
 
 describe('shell highlighting', () => {
   it.each([
+    ['p="${path#"$root/"}"', '/"'],
+    ['cmd+=(${args[@]+"${args[@]}"})', ']}"'],
+    ['p="${x%"/"}"', '"/"'],
+    ['p="${x:-"d"}"', '"d"'],
+    ['p="${s/"a"/"b"}"', '"b"'],
+    ['p="${x:-"a}b"}"', '"a}b"'],
+    ['p="${x:-"${inner:-"ok"}"}"', '"ok"'],
+    ['p="${x:-"a\nb"}"', 'b"'],
+  ])('scopes quotes to the Bash operand in %s', (input, literal) => {
+    const source = input + '\necho "ok"\n# done';
+    const { tokens } = highlightSyntax(source, 'bash');
+    expect(tokens.map((row) => row.map((token) => token.content).join('')).join('\n')).toBe(source);
+    for (const theme of ['light', 'dark'] as const) {
+      const colors = themes[theme];
+      const actual = tokens.flatMap((row) => [
+        ...row.flatMap((token) =>
+          Array.from({ length: token.content.length }, () =>
+            theme === 'dark' ? token.htmlStyle['--syntax-dark'] : token.color,
+          ),
+        ),
+        undefined,
+      ]);
+      const start = input.indexOf(literal);
+      expect(actual.slice(start, start + literal.length)).toEqual(Array(literal.length).fill(colors.string));
+      expect(actual.slice(input.length + 1)).toEqual([
+        ...Array(4).fill(colors.key), colors.identifier, ...Array(4).fill(colors.string), undefined,
+        ...Array(6).fill(colors.comment), undefined,
+      ]);
+    }
+  });
+
+  it.each([
     ['echo "$((count + 1))"', 'count', 'identifier'],
     ['echo "$((count * 2))"', '*', 'operator'],
     ['[[ $target == *-linux ]]', '-linux', 'identifier'],

@@ -6,9 +6,9 @@ const control =
   /^(?:if|then|elif|else|fi|while|until|for|do|done|case|esac|in|function|select|time|return|break|continue)$/;
 const delimiter = /<<(-?)[ \t]*(?:'([^']*)'|"([^"]*)"|\\?([\w.-]+))/y;
 const simple = /\$(?:[A-Za-z_]\w*|[\d?@!#$*-])/y;
-// Stop before a nested expansion so the same scanner can consume its own operator and name.
+// Leave nested expansions and double-quoted operands to the stateful scanner.
 const variable =
-  /\$\{([#!]?)([A-Za-z_]\w*|\d+|[?@!#$*-])(?:\[([@*\d]+)\])?(?:(:?[-+?=]|%%?|##?|\^\^?|,,?|\/\/?)([^{}$]*)|:((?:[^{}$]|\$[\w#?@*!])*))?(\}|(?=\$))/y;
+  /\$\{([#!]?)([A-Za-z_]\w*|\d+|[?@!#$*-])(?:\[([@*\d]+)\])?(?:(:?[-+?=]|%%?|##?|\^\^?|,,?|\/\/?)((?:\\.|[^{}$"\\])*)|:((?:[^{}$]|\$[\w#?@*!])*))?(\}|(?=[$"]))/y;
 const redirect = /(\d*)([<>]&-?|<>|<<<|>>?|<(?!<))([ \t]*)/y;
 const expression = /(?:\\.|[^\s\\$"'])+/y;
 const word = /(?:\\.|[^\s\\'"`$;&|<>()])+/y;
@@ -45,7 +45,7 @@ export function createBashScanner() {
   let plainArguments = false;
   let hasEnvironmentPrefix = false;
   let ambientPaint: Part['type'] | undefined;
-  const parameters: { depth: number; quoted: boolean }[] = [];
+  const parameters: { depth: number; outerQuote: string; inOperandQuote: boolean }[] = [];
   const outer: [
     command: boolean,
     quote: string,
@@ -196,7 +196,7 @@ export function createBashScanner() {
       } else add('identifier', fallback);
     }
     add(edge, close, commandPaint);
-    if (!close) parameters.push({ depth: outer.length, quoted: !!quote });
+    if (!close) parameters.push({ depth: outer.length, outerQuote: quote, inOperandQuote: false });
   }
   function quoted(line: string, i: number, here: boolean) {
     let start = i;
@@ -309,14 +309,23 @@ export function createBashScanner() {
       }
       const parameter = parameters.length ? parameters[parameters.length - 1] : undefined;
       if (parameter && parameter.depth === outer.length && c !== '$') {
+        // A quoted operand can contain expansions and literal closing braces.
+        // Resume the enclosing quote only after this operand's own quote closes.
+        if (parameter.inOperandQuote || c === '"' || (c === "'" && !parameter.outerQuote)) {
+          if (!parameter.inOperandQuote) quote = '';
+          i = quoted(line, i, false);
+          parameter.inOperandQuote = !!quote;
+          if (!quote) quote = parameter.outerQuote;
+          continue;
+        }
         if (c === '}') {
-          add('string', c, parameter.quoted ? 'string' : 'identifier');
+          add('string', c, parameter.outerQuote ? 'string' : 'identifier');
           parameters.pop();
           i++;
           continue;
         }
-        if (c !== '\x60' && c !== '"' && c !== "'") {
-          const tail = /^[^$}"'\x60]+/.exec(line.slice(i));
+        if (c !== '\x60') {
+          const tail = /^(?:\\.|[^$}"'\x60\\])+/.exec(line.slice(i));
           if (tail) {
             parameterText(tail[0], 'string');
             i += tail[0].length;
