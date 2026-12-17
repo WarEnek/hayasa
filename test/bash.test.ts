@@ -44,6 +44,9 @@ describe('shell highlighting', () => {
     ['date +%s', '+%s', 'string'],
     ['run > .', '.', 'string'],
     ['exec 9>&-', '>&-', 'operator'],
+    ['n=$((disabled_count + 1))', 'disabled_count', 'identifier'],
+    ['[[ $name =~ ^prefix(-[a-z0-9]+)*$ ]]', '-[a-z0-9]+', 'identifier'],
+    ['echo "${image##*@}"', '@', 'identifier'],
   ] as const)('keeps correct presentation for %s at %s', (source, word, paint) => {
     const rows = highlightSyntax(source, 'bash').tokens;
     const offset = source.indexOf(word);
@@ -88,6 +91,17 @@ describe('shell highlighting', () => {
     ['id 2>&1', '1', 'operator'],
     ['count=42', '42', 'string'],
     ['echo "${items[0]}"', '0', 'string'],
+    ['"${tool[@]}" run', '[', 'function'],
+    ['result="$("${tool[@]}" run)"', ']', 'function'],
+    ['echo "${tool[@]}"', '[', 'string'],
+    ['[[ $hash =~ ^[a-f0-9]{64}$ ]]', '64', 'number'],
+    ['[[ $name =~ ^[0-9]+(-[a-z]+)*$ ]]', '+', 'operator'],
+    ['[[ $name =~ ^[0-9]+(-[a-z]+)*$ ]]', '*', 'operator'],
+    ['[[ $name =~ ^[?*{2}]$ ]]', '?*{2}', 'identifier'],
+    ['[[ $name =~ ^x\\{42}$ ]]', '42', 'identifier'],
+    ['run --filter=path=\'x\'=true', '=true', 'key'],
+    ['run feature.enabled=false', 'false', 'key'],
+    ['run mode=trueish', 'trueish', 'string'],
     ['echo "${value^^}"', '^^', 'string'],
     ['run && next', '&&', 'sign'],
     ['MODE=fast "$tool" --arg', '"', 'string'],

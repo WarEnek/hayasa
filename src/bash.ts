@@ -10,6 +10,8 @@ const simple = /\$(?:[A-Za-z_]\w*|[\d?@!#$*-])/y;
 const variable =
   /\$\{([#!]?)([A-Za-z_]\w*|\d+|[?@!#$*-])(?:\[([@*\d]+)\])?(?:(:?[-+?=]|%%?|##?|\^\^?|,,?|\/\/?)((?:\\.|[^{}$"\\])*)|:((?:[^{}$]|\$[\w#?@*!])*))?(\}|(?=[$"]))/y;
 const redirect = /(\d*)([<>]&-?|<>|<<<|>>?|<(?!<))([ \t]*)/y;
+// Match escapes and bracket expressions first so their punctuation stays literal.
+const regexParts = /\\.|\[(?:\\.|[^\]\\])*(?:\]|$)|(?<=[^\\]\{)\d+(?=\})|[?*]|\+(?=\()/g;
 const expression = /(?:\\.|[^\s\\$"'])+/y;
 const word = /(?:\\.|[^\s\\'"`$;&|<>()])+/y;
 const special = /^\$[\d@*?#!$]/;
@@ -150,21 +152,18 @@ export function createBashScanner() {
     add('operator', prefix);
     add(name === '@' ? 'operator' : positional ? 'key' : 'identifier', name);
     if (index) {
-      add(edge, '[');
-      add(/[@*]/.test(index) ? 'operator' : 'number', index, /^\d+$/.test(index) ? edge : undefined);
-      add(edge, ']');
+      add(edge, '[', commandPaint);
+      if (/[@*]/.test(index)) appendToken('operator', index);
+      else appendToken('number', index, edge);
+      add(edge, ']', commandPaint);
     }
-    add(
-      'operator',
-      operator,
-      /^[\^,]/.test(operator ?? '')
-        ? edge
-        : /^[:/#%!]/.test(operator ?? '')
-          ? undefined
-          : positional
-            ? 'string'
-            : 'identifier',
-    );
+    if (operator) {
+      const first = operator[0];
+      const paint = '^,'.includes(first) ? edge
+        : ':/#%!'.includes(first) ? undefined
+        : positional ? 'string' : 'identifier';
+      appendToken('operator', operator, paint);
+    }
     if (fallback && operator[0] === '/') {
       // Only the first unescaped slash separates pattern and replacement.
       const pattern = /^(?:\\.|[^\\/])*/.exec(fallback)![0];
@@ -190,10 +189,8 @@ export function createBashScanner() {
         base: 'identifier',
         accent: 'operator',
       });
-    } else {
-      if (fallback && operator) {
-        parameterText(fallback, 'identifier', positional);
-      } else add('identifier', fallback);
+    } else if (fallback) {
+      parameterText(fallback, 'identifier', positional);
     }
     add(edge, close, commandPaint);
     if (!close) parameters.push({ depth: outer.length, outerQuote: quote, inOperandQuote: false });
@@ -275,10 +272,11 @@ export function createBashScanner() {
           continue;
         }
         const braced = line[i + 1] === '{';
-        const expansion = match(braced ? variable : simple);
-        if (expansion) {
-          const ref = expansion[0];
-          if (braced) {
+        const expansion = braced ? match(variable) : undefined;
+        simple.lastIndex = i;
+        if (expansion || (!braced && simple.test(line))) {
+          const ref = expansion ? expansion[0] : line.slice(i, simple.lastIndex);
+          if (expansion) {
             emitParameter(expansion, !!here);
           } else if (special.test(ref)) {
             add(
@@ -485,7 +483,11 @@ export function createBashScanner() {
       const value = token.test(line) && token.lastIndex > i + 1 ? line.slice(i, token.lastIndex) : c;
       i += value.length;
       if (regex) {
-        split(value, /\\./g, 'identifier', 'key');
+        split(value, regexParts, 'identifier', (part) => {
+          if (part[0] === '\\') return 'key';
+          if (part[0] === '[') return 'identifier';
+          return /^\d/.test(part) ? 'number' : 'operator';
+        }, { base: 'identifier' });
       } else if (substitution === '=' || argument) {
         const equals = value.indexOf('=');
         if (substitution === '=' && value.startsWith('--') && equals > 2) {
@@ -590,9 +592,13 @@ export function createBashScanner() {
           continue;
         }
         const isOption = c === '-' && value.length > 1;
+        // A quoted segment can split a single --option=... argument into several parts.
+        const optionSuffix = c === '=' && parts.at(-2)?.value.startsWith('--') && parts.at(-1)?.type === 'string';
         const isNumber = startsWithDigit && /^\d+(?:\.\d+)?$/.test(value);
-        if (!plainArguments && !isOption && value.includes('=') && /(?:^|[^\w])\d+(?!\w)/.test(value)) {
-          split(value, /\b\d+\b/g, 'string', 'string', { accent: 'number' });
+        if (!plainArguments && !isOption && !optionSuffix && value.includes('=')) {
+          split(value, /\b\d+\b|(?<==)(?:true|false)$/g, 'string', 'string', {
+            accent: (token) => /^\d/.test(token) ? 'number' : 'key',
+          });
           continue;
         }
         appendToken(
@@ -600,7 +606,7 @@ export function createBashScanner() {
           value,
           plainArguments && !value.includes('{') && !value.includes('}')
             ? 'identifier'
-            : value === 'true' || value === 'false'
+            : optionSuffix || value === 'true' || value === 'false'
               ? 'key'
               : undefined,
         );

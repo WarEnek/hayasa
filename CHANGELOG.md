@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.10
+
+- Improve Bash colors for array brackets in command position, regex repetitions, quoted option suffixes and boolean argument values.
+- Avoid allocating match arrays for simple shell variables and skip operator styling for expansions without an operator.
+
 ## 0.3.9
 
 - Keep quotes inside Bash parameter expansions local to the operand. Nested array expansions, quoted path prefixes, defaults and substitutions now preserve highlighting on subsequent lines.
