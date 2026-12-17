@@ -1,7 +1,7 @@
 import { createBashScanner } from './bash.js';
 import { type ParsedLine, type ParseOptions, visitParsedLines } from '../lib/core.js';
 import { parseScript } from '../lib/presets/javascript-runtime.js';
-import { checkedRow, paintKey } from './rows.js';
+import { checkedRow, sourceRow, paintKey } from './rows.js';
 import { cairoBlocks, delimitedRows } from './block-syntax.js';
 import type { documentLines } from './document-syntax.js';
 import { htmlLines } from './html.js';
@@ -45,7 +45,7 @@ export function visitLines(code: string, grammar: Grammar | undefined, emit: (pa
   }
   if (id === 'shellscript' && !paint) {
     const scan = createBashScanner();
-    for (const line of source) checked(scan(line));
+    for (const line of source) emit(sourceRow(line, scan(line)));
     return;
   }
   if (document) {

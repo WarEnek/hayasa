@@ -64,6 +64,12 @@ export function display(code: string, visit: RowSource, mode: 'tokens' | 'displa
 
 export function checkedRow(text: string, parts?: Part[]): Part[] {
   if (!parts || !matchesLine(parts, text)) return [{ type: plain, value: text }];
+  return sourceRow(text, parts);
+}
+
+// Built-in source-fragment scanners validate their emitted length themselves.
+// Keep scalar boundaries intact without rescanning each unchanged substring.
+export function sourceRow(text: string, parts: Part[]): Part[] {
   return parts.length > 1 && surrogatePair.test(text) ? joinSurrogates(parts) : parts;
 }
 

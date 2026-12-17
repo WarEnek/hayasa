@@ -1,25 +1,125 @@
+import { createBashScanner } from '../src/bash.js';
 import { themes } from '../src/themes.js';
 import { describe, expect, it } from 'vitest';
 import { highlightSyntax, tokenizeCode, decodeRuns } from '../src/index.js';
 
 describe('shell highlighting', () => {
-  it.each(['bash', 'sh', 'shell', 'shellscript', 'zsh'])('recognizes commands and arguments in %s', language => {
+  it.each([
+    ['echo "$((count + 1))"', 'count', 'identifier'],
+    ['echo "$((count * 2))"', '*', 'operator'],
+    ['[[ $target == *-linux ]]', '-linux', 'identifier'],
+    ['[[ $target == --platform=* ]]', '--platform=', 'identifier'],
+    ['date +%s', '+%s', 'string'],
+    ['run > .', '.', 'string'],
+    ['exec 9>&-', '>&-', 'operator'],
+  ] as const)('keeps correct presentation for %s at %s', (source, word, paint) => {
+    const rows = highlightSyntax(source, 'bash').tokens;
+    const offset = source.indexOf(word);
+    const colors = rows.flatMap((row) =>
+      row.flatMap((token) => Array.from({ length: token.content.length }, () => token.htmlStyle['--syntax-dark'])),
+    );
+    expect(colors.slice(offset, offset + word.length)).toEqual(
+      Array.from({ length: word.length }, () => themes.dark[paint]),
+    );
+  });
+
+  it.each([
+    'echo "${value:-α.😀}"',
+    'echo "${value:-a\r.b}"',
+    'echo "${value:-a\u2028.b}"',
+    'echo "${value:-a\u2029.b}"',
+    'echo pre*\\😀tail',
+    'echo "${outer:-${inner:-😀}}"',
+    'echo "unterminated\\',
+    'echo \uD800 x \uDC00',
+  ])('preserves all source fragments and offsets for %s', (source) => {
+    const scan = createBashScanner();
+    const first = scan(source);
+    expect(first.map((token) => token.value).join('')).toBe(source);
+    scan('next --option');
+    expect(first.map((token) => token.value).join('')).toBe(source);
+    const { tokens } = highlightSyntax(source, 'bash');
+    expect(
+      tokens
+        .flat()
+        .map((token) => token.content)
+        .join(''),
+    ).toBe(source);
+    for (const token of tokens.flat()) {
+      expect(source.slice(token.offset, token.offset + token.content.length)).toBe(token.content);
+      if (source.isWellFormed()) expect(token.content.isWellFormed()).toBe(true);
+    }
+  });
+
+  it.each([
+    ['id 2>&1', '2', 'operator'],
+    ['id 2>&1', '1', 'operator'],
+    ['count=42', '42', 'string'],
+    ['echo "${items[0]}"', '0', 'string'],
+    ['echo "${value^^}"', '^^', 'string'],
+    ['run && next', '&&', 'sign'],
+    ['MODE=fast "$tool" --arg', '"', 'string'],
+    ['items+=(--limit=8)', '--limit', 'function'],
+    ['items+=(--limit=8)', '8', 'number'],
+    ['$tool --quiet /tmp', '--quiet', 'identifier'],
+    ['  $tool --quiet /tmp', '--quiet', 'key'],
+    ['x="${@: -1}"', ' ', 'string'],
+    ['x=$((n + 1))', ' ', 'identifier'],
+    ['x="$((n * 20))"', ' ', 'string'],
+  ] as const)('uses GitHub presentation for %s at %s', (code, word, paint) => {
+    const offset = code.indexOf(word);
+    const rows = highlightSyntax(code, 'bash').tokens;
+    for (const theme of ['light', 'dark'] as const) {
+      const actual = rows.flatMap((row) =>
+        row.flatMap((token) =>
+          Array(token.content.length).fill(theme === 'dark' ? token.htmlStyle['--syntax-dark'] : token.color),
+        ),
+      );
+      expect(actual.slice(offset, offset + word.length)).toEqual(Array(word.length).fill(themes[theme][paint]));
+    }
+  });
+
+  it.each(['bash', 'sh', 'shell', 'shellscript', 'zsh'])('recognizes commands and arguments in %s', (language) => {
     const content = 'cd /app && npm install --save-dev vitest\ncurl -s https://example.com/x | jq .name';
     for (const theme of ['light', 'dark'] as const) {
       const tokens = decodeRuns(tokenizeCode({ content, language, theme }), content)!;
       const colors = themes[theme];
       for (const [index, expected] of [
-        [0, [['cd', colors.class], ['/app', colors.string], ['npm', colors.function], ['--save-dev', colors.key], ['vitest', colors.string]]],
-        [1, [['curl', colors.function], ['-s', colors.key], ['https://example.com/x', colors.string], ['jq', colors.function]]],
+        [
+          0,
+          [
+            ['cd', colors.class],
+            ['/app', colors.string],
+            ['npm', colors.function],
+            ['--save-dev', colors.key],
+            ['vitest', colors.string],
+          ],
+        ],
+        [
+          1,
+          [
+            ['curl', colors.function],
+            ['-s', colors.key],
+            ['https://example.com/x', colors.string],
+            ['jq', colors.function],
+          ],
+        ],
       ] as const) {
         for (const [word, color] of expected) {
-          expect(tokens[index].find(token => token.content === word)?.color, word).toBe(color);
+          expect(tokens[index].find((token) => token.content === word)?.color, word).toBe(color);
         }
       }
     }
   });
 
-  it.each(["<<'EOT'", '<<"EOT"', '<<\\EOT', '<<EOT', '<<-EOT', '10<<EOT'])('ends %s before the next command', redirect => {
+  it.each([
+    "<<'EOT'",
+    '<<"EOT"',
+    '<<\\EOT',
+    '<<EOT',
+    '<<-EOT',
+    '10<<EOT',
+  ])('ends %s before the next command', (redirect) => {
     const end = redirect.includes('-') ? '\tEOT' : 'EOT';
     const code = ['cat ' + redirect, "it's", 'EOT more', end, 'npm test'].join('\r\n');
     const { tokens } = highlightSyntax(code, 'bash');
@@ -35,7 +135,13 @@ describe('shell highlighting', () => {
     expect(rows[5][0].color).toBe(themes.light.class);
   });
 
-  it.each(['echo "<<EOF"', '# <<EOF', 'cat <<<word', 'echo $((1 << 2))', '((n << 2))'])('does not start a heredoc for %s', line => {
+  it.each([
+    'echo "<<EOF"',
+    '# <<EOF',
+    'cat <<<word',
+    'echo $((1 << 2))',
+    '((n << 2))',
+  ])('does not start a heredoc for %s', (line) => {
     expect(highlightSyntax(line + '\nnpm test', 'bash').tokens[1][0].color).toBe(themes.light.function);
   });
 
@@ -43,7 +149,7 @@ describe('shell highlighting', () => {
     const source = 'echo pre*\\?mid*end';
     const { tokens } = highlightSyntax(source, 'bash');
     const { key, string } = themes.light;
-    expect(tokens[0].slice(2).map(t => [t.content, t.offset, t.color])).toEqual([
+    expect(tokens[0].slice(2).map((t) => [t.content, t.offset, t.color])).toEqual([
       ['pre', 5, string],
       ['*', 8, key],
       ['\\?', 9, key],
@@ -56,7 +162,7 @@ describe('shell highlighting', () => {
   it('separates an escaped slash from the replacement delimiter', () => {
     const code = 'echo "${input/a\\/b/result}"';
     const { tokens } = highlightSyntax(code, 'bash');
-    const separator = tokens[0].find(token => token.offset === code.lastIndexOf('/'));
+    const separator = tokens[0].find((token) => token.offset === code.lastIndexOf('/'));
     expect(separator).toMatchObject({ content: '/', color: themes.light.operator });
   });
 
@@ -127,11 +233,15 @@ describe('shell highlighting', () => {
     ['> out.txt echo ok', 'echo', 'class'],
     ['$RUN --flag /tmp', '--flag', 'key'],
     ['echo "a\\"$name" next', '$name', 'identifier'],
-  ] as const)('highlights %s at %s', (code, word, role) => {
+  ] as const)('preserves the syntax role in %s at %s', (code, word, role) => {
     const { tokens } = highlightSyntax(code, 'bash');
-    expect(tokens.map(row => row.map(token => token.content).join('')).join('\n')).toBe(code);
+    expect(tokens.map((row) => row.map((token) => token.content).join('')).join('\n')).toBe(code);
     const offset = code.indexOf(word);
-    const token = tokens.flat().find(t => t.offset <= offset && t.offset + t.content.length >= offset + word.length);
-    expect(token?.color).toBe(themes.light[role]);
+    const roles = code
+      .split('\n')
+      .map(createBashScanner())
+      .flatMap((row) => [...row.flatMap((part) => Array.from({ length: part.value.length }, () => part.type)), 'break'])
+      .slice(0, -1);
+    expect(roles.slice(offset, offset + word.length), word).toEqual(Array(word.length).fill(role));
   });
 });

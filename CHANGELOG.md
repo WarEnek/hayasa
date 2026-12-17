@@ -1,5 +1,10 @@
 # Changes
 
+## 0.3.8
+
+- Match GitHub Light and Dark Bash styling for assignments, parameter expansions, redirections, arithmetic and nested commands while preserving corrected Bash token roles.
+- Validate source length while emitting Bash tokens and preserve Unicode boundaries without rescanning unchanged fragments.
+
 ## 0.3.7
 
 - Correct Bash substitutions, arithmetic slices, redirections, nested commands and heredoc handling.
