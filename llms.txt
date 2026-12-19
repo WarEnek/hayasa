@@ -2,7 +2,7 @@
 
 > Hayasa is a JavaScript library for syntax highlighting in 235 languages with zero runtime dependencies.
 
-Version 0.3.8 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://hayasa.warenek.com/)
+Version 0.3.11 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://hayasa.warenek.com/)
 
 ## Documentation
 
@@ -22,3 +22,14 @@ Version 0.3.8 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub
 - [Hayasa vs Speed Highlight](https://hayasa.warenek.com/hayasa-vs-speed-highlight.md)
 - [Replacing Shiki with Hayasa in the Ardor chat](https://hayasa.warenek.com/ardor-chat.md)
 - [Hayasa syntax highlighting comparisons](https://hayasa.warenek.com/comparisons.md)
+
+## Integrations and guides
+
+- [React](https://hayasa.warenek.com/integrations/react.md)
+- [Next.js](https://hayasa.warenek.com/integrations/nextjs.md)
+- [Vue](https://hayasa.warenek.com/integrations/vue.md)
+- [Vite](https://hayasa.warenek.com/integrations/vite.md)
+- [Astro](https://hayasa.warenek.com/integrations/astro.md)
+- [Markdown](https://hayasa.warenek.com/integrations/markdown.md)
+- [Streaming code highlighting](https://hayasa.warenek.com/guides/streaming-code-highlighting.md)
+- [Migrating from Shiki](https://hayasa.warenek.com/guides/shiki-alternative.md)

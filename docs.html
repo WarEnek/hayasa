@@ -6,8 +6,8 @@
 <title>Hayasa documentation — Getting started</title>
 <link rel="canonical" href="https://hayasa.warenek.com/docs">
 <link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/docs.md">
-<link rel="icon" href="./mark.svg">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="/mark.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Install @warenek/hayasa, render your first TypeScript snippet and choose a workflow for a website, editor or streaming chat.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#f1f4ff">
@@ -29,13 +29,18 @@
 <meta name="twitter:image" content="https://hayasa.warenek.com/share-docs.png?v=0c47c69872">
 <meta name="twitter:image:alt" content="Hayasa Getting started — Installation · First highlight · Workflows">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Hayasa documentation — Getting started","headline":"Hayasa documentation — Getting started","description":"Install @warenek/hayasa, render your first TypeScript snippet and choose a workflow for a website, editor or streaming chat.","url":"https://hayasa.warenek.com/docs","image":"https://hayasa.warenek.com/share-docs.png?v=0c47c69872","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script>
-<link rel="stylesheet" href="./style.css">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/docs-style.css">
+<script type="module" src="/docs.js"></script>
 </head>
 <body>
-<header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons">Comparisons</a><a href="./docs">Docs</a></nav></header>
-<main class="article manual">
-<nav aria-label="Documentation"><a href="./docs">Start here</a><a href="./api">API</a><a href="./languages">Languages</a><a href="./runtime">Runtime</a><a href="./agents">Agents</a></nav>
-<!--email_off--><h1>Hayasa documentation</h1>
+<a class="skip" href="#content">Skip to content</a>
+<header><a class="brand" href="/"><img src="/mark.svg" width="29" height="29" alt="">Hayasa</a>
+<nav><button id="search">Search <kbd>Ctrl K</kbd></button><a href="/">Playground</a><button data-theme aria-label="Color theme"></button></nav></header>
+<main class="layout">
+<aside><details open><summary>Documentation</summary><nav aria-label="Documentation"><a href="/docs" aria-current="page">Start here</a><a href="/api">API</a><a href="/languages">Languages</a><a href="/runtime">Runtime</a><a href="/agents">Agents</a><a href="/integrations/react">React</a><a href="/integrations/nextjs">Next.js</a><a href="/integrations/vue">Vue</a><a href="/integrations/vite">Vite</a><a href="/integrations/astro">Astro</a><a href="/integrations/markdown">Markdown</a><a href="/guides/streaming-code-highlighting">Streaming code highlighting</a><a href="/guides/shiki-alternative">Migrating from Shiki</a><a href="/comparisons">Comparisons</a><a href="/ardor-chat">Ardor chat</a></nav></details></aside>
+<article id="content" class="article manual"><h1>Hayasa documentation</h1>
 <p>Hayasa turns source code into syntax-highlighted HTML. Start with a static snippet, then choose the right import for your app.</p>
 <h2 id="first-highlight">First highlight</h2>
 <pre tabindex="0" aria-label="Code example"><code><span style="color:#b392f0">npm</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">install</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">@warenek/hayasa</span>
@@ -44,28 +49,41 @@
 
 <span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">html</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">renderHtml</span><span style="color:#e1e4e8">({</span>
 <span style="color:#e1e4e8">  content: </span><span style="color:#9ecbff">'const answer: number = 42'</span><span style="color:#e1e4e8">,</span>
-<span style="color:#e1e4e8">  language: </span><span style="color:#9ecbff">'typescript'</span><span style="color:#e1e4e8">,</span>
 <span style="color:#e1e4e8">  theme: </span><span style="color:#9ecbff">'light'</span>
 <span style="color:#e1e4e8">})</span>
 <span style="color:#e1e4e8">console.</span><span style="color:#b392f0">log</span><span style="color:#e1e4e8">(html)</span>
-</code></pre><p>You should see a <code>&lt;pre&gt;</code> block with inline colors. Try editing the snippet in the <a href="https://hayasa.warenek.com/">playground</a>.</p>
+</code></pre><p>You should see a <code>&lt;pre&gt;</code> block with inline colors. Try editing the snippet in the <a href="/">playground</a>.</p>
 <h2 id="choose-a-workflow">Choose a workflow</h2>
 <ul>
-<li><a href="./api">API and imports</a> — pick a single language, eight common languages or the full catalog.</li>
-<li><a href="./languages">Languages and aliases</a> — find a module path or resolve a Markdown fence like <code>ts</code>.</li>
-<li><a href="./runtime">Runtime guide</a> — handle user input in a worker, reuse a session and debug rendering.</li>
-<li><a href="./api#stream-code-blocks">Streaming</a> — highlight partial code blocks in a chat.</li>
+<li><a href="/api">API and imports</a> — pick a single language, eight common languages or the full catalog.</li>
+<li><a href="/languages">Languages and aliases</a> — find a module path or resolve a Markdown fence like <code>ts</code>.</li>
+<li><a href="/runtime">Runtime guide</a> — handle user input in a worker, reuse a session and debug rendering.</li>
+<li><a href="/api#stream-code-blocks">Streaming</a> — highlight partial code blocks in a chat.</li>
 </ul>
 <h2 id="llm-friendly">LLM friendly</h2>
-<p>Give your coding assistant the <a href="./agents">agent guide</a> and describe the project. For example, paste this request into your chat.</p>
+<p>Give your coding assistant the <a href="/agents">agent guide</a> and describe the project. For example, paste this request into your chat.</p>
 <blockquote>
-<p>Read <a href="./agents">https://hayasa.warenek.com/agents.md</a> and add Python highlighting to my Vite editor with @warenek/hayasa. Run user code highlighting in a worker. Check that the displayed text matches the input and dispose the session on unmount.</p>
+<p>Read <a href="/agents">https://hayasa.warenek.com/agents.md</a> and add Python highlighting to my Vite editor with @warenek/hayasa. Run user code highlighting in a worker. Check that the displayed text matches the input and dispose the session on unmount.</p>
 </blockquote>
-<p>If the assistant cannot open links, attach <a href="https://hayasa.warenek.com/llms-full.txt">the full documentation</a> as a text file. For a smaller context, choose one page from <a href="https://hayasa.warenek.com/llms.txt">llms.txt</a>. Every page also has a Markdown link in the footer.</p>
+<p>If the assistant cannot open links, attach <a href="/llms-full.txt">the full documentation</a> as a text file. For a smaller context, choose one page from <a href="/llms.txt">llms.txt</a>. Every page also has a Markdown link in the footer.</p>
 <p>To fetch a page as Markdown from a script, send an explicit Accept header.</p>
-<pre tabindex="0" aria-label="Code example"><code><span style="color:#b392f0">curl</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">-H</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'Accept: text/markdown'</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">https://hayasa.warenek.com/api.html</span>
-</code></pre><!--/email_off-->
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#b392f0">curl</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">-H</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'Accept: text/markdown'</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">https://hayasa.warenek.com/api</span>
+</code></pre><h2 id="integrations-and-guides">Integrations and guides</h2>
+<ul>
+<li><a href="/integrations/react">React</a></li>
+<li><a href="/integrations/nextjs">Next.js</a></li>
+<li><a href="/integrations/vue">Vue</a></li>
+<li><a href="/integrations/vite">Vite</a></li>
+<li><a href="/integrations/astro">Astro</a></li>
+<li><a href="/integrations/markdown">Markdown</a></li>
+<li><a href="/guides/streaming-code-highlighting">Streaming code highlighting</a></li>
+<li><a href="/guides/shiki-alternative">Migrating from Shiki</a></li>
+</ul>
+</article>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#first-highlight">First highlight</a><a href="#choose-a-workflow">Choose a workflow</a><a href="#llm-friendly">LLM friendly</a><a href="#integrations-and-guides">Integrations and guides</a></nav>
 </main>
-<footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./docs.md">Markdown</a></footer>
+<dialog id="finder"><div class="top"><h2>Search documentation</h2><button aria-label="Close">✕</button></div>
+<input type="search" aria-label="Search pages" autofocus placeholder="Search APIs, guides and languages"><div id="matches"></div></dialog>
+<footer><a href="/">Playground</a><a href="/llms.txt">llms.txt</a><a href="/docs.md">Markdown</a></footer>
 </body>
 </html>

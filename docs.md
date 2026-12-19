@@ -15,7 +15,6 @@ import { renderHtml } from '@warenek/hayasa/languages/typescript'
 
 const html = renderHtml({
   content: 'const answer: number = 42',
-  language: 'typescript',
   theme: 'light'
 })
 console.log(html)
@@ -41,5 +40,16 @@ If the assistant cannot open links, attach [the full documentation](https://haya
 To fetch a page as Markdown from a script, send an explicit Accept header.
 
 ~~~sh
-curl -H 'Accept: text/markdown' https://hayasa.warenek.com/api.html
+curl -H 'Accept: text/markdown' https://hayasa.warenek.com/api
 ~~~
+
+## Integrations and guides
+
+- [React](https://hayasa.warenek.com/integrations/react.md)
+- [Next.js](https://hayasa.warenek.com/integrations/nextjs.md)
+- [Vue](https://hayasa.warenek.com/integrations/vue.md)
+- [Vite](https://hayasa.warenek.com/integrations/vite.md)
+- [Astro](https://hayasa.warenek.com/integrations/astro.md)
+- [Markdown](https://hayasa.warenek.com/integrations/markdown.md)
+- [Streaming code highlighting](https://hayasa.warenek.com/guides/streaming-code-highlighting.md)
+- [Migrating from Shiki](https://hayasa.warenek.com/guides/shiki-alternative.md)

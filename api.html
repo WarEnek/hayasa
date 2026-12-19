@@ -6,8 +6,8 @@
 <title>Hayasa API — HTML, tokens and streaming</title>
 <link rel="canonical" href="https://hayasa.warenek.com/api">
 <link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/api.md">
-<link rel="icon" href="./mark.svg">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="/mark.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Choose a Hayasa import, render HTML, stream code blocks and update previews with JavaScript examples for Node.js and the browser.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#f1f4ff">
@@ -29,20 +29,25 @@
 <meta name="twitter:image" content="https://hayasa.warenek.com/share-api.png?v=c91da92939">
 <meta name="twitter:image:alt" content="Hayasa API guide — HTML · Token ranges · Streaming">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Hayasa API — HTML, tokens and streaming","headline":"Hayasa API — HTML, tokens and streaming","description":"Choose a Hayasa import, render HTML, stream code blocks and update previews with JavaScript examples for Node.js and the browser.","url":"https://hayasa.warenek.com/api","image":"https://hayasa.warenek.com/share-api.png?v=c91da92939","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script>
-<link rel="stylesheet" href="./style.css">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/docs-style.css">
+<script type="module" src="/docs.js"></script>
 </head>
 <body>
-<header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons">Comparisons</a><a href="./docs">Docs</a></nav></header>
-<main class="article manual">
-<nav aria-label="Documentation"><a href="./docs">Start here</a><a href="./api">API</a><a href="./languages">Languages</a><a href="./runtime">Runtime</a><a href="./agents">Agents</a></nav>
-<!--email_off--><h1>Hayasa</h1>
+<a class="skip" href="#content">Skip to content</a>
+<header><a class="brand" href="/"><img src="/mark.svg" width="29" height="29" alt="">Hayasa</a>
+<nav><button id="search">Search <kbd>Ctrl K</kbd></button><a href="/">Playground</a><button data-theme aria-label="Color theme"></button></nav></header>
+<main class="layout">
+<aside><details open><summary>Documentation</summary><nav aria-label="Documentation"><a href="/docs">Start here</a><a href="/api" aria-current="page">API</a><a href="/languages">Languages</a><a href="/runtime">Runtime</a><a href="/agents">Agents</a><a href="/integrations/react">React</a><a href="/integrations/nextjs">Next.js</a><a href="/integrations/vue">Vue</a><a href="/integrations/vite">Vite</a><a href="/integrations/astro">Astro</a><a href="/integrations/markdown">Markdown</a><a href="/guides/streaming-code-highlighting">Streaming code highlighting</a><a href="/guides/shiki-alternative">Migrating from Shiki</a><a href="/comparisons">Comparisons</a><a href="/ardor-chat">Ardor chat</a></nav></details></aside>
+<article id="content" class="article manual"><h1>Hayasa API</h1>
 <p>Hayasa highlights <strong>235 languages</strong> in browsers and Node.js with <strong>zero runtime dependencies</strong>. Import just SQL or let a Markdown fence choose from the full catalog with 97 aliases.</p>
 <ul>
 <li>Render escaped HTML with light and dark GitHub colors.</li>
 <li>Stream code in a chat and reuse completed lines during edits.</li>
 <li>Send compact color ranges from a worker for editors and diffs.</li>
 </ul>
-<p><strong>LLM friendly.</strong> Give your coding assistant the <a href="./agents">agent guide</a> or attach <a href="https://hayasa.warenek.com/llms-full.txt">llms-full.txt</a>. Browse individual guides in <a href="https://hayasa.warenek.com/llms.txt">llms.txt</a>.</p>
+<p><strong>LLM friendly.</strong> Give your coding assistant the <a href="/agents">agent guide</a> or attach <a href="/llms-full.txt">llms-full.txt</a>. Browse individual guides in <a href="/llms.txt">llms.txt</a>.</p>
 <h2 id="install">Install</h2>
 <pre tabindex="0" aria-label="Code example"><code><span style="color:#b392f0">npm</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">install</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">@warenek/hayasa</span>
 </code></pre><p>Use a modern ESM bundler or Node.js 22.12+. Save the example as <code>example.mjs</code> and run <code>node example.mjs</code>.</p>
@@ -95,7 +100,7 @@
 <td><code>themes.dark.keyword</code></td>
 </tr>
 </tbody></table></div>
-<p>Use canonical IDs for module paths. The eight-language renderer takes <code>javascript</code>, <code>typescript</code>, <code>python</code>, <code>sql</code>, <code>html</code>, <code>css</code>, <code>rust</code> and <code>json</code>. It measures 12,877 bytes gzip when served directly. Markdown includes presets for embedded code.</p>
+<p>Use canonical IDs for module paths. The eight-language renderer takes <code>javascript</code>, <code>typescript</code>, <code>python</code>, <code>sql</code>, <code>html</code>, <code>css</code>, <code>rust</code> and <code>json</code>. It measures about 12.9 kB gzip when served directly. Markdown includes presets for embedded code.</p>
 <h2 id="update-a-preview">Update a preview</h2>
 <pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { createIncrementalHighlighter } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/incremental'</span>
 <span style="color:#f97583">import</span><span style="color:#e1e4e8"> { visitRuns } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/decode'</span>
@@ -141,49 +146,7 @@
 <span style="color:#e1e4e8">}</span>
 </code></pre><p>Use <code>@warenek/hayasa/guard</code> for one request. The worker falls back to plain text after 1,500 ms or above 262,144 UTF-16 units, 20,000 lines or 16,384 units per line. Render fallback text with <code>textContent</code>.</p>
 <h2 id="performance">Performance</h2>
-<p>I timed Hayasa 0.2.2 and the other renderers on the same eight files in Node 26.3.0. <strong>First</strong> includes imports and the first pass. <strong>Warm</strong> is a repeat pass. Heap is retained JavaScript memory after garbage collection.</p>
-<div class="data"><table>
-<thead>
-<tr>
-<th align="left">Renderer</th>
-<th align="right">First</th>
-<th align="right">Warm</th>
-<th align="right">Heap</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left"><strong>Hayasa</strong></td>
-<td align="right"><strong>20.21 ms</strong></td>
-<td align="right"><strong>2.63 ms</strong></td>
-<td align="right">1.08 MiB</td>
-</tr>
-<tr>
-<td align="left">Speed Highlight</td>
-<td align="right">22.60 ms</td>
-<td align="right">2.81 ms</td>
-<td align="right"><strong>0.83 MiB</strong></td>
-</tr>
-<tr>
-<td align="left">Sugar High</td>
-<td align="right">34.93 ms</td>
-<td align="right">3.19 ms</td>
-<td align="right">1.85 MiB</td>
-</tr>
-<tr>
-<td align="left">Prism</td>
-<td align="right">38.48 ms</td>
-<td align="right">4.12 ms</td>
-<td align="right">1.63 MiB</td>
-</tr>
-<tr>
-<td align="left">Highlight.js</td>
-<td align="right">87.26 ms</td>
-<td align="right">7.67 ms</td>
-<td align="right">3.34 MiB</td>
-</tr>
-</tbody></table></div>
-<p>Medians of seven processes per renderer. The warm ranking changed in a longer check. Speed Highlight kept the smallest Node heap.</p>
-<p><a href="https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare">All 13 configurations and follow-up runs</a></p>
+<p>Hayasa 0.3.11 and other highlighters on 2026-12-19. Medians of seven fresh Node.js v26.3.0 processes. <a href="/comparisons">All 13 configurations and methodology</a></p>
 <p>Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.</p>
 <h2 id="streaming-in-a-chat">Streaming in a chat</h2>
 <p>In a separate Chrome test, the chat received a 690-line TypeScript file in 40 updates. Shiki 4.3.0 waited for the closing fence. The Hayasa integration kept completed rows on screen and updated the rest.</p>
@@ -219,8 +182,11 @@
 <p>On a shorter response the main thread times were effectively tied. <a href="https://github.com/WarEnek/hayasa/blob/main/benchmarks/streaming/README.md">Streaming measurements and limitations</a>.</p>
 <h2 id="credits">Credits</h2>
 <p>Fork of <a href="https://github.com/huozhi/sugar-high">Sugar High</a>. GitHub colors come from Primer via tm-themes. Keep <a href="https://github.com/WarEnek/hayasa/blob/main/NOTICE.md">third-party notices</a> with redistributed code and palettes. Hayasa is available under the <a href="https://github.com/WarEnek/hayasa/blob/main/LICENSE">MIT License</a>. The logo is excluded. See <a href="https://github.com/WarEnek/hayasa/blob/main/SECURITY.md">security</a> and <a href="https://github.com/WarEnek/hayasa/blob/main/CHANGELOG.md">changes</a>.</p>
-<!--/email_off-->
+</article>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#install">Install</a><a href="#render-a-code-block">Render a code block</a><a href="#pick-an-import">Pick an import</a><a href="#update-a-preview">Update a preview</a><a href="#stream-code-blocks">Stream code blocks</a><a href="#highlight-user-input-in-a-worker">Highlight user input in a worker</a><a href="#performance">Performance</a><a href="#streaming-in-a-chat">Streaming in a chat</a><a href="#credits">Credits</a></nav>
 </main>
-<footer><a href="./">Playground</a><a href="./llms.txt">llms.txt</a><a href="./api.md">Markdown</a></footer>
+<dialog id="finder"><div class="top"><h2>Search documentation</h2><button aria-label="Close">✕</button></div>
+<input type="search" aria-label="Search pages" autofocus placeholder="Search APIs, guides and languages"><div id="matches"></div></dialog>
+<footer><a href="/">Playground</a><a href="/llms.txt">llms.txt</a><a href="/api.md">Markdown</a></footer>
 </body>
 </html>

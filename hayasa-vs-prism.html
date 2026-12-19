@@ -1,9 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hayasa vs Prism — Syntax highlighting benchmarks</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hayasa vs Prism — Syntax highlighting benchmarks</title>
 <link rel="canonical" href="https://hayasa.warenek.com/hayasa-vs-prism">
 <link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/hayasa-vs-prism.md">
-<link rel="icon" href="./mark.svg">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<meta name="description" content="Compare Hayasa 0.2.2 and Prism across eight real source files. See Node.js cold starts, warm rendering times, retained heap and test methodology.">
+<link rel="icon" href="/mark.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Compare Hayasa and Prism across eight real source files. See Node.js cold starts, warm rendering times, retained heap and test methodology.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#f1f4ff">
 <meta property="og:type" content="article">
@@ -11,7 +16,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://hayasa.warenek.com/hayasa-vs-prism">
 <meta property="og:title" content="Hayasa vs Prism — Syntax highlighting benchmarks">
-<meta property="og:description" content="Compare Hayasa 0.2.2 and Prism across eight real source files. See Node.js cold starts, warm rendering times, retained heap and test methodology.">
+<meta property="og:description" content="Compare Hayasa and Prism across eight real source files. See Node.js cold starts, warm rendering times, retained heap and test methodology.">
 <meta property="og:image" content="https://hayasa.warenek.com/share-hayasa-vs-prism.png?v=8386eef944">
 <meta property="og:image:secure_url" content="https://hayasa.warenek.com/share-hayasa-vs-prism.png?v=8386eef944">
 <meta property="og:image:type" content="image/png">
@@ -20,11 +25,30 @@
 <meta property="og:image:alt" content="Hayasa vs Prism — Syntax highlighting benchmarks">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hayasa vs Prism — Syntax highlighting benchmarks">
-<meta name="twitter:description" content="Compare Hayasa 0.2.2 and Prism across eight real source files. See Node.js cold starts, warm rendering times, retained heap and test methodology.">
+<meta name="twitter:description" content="Compare Hayasa and Prism across eight real source files. See Node.js cold starts, warm rendering times, retained heap and test methodology.">
 <meta name="twitter:image" content="https://hayasa.warenek.com/share-hayasa-vs-prism.png?v=8386eef944">
 <meta name="twitter:image:alt" content="Hayasa vs Prism — Syntax highlighting benchmarks">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Hayasa vs Prism — Syntax highlighting benchmarks","headline":"Hayasa vs Prism — Syntax highlighting benchmarks","description":"Compare Hayasa 0.2.2 and Prism across eight real source files. See Node.js cold starts, warm rendering times, retained heap and test methodology.","url":"https://hayasa.warenek.com/hayasa-vs-prism","image":"https://hayasa.warenek.com/share-hayasa-vs-prism.png?v=8386eef944","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script><link rel="stylesheet" href="./style.css"></head><body><header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons">Comparisons</a><a href="./docs">Docs</a></nav></header><main class="article"><h1>Hayasa vs Prism</h1><p>Compare syntax highlighting on the same eight real source files. Results are medians of seven fresh Node.js processes, recorded with Hayasa 0.2.2. They are historical measurements, not new measurements of the current release.</p>
-<div class="data"><table><thead><tr><th scope="col">Renderer</th><th scope="col">First JS (ms)</th><th scope="col">Eight files (ms)</th><th scope="col">Warm eight (ms)</th><th scope="col">Retained heap (MiB)</th></tr></thead><tbody><tr><th scope="row">Hayasa</th><td>7.24</td><td>20.21</td><td>2.63</td><td>1.08</td></tr><tr><th scope="row">Prism</th><td>16.31</td><td>38.48</td><td>4.12</td><td>1.63</td></tr></tbody></table></div>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Hayasa vs Prism — Syntax highlighting benchmarks","headline":"Hayasa vs Prism — Syntax highlighting benchmarks","description":"Compare Hayasa and Prism across eight real source files. See Node.js cold starts, warm rendering times, retained heap and test methodology.","url":"https://hayasa.warenek.com/hayasa-vs-prism","image":"https://hayasa.warenek.com/share-hayasa-vs-prism.png?v=8386eef944","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/docs-style.css">
+<script type="module" src="/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><a class="brand" href="/"><img src="/mark.svg" width="29" height="29" alt="">Hayasa</a>
+<nav><button id="search">Search <kbd>Ctrl K</kbd></button><a href="/">Playground</a><button data-theme aria-label="Color theme"></button></nav></header>
+<main class="layout">
+<aside><details open><summary>Documentation</summary><nav aria-label="Documentation"><a href="/docs">Start here</a><a href="/api">API</a><a href="/languages">Languages</a><a href="/runtime">Runtime</a><a href="/agents">Agents</a><a href="/integrations/react">React</a><a href="/integrations/nextjs">Next.js</a><a href="/integrations/vue">Vue</a><a href="/integrations/vite">Vite</a><a href="/integrations/astro">Astro</a><a href="/integrations/markdown">Markdown</a><a href="/guides/streaming-code-highlighting">Streaming code highlighting</a><a href="/guides/shiki-alternative">Migrating from Shiki</a><a href="/comparisons">Comparisons</a><a href="/ardor-chat">Ardor chat</a></nav></details></aside>
+<article id="content" class="article manual"><h1>Hayasa vs Prism</h1><p>Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine with Hayasa 0.3.11 on 2026-12-19.</p>
+<div class="data"><table><thead><tr><th scope="col">Renderer</th><th scope="col">First JS (ms)</th><th scope="col">Eight files (ms)</th><th scope="col">Warm eight (ms)</th><th scope="col">Retained heap (MiB)</th></tr></thead><tbody><tr><th scope="row">Hayasa</th><td>18.42</td><td>67.04</td><td>13.55</td><td>1.03</td></tr><tr><th scope="row">Prism</th><td>64.47</td><td>141.95</td><td>14.03</td><td>1.62</td></tr></tbody></table></div>
 <p>Imports and initialization count toward the first block. Warm calls run after initialization. Retained heap is JavaScript memory after garbage collection, not peak RAM. Different libraries support different languages and produce different output.</p>
 <p>Hayasa includes HTML, token ranges, workers and streaming APIs. Check your required languages and themes before migrating. Throughput, startup, memory and grammar fidelity are separate decisions.</p>
-<ul><li><a href="https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md">Full benchmark methodology and all 13 configurations</a></li><li><a href="https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/results.json">Raw samples, versions and hardware</a></li><li><a href="https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs">Benchmark adapters</a></li><li><a href="https://hayasa.warenek.com/api">API guide</a></li></ul></main><footer><a href="./">Playground</a><a href="./llms.txt">Documentation index</a><a href="./hayasa-vs-prism.md">Markdown</a></footer></body></html>
+<ul><li><a href="https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md">Full benchmark methodology and all 13 configurations</a></li><li><a href="https://hayasa.warenek.com/measurements.json">Raw samples, versions and hardware</a></li><li><a href="https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs">Benchmark adapters</a></li><li><a href="https://hayasa.warenek.com/api">API guide</a></li></ul></article>
+<nav class="outline" aria-label="On this page"></nav>
+</main>
+<dialog id="finder"><div class="top"><h2>Search documentation</h2><button aria-label="Close">✕</button></div>
+<input type="search" aria-label="Search pages" autofocus placeholder="Search APIs, guides and languages"><div id="matches"></div></dialog>
+<footer><a href="/">Playground</a><a href="/llms.txt">llms.txt</a><a href="/hayasa-vs-prism.md">Markdown</a></footer>
+</body>
+</html>

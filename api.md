@@ -48,7 +48,7 @@ You get a complete `<pre><code>` block with escaped source and inline GitHub col
 | Aliases only | `@warenek/hayasa/catalog` | `codeLanguage('ts')` returns `'typescript'` |
 | A palette | `@warenek/hayasa/themes` | `themes.dark.keyword` |
 
-Use canonical IDs for module paths. The eight-language renderer takes `javascript`, `typescript`, `python`, `sql`, `html`, `css`, `rust` and `json`. It measures 12,877 bytes gzip when served directly. Markdown includes presets for embedded code.
+Use canonical IDs for module paths. The eight-language renderer takes `javascript`, `typescript`, `python`, `sql`, `html`, `css`, `rust` and `json`. It measures about 12.9 kB gzip when served directly. Markdown includes presets for embedded code.
 
 ## Update a preview
 
@@ -114,19 +114,7 @@ Use `@warenek/hayasa/guard` for one request. The worker falls back to plain text
 
 ## Performance
 
-I timed Hayasa 0.2.2 and the other renderers on the same eight files in Node 26.3.0. **First** includes imports and the first pass. **Warm** is a repeat pass. Heap is retained JavaScript memory after garbage collection.
-
-| Renderer | First | Warm | Heap |
-| :-- | --: | --: | --: |
-| **Hayasa** | **20.21 ms** | **2.63 ms** | 1.08 MiB |
-| Speed Highlight | 22.60 ms | 2.81 ms | **0.83 MiB** |
-| Sugar High | 34.93 ms | 3.19 ms | 1.85 MiB |
-| Prism | 38.48 ms | 4.12 ms | 1.63 MiB |
-| Highlight.js | 87.26 ms | 7.67 ms | 3.34 MiB |
-
-Medians of seven processes per renderer. The warm ranking changed in a longer check. Speed Highlight kept the smallest Node heap.
-
-[All 13 configurations and follow-up runs](https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare)
+Hayasa 0.3.11 and other highlighters on 2026-12-19. Medians of seven fresh Node.js v26.3.0 processes. [All 13 configurations and methodology](https://hayasa.warenek.com/comparisons.md)
 
 Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.
 

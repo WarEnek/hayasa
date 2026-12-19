@@ -1,8 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Replacing Shiki with Hayasa in Ardor chat</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Replacing Shiki with Hayasa in Ardor chat</title>
 <link rel="canonical" href="https://hayasa.warenek.com/ardor-chat">
 <link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/ardor-chat.md">
-<link rel="icon" href="./mark.svg">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="/mark.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="See how Hayasa 0.3.1 changed time to highlighted code, main-thread work and bundle size in a controlled replay of the Ardor chat.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#f1f4ff">
@@ -23,11 +28,30 @@
 <meta name="twitter:description" content="See how Hayasa 0.3.1 changed time to highlighted code, main-thread work and bundle size in a controlled replay of the Ardor chat.">
 <meta name="twitter:image" content="https://hayasa.warenek.com/share-ardor-chat.png?v=f41befd4cd">
 <meta name="twitter:image:alt" content="Hayasa Inside Ardor chat — Replacing Shiki in a streaming chat">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Replacing Shiki with Hayasa in Ardor chat","headline":"Replacing Shiki with Hayasa in Ardor chat","description":"See how Hayasa 0.3.1 changed time to highlighted code, main-thread work and bundle size in a controlled replay of the Ardor chat.","url":"https://hayasa.warenek.com/ardor-chat","image":"https://hayasa.warenek.com/share-ardor-chat.png?v=f41befd4cd","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script><link rel="stylesheet" href="./style.css"></head><body><header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons">Comparisons</a><a href="./docs">Docs</a></nav></header><main class="article"><h1>Replacing Shiki with Hayasa in the Ardor chat</h1><p>The chat inside ardor.cloud renders streamed source code. We replaced Shiki with Hayasa in Agent Chat and replayed the same TypeScript, Python, JSON and SQL examples on the ARD-4102 feature stage. The integration uses Hayasa 0.3.1.</p>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Replacing Shiki with Hayasa in Ardor chat","headline":"Replacing Shiki with Hayasa in Ardor chat","description":"See how Hayasa 0.3.1 changed time to highlighted code, main-thread work and bundle size in a controlled replay of the Ardor chat.","url":"https://hayasa.warenek.com/ardor-chat","image":"https://hayasa.warenek.com/share-ardor-chat.png?v=f41befd4cd","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/docs-style.css">
+<script type="module" src="/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><a class="brand" href="/"><img src="/mark.svg" width="29" height="29" alt="">Hayasa</a>
+<nav><button id="search">Search <kbd>Ctrl K</kbd></button><a href="/">Playground</a><button data-theme aria-label="Color theme"></button></nav></header>
+<main class="layout">
+<aside><details open><summary>Documentation</summary><nav aria-label="Documentation"><a href="/docs">Start here</a><a href="/api">API</a><a href="/languages">Languages</a><a href="/runtime">Runtime</a><a href="/agents">Agents</a><a href="/integrations/react">React</a><a href="/integrations/nextjs">Next.js</a><a href="/integrations/vue">Vue</a><a href="/integrations/vite">Vite</a><a href="/integrations/astro">Astro</a><a href="/integrations/markdown">Markdown</a><a href="/guides/streaming-code-highlighting">Streaming code highlighting</a><a href="/guides/shiki-alternative">Migrating from Shiki</a><a href="/comparisons">Comparisons</a><a href="/ardor-chat" aria-current="page">Ardor chat</a></nav></details></aside>
+<article id="content" class="article manual"><h1>Replacing Shiki with Hayasa in the Ardor chat</h1><p>The chat inside ardor.cloud renders streamed source code. We replaced Shiki with Hayasa in Agent Chat and replayed the same TypeScript, Python, JSON and SQL examples on the ARD-4102 feature stage. The integration uses Hayasa 0.3.1.</p>
 <div class="data"><table><thead><tr><th scope="col">Language</th><th scope="col">Shiki median (ms)</th><th scope="col">Hayasa 0.3.1 median (ms)</th></tr></thead><tbody><tr><th scope="row">TypeScript</th><td>329.41</td><td>14.29</td></tr><tr><th scope="row">Python</th><td>233.72</td><td>18.41</td></tr><tr><th scope="row">JSON</th><td>33.58</td><td>16.93</td></tr><tr><th scope="row">SQL</th><td>216.76</td><td>Highlighted before closing, 20/20</td></tr></tbody></table></div>
 <p>Each latency starts when the final stream batch arrives and ends at the first Chrome Paint of the ready highlighted block. There were 20 repeats per language per engine. SQL had already painted before the final batch with Hayasa. The same 16 source partitions and nominal 30 ms gaps were replayed in each configuration.</p>
 <div class="data"><table><thead><tr><th scope="col">Metric</th><th scope="col">Shiki</th><th scope="col">Hayasa 0.3.1</th></tr></thead><tbody><tr><th scope="row">Main-thread TaskDuration across 80 replays</th><td>17.41 s</td><td>9.37 s</td></tr><tr><th scope="row">Worker and static JS dependencies, individually gzip compressed</th><td>1,730,975 bytes</td><td>80,376 bytes</td></tr></tbody></table></div>
 <p>Main-thread time includes UI work and instrumentation. Phases were sequential, so browser scheduling and background activity can affect the comparison. Bundle sizes describe built files, not transferred bytes on a clean cold network load. Cache behavior changes actual transfers.</p>
 <p>An earlier build also reduced the median time from page navigation to all eight saved code blocks being highlighted from 7.98 s to 6.57 s over five runs per engine. The intervals overlapped. This is a feature-stage observation, not a guarantee that every chat loads 1.21 times faster.</p>
 <p>Color and token-class comparison found zero differences across the eight tested saved blocks, covering 1,558 non-newline characters. This establishes parity for these examples. It does not establish parity for every input in all 235 languages.</p>
-<ul><li><a href="https://github.com/Ardor-Cerebrum/agent-chat-app/pull/56">Agent Chat integration and measurement notes</a></li><li><a href="https://github.com/WarEnek/hayasa/blob/v0.3.1/test/syntax-parity.test.ts">Public Hayasa regression tests</a></li><li><a href="https://github.com/WarEnek/hayasa/releases/tag/v0.3.1">Hayasa 0.3.1 release</a></li><li><a href="https://ardor.cloud/">Ardor</a></li></ul></main><footer><a href="./">Playground</a><a href="./llms.txt">Documentation index</a><a href="./ardor-chat.md">Markdown</a></footer></body></html>
+<ul><li><a href="https://github.com/Ardor-Cerebrum/agent-chat-app/pull/56">Agent Chat integration and measurement notes</a></li><li><a href="https://github.com/WarEnek/hayasa/blob/v0.3.1/test/syntax-parity.test.ts">Public Hayasa regression tests</a></li><li><a href="https://github.com/WarEnek/hayasa/releases/tag/v0.3.1">Hayasa 0.3.1 release</a></li><li><a href="https://ardor.cloud/">Ardor</a></li></ul></article>
+<nav class="outline" aria-label="On this page"></nav>
+</main>
+<dialog id="finder"><div class="top"><h2>Search documentation</h2><button aria-label="Close">✕</button></div>
+<input type="search" aria-label="Search pages" autofocus placeholder="Search APIs, guides and languages"><div id="matches"></div></dialog>
+<footer><a href="/">Playground</a><a href="/llms.txt">llms.txt</a><a href="/ardor-chat.md">Markdown</a></footer>
+</body>
+</html>

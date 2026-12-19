@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Syntax highlighting with Next.js · Hayasa</title>
+<link rel="canonical" href="https://hayasa.warenek.com/integrations/nextjs">
+<link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/integrations/nextjs.md">
+<link rel="icon" href="/mark.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Highlight code in a Next.js App Router server component without shipping a client highlighter.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#f1f4ff">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Hayasa">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://hayasa.warenek.com/integrations/nextjs">
+<meta property="og:title" content="Syntax highlighting with Next.js · Hayasa">
+<meta property="og:description" content="Highlight code in a Next.js App Router server component without shipping a client highlighter.">
+<meta property="og:image" content="https://hayasa.warenek.com/share-docs.png?v=0c47c69872">
+<meta property="og:image:secure_url" content="https://hayasa.warenek.com/share-docs.png?v=0c47c69872">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hayasa Getting started — Installation · First highlight · Workflows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Syntax highlighting with Next.js · Hayasa">
+<meta name="twitter:description" content="Highlight code in a Next.js App Router server component without shipping a client highlighter.">
+<meta name="twitter:image" content="https://hayasa.warenek.com/share-docs.png?v=0c47c69872">
+<meta name="twitter:image:alt" content="Hayasa Getting started — Installation · First highlight · Workflows">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Syntax highlighting with Next.js · Hayasa","headline":"Syntax highlighting with Next.js · Hayasa","description":"Highlight code in a Next.js App Router server component without shipping a client highlighter.","url":"https://hayasa.warenek.com/integrations/nextjs","image":"https://hayasa.warenek.com/share-docs.png?v=0c47c69872","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/docs-style.css">
+<script type="module" src="/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><a class="brand" href="/"><img src="/mark.svg" width="29" height="29" alt="">Hayasa</a>
+<nav><button id="search">Search <kbd>Ctrl K</kbd></button><a href="/">Playground</a><button data-theme aria-label="Color theme"></button></nav></header>
+<main class="layout">
+<aside><details open><summary>Documentation</summary><nav aria-label="Documentation"><a href="/docs">Start here</a><a href="/api">API</a><a href="/languages">Languages</a><a href="/runtime">Runtime</a><a href="/agents">Agents</a><a href="/integrations/react">React</a><a href="/integrations/nextjs" aria-current="page">Next.js</a><a href="/integrations/vue">Vue</a><a href="/integrations/vite">Vite</a><a href="/integrations/astro">Astro</a><a href="/integrations/markdown">Markdown</a><a href="/guides/streaming-code-highlighting">Streaming code highlighting</a><a href="/guides/shiki-alternative">Migrating from Shiki</a><a href="/comparisons">Comparisons</a><a href="/ardor-chat">Ardor chat</a></nav></details></aside>
+<article id="content" class="article manual"><h1>Syntax highlighting with Next.js</h1>
+<p>Highlight code in a Next.js App Router server component without shipping a client highlighter.</p>
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#b392f0">npm</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">install</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">@warenek/hayasa</span>
+</code></pre><p>Create <strong>app/example/page.tsx</strong>. Keep this component on the server so only the rendered markup reaches the browser.</p>
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { renderHtml } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/languages/tsx'</span>
+
+<span style="color:#f97583">export</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">default</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">function</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">Page</span><span style="color:#e1e4e8">() {</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">html</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">renderHtml</span><span style="color:#e1e4e8">({</span>
+<span style="color:#e1e4e8">    content: </span><span style="color:#9ecbff">'const View = () =&gt; &lt;p&gt;Ready&lt;/p&gt;'</span><span style="color:#e1e4e8">,</span>
+<span style="color:#e1e4e8">    theme: </span><span style="color:#9ecbff">'dark'</span>
+<span style="color:#e1e4e8">  })</span>
+<span style="color:#e1e4e8">  </span><span style="color:#f97583">return</span><span style="color:#e1e4e8"> </span><span style="color:#e1e4e8">&lt;</span><span style="color:#85e89d">article</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">style</span><span style="color:#f97583">=</span><span style="color:#e1e4e8">{{background: </span><span style="color:#9ecbff">'#181927'</span><span style="color:#e1e4e8">}}</span>
+<span style="color:#e1e4e8">    </span><span style="color:#b392f0">dangerouslySetInnerHTML</span><span style="color:#f97583">=</span><span style="color:#e1e4e8">{{ __html: html }} </span><span style="color:#e1e4e8">/&gt;</span>
+<span style="color:#e1e4e8">}</span>
+</code></pre><h2 id="verify-the-result">Verify the result</h2>
+<p>Visit /example and inspect the page source. The pre element should contain colored spans and escaped JSX. A client component is only needed for interactions like editing or changing the code after hydration.</p>
+<p><a href="/api">API and workers</a> · <a href="/languages">Language catalog</a></p>
+</article>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#verify-the-result">Verify the result</a></nav>
+</main>
+<dialog id="finder"><div class="top"><h2>Search documentation</h2><button aria-label="Close">✕</button></div>
+<input type="search" aria-label="Search pages" autofocus placeholder="Search APIs, guides and languages"><div id="matches"></div></dialog>
+<footer><a href="/">Playground</a><a href="/llms.txt">llms.txt</a><a href="/integrations/nextjs.md">Markdown</a></footer>
+</body>
+</html>
