@@ -3,11 +3,18 @@ import { renderHtml as renderExample } from '../dist/render.js';
 import { docPages } from './doc-pages.mjs';
 import { articles } from './articles.mjs';
 import { siteDocs } from './site-docs.mjs';
+import { siteEngines } from './site-engines.mjs';
+import { addGuides } from './guides.mjs';
+import { integration } from '../site/integration.js';
+import languages from '../dist/languages.json' with { type:'json' };
+import samples from '../site/samples.json' with { type:'json' };
+import { more } from '../site/more.js';
 import { examples } from '../site/examples.js';
 import { renderHtml } from '../dist/eight.js';
 import { build } from 'esbuild';
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -19,14 +26,20 @@ const [template, packageJson, results, license, notice, font] = await Promise.al
   [
     'site/index.html',
     'package.json',
-    'benchmarks/compare/results.json',
+    'benchmarks/compare/site.json',
     'LICENSE',
     'NOTICE.md',
     'site/fonts/OFL.txt',
   ].map(read),
 );
 const { version } = JSON.parse(packageJson);
-const measurements = JSON.parse(results);
+let measurements = JSON.parse(results);
+if (measurements.versions['@warenek/hayasa'] !== version || process.argv.includes('--measure')) {
+  execFileSync(process.execPath, ['run.mjs','site'], {cwd:'benchmarks/compare',stdio:'inherit'});
+  measurements = JSON.parse(await read('benchmarks/compare/site.json'));
+}
+assert.equal(measurements.versions['@warenek/hayasa'], version);
+assert.match(measurements.date, /^\d{4}-\d{2}-\d{2}$/);
 const rows = Object.entries(measurements.samples)
   .map(([name, samples]) => {
     assert.match(name, /^[a-zA-Z. ]+$/);
@@ -40,8 +53,15 @@ const table = rows
   .map(([name, ms]) => '<tr><th scope="row">' + name + '</th><td>' + ms.toFixed(2) + ' ms</td></tr>')
   .join('');
 const content = examples.typescript;
-const { base, usage, method, example, docs } = await siteDocs({ version, measurements, rows, content });
-await mkdir(dir, { recursive: true });
+const { base, usage, method, docs } = await siteDocs({ version, measurements, rows, content });
+const example = integration('typescript', content, 'light');
+const all = {...examples, ...more, ...samples};
+assert.deepEqual(Object.keys(all).sort(),languages.map(l=>l.id).sort());
+await Promise.all(['languages','guides','integrations'].map(folder=>mkdir(join(dir,folder), {recursive:true})));
+await write('samples.json', JSON.stringify({...more,...samples}));
+await write('measurements.json',JSON.stringify(measurements,null,2) + '\n');
+await siteEngines(dir,languages,measurements);
+const size = (gzipSync(await readFile('dist/eight.js')).length / 1000).toFixed(1);
 const head = await metadata(base, dir, 'index');
 const page = template
   .replace('<!-- metadata -->', () => head)
@@ -63,8 +83,9 @@ const page = template
 assert.equal(page.match(/<h1\b/g)?.length, 1);
 assert.ok(page.includes('rel="alternate" type="text/markdown" href="' + base + 'index.md"'));
 assert.ok(page.includes('href="./llms.txt"'));
-await docPages({ base, docs, dir });
 await articles({ measurements, base, docs, dir });
+addGuides(docs,base,languages,all);
+await docPages({ base, docs, dir, languages });
 await Promise.all([
   ...Object.entries(docs).map(([name, text]) => write(name, text + '\n')),
   write('notices.txt', [license, notice, 'Manrope Latin (Fontsource 5.3.2)', font].join('\n')),
@@ -80,7 +101,13 @@ await Promise.all([
     entryPoints: {
       app: 'site/app.js',
       worker: 'site/worker.js',
-      catalog: 'dist/render.js',
+      catalog: 'site/catalog.js',
+      theme: 'site/theme.js',
+      measure: 'site/measure.js',
+      charts: 'site/charts.js',
+      chat: 'site/chat.js',
+      docs: 'site/docs.js',
+      'docs-style': 'site/docs.css',
       style: 'site/style.css',
     },
     outdir: dir,
@@ -89,7 +116,7 @@ await Promise.all([
     target: 'es2022',
     bundle: true,
     minify: true,
-    external: ['./catalog.js', './manrope.woff2'],
+    external: ['./catalog.js?v=2', './manrope.woff2', './charts.js', './chat.js'],
   }),
 ]);
 const hash = async (name) => createHash('sha256').update(await read(join(dir, name))).digest('hex').slice(0, 10);
@@ -97,6 +124,7 @@ const [appHash, mascotHash, styles] = await Promise.all([
   hash('app.js'), hash('hayasa.svg'), read(join(dir, 'style.css')),
 ]);
 const html = page
+  .replace('<!-- size -->', size)
   .replace('<!-- styles -->', () => styles)
   .replace('<!-- appHash -->', appHash)
   .replace('<!-- mascotHash -->', mascotHash);
@@ -109,7 +137,7 @@ for (const name of await readdir(dir)) {
   const content = await read(path);
   await writeFile(path, content.replace(/href="([^"]*)\.html(?=["#])/g, 'href="$1'));
 }
-const initialFiles = ['index.html', 'app.js', 'mark.svg', 'hayasa.svg', 'manrope.woff2'];
+const initialFiles = ['index.html', 'app.js', 'theme.js', 'mark.svg', 'hayasa.svg', 'manrope.woff2'];
 async function compressedSize(file) {
   const bytes = await readFile(join(dir, file));
   return file.endsWith('.woff2') ? bytes.length : gzipSync(bytes).length;

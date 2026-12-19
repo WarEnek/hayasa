@@ -4,14 +4,22 @@ The [live page](https://hayasa.warenek.com/) is static. From the repository root
 
 ~~~sh
 pnpm install --frozen-lockfile --ignore-scripts
+npm ci --prefix benchmarks/compare --ignore-scripts --no-audit --no-fund
 pnpm run build
 node scripts/pages.mjs
-python -m http.server 8080 --bind 127.0.0.1 --directory artifacts/pages
+node scripts/check-pages.mjs
+node scripts/preview.mjs 8080
 ~~~
 
 Open http://127.0.0.1:8080/. Module workers require HTTP. Check the console for the initial transfer budget. It includes the font and mascot and excludes the on-demand worker, catalog and credits. The first example is highlighted at build time. The worker warms up after load when the editor is visible, or on first focus or use. The timer shows a measurement after an interactive render. The site mascot is an optimized copy of .github/hayasa.svg generated with SVGO 4.1.0 in multipass mode.
 
-The eight-language renderer runs in a worker. Selecting another language loads the full renderer on the first nonempty input. A stream replays the current editor buffer in chunks. The timer measures rendering inside the worker, excluding imports, messaging and paint. The benchmark table uses the published Node samples.
+The eight-language renderer runs in a worker. Selecting another language loads the sample collection and the full renderer on demand. The Tokens view uses Hayasa's syntax tokens. Compare loads a separate Shiki worker and the requested grammar. A stream replays the current editor buffer in chunks. The timer measures HTML rendering inside the worker, excluding imports, messaging and paint. Share encodes the source in the URL fragment. Anyone with the URL can read it.
+
+## Measurements
+
+The site build automatically runs the comparison when the local package version changes. Use `node scripts/pages.mjs --measure` for a fresh run on the current version. Check in the resulting `benchmarks/compare/site.json` with release changes. Keep the original historical run in `results.json`. Review the samples and publish the generated site using the usual Pages procedure.
+
+The build uses the separate benchmark lockfile for browser adapters and Shiki. These libraries are excluded from Hayasa's npm package. The chart compares six browser-capable engines. The comparisons page includes all 13 Node configurations. Bundle sizes are gzip bytes of minified standalone ESM adapters for eight languages, including their glue code. The browser test runs each selected adapter in its own worker over the eight bundled playground examples. Two warmups precede seven batches of five passes. The displayed value is the median time per pass. Device load and browser scheduling affect the results.
 
 Quality builds the page. Publish only the generated files from artifacts/pages to the root of the gh-pages branch after reviewing the build. Leave .nojekyll in place. Manrope Latin is vendored from @fontsource-variable/manrope 5.3.2 under the SIL Open Font License. The project artwork remains reserved to its owner.
 
@@ -23,6 +31,6 @@ GitHub Pages hosts the static files. Cloudflare proxies only hayasa.warenek.com 
 
 The page build copies the social previews from site/cards. To update the artwork or captions, run `node scripts/cards.mjs` with Google Chrome and playwright-core installed, then rebuild the site. An optional argument can point to an existing playwright-core/index.mjs. The original mascot and Manrope font come from the repository.
 
-Public HTML routes omit the extension, such as /docs and /api. GitHub Pages retains the .html files behind the Cloudflare Worker. Legacy .html paths and trailing slashes redirect permanently to the canonical URL. Query parameters are preserved. Markdown files retain .md extensions and remain available through Accept negotiation.
+Public HTML routes omit the extension, such as /docs, /api and /languages/python. GitHub Pages retains the .html files behind the Cloudflare Worker. Legacy .html paths and trailing slashes redirect permanently to the canonical URL. Query parameters are preserved. Markdown files retain .md extensions and remain available through Accept negotiation. The local preview uses the same routing code.
 
-Fenced code in the HTML documentation and the homepage quick start is highlighted by Hayasa during the Pages build. Markdown files keep their original source. Documentation requires no client-side highlighter or JavaScript.
+Fenced code in the HTML documentation and the homepage quick start is highlighted by Hayasa during the Pages build. Markdown files keep their original source. Static documentation remains readable without JavaScript. Client scripts add search, editable language examples, copy buttons, package managers and theme preferences.

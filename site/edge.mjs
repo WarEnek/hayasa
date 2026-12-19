@@ -7,7 +7,8 @@ export default {
     const url = new URL(request.url);
     if (!['GET', 'HEAD'].includes(request.method)) return fetch(request);
     const slug = url.pathname.slice(1).replace(/\.html(?:\.md)?$|\.md$|\/$/g, '');
-    const known = routes.has(slug) || slug === 'index';
+    const known = routes.has(slug) || slug === 'index' ||
+      /^(languages|integrations|guides)\/[a-z0-9_-]+$/.test(slug);
     const direct = known && url.pathname.endsWith('.md');
     const clean = slug === 'index' ? '/' : '/' + slug;
     if (known && !direct && url.pathname !== clean) {

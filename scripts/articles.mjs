@@ -1,10 +1,11 @@
-import { metadata } from './metadata.mjs';
-import { writeFile } from 'node:fs/promises';
+import { articlePage } from './doc-pages.mjs';
+import { packages } from '../benchmarks/compare/engines.mjs';
 
 const escape = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const median = (samples, key) => samples.map((sample) => sample[key]).sort((a, b) => a - b)[3];
 export async function articles({ measurements, base, docs, dir }) {
   const pages = {};
+  const version = measurements.versions['@warenek/hayasa'];
   const p = (text) => ({ text });
   const table = (headers, rows) => ({ headers, rows });
   for (const [slug, name] of [['shiki', 'Shiki WASM'], ['prism', 'Prism'], ['highlight-js', 'Highlight.js'], ['speed-highlight', 'Speed Highlight']]) {
@@ -13,18 +14,18 @@ export async function articles({ measurements, base, docs, dir }) {
     pages['hayasa-vs-' + slug] = {
       title: 'Hayasa vs ' + (slug === 'shiki' ? 'Shiki' : name),
       blocks: [
-        p('Compare syntax highlighting on the same eight real source files. Results are medians of seven fresh Node.js processes, recorded with Hayasa 0.2.2. They are historical measurements, not new measurements of the current release.'),
+        p('Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine with Hayasa ' + version + ' on ' + measurements.date + '.'),
         table(['Renderer', 'First JS (ms)', 'Eight files (ms)', 'Warm eight (ms)', 'Retained heap (MiB)'],
           data.map((samples, i) => [engines[i], median(samples, 'cold').toFixed(2), median(samples, 'first').toFixed(2), median(samples, 'warm').toFixed(2), (median(samples, 'retained') / 1048576).toFixed(2)])),
         p('Imports and initialization count toward the first block. Warm calls run after initialization. Retained heap is JavaScript memory after garbage collection, not peak RAM. Different libraries support different languages and produce different output.'),
         p(slug === 'speed-highlight'
-          ? 'Speed Highlight retained less memory in this run. Hayasa reached the first block sooner. The warm ranking changed during a longer follow-up run. Choose against your own workload.'
+          ? 'Timing varies by device and workload. Run the browser test on the playground to compare the eight short examples locally.'
           : slug === 'shiki'
             ? 'Shiki uses TextMate grammars and themes. Hayasa uses its own lexical scanner derived from Sugar High. Color differences can occur on unfamiliar syntax. This comparison includes the Shiki WASM configuration.'
             : 'Hayasa includes HTML, token ranges, workers and streaming APIs. Check your required languages and themes before migrating. Throughput, startup, memory and grammar fidelity are separate decisions.'),
         { links: [
           ['Full benchmark methodology and all 13 configurations', 'https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/README.md'],
-          ['Raw samples, versions and hardware', 'https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/results.json'],
+          ['Raw samples, versions and hardware', base + 'measurements.json'],
           ['Benchmark adapters', 'https://github.com/WarEnek/hayasa/blob/main/benchmarks/compare/engines.mjs'],
           ['API guide', base + 'api.html'],
         ] },
@@ -55,7 +56,11 @@ export async function articles({ measurements, base, docs, dir }) {
     ],
   };
   const index = { title: 'Hayasa syntax highlighting comparisons', blocks: [
-    p('Compare startup, repeat rendering, memory and real chat behavior. Each page states the tested version and workload.'),
+    p('Measured ' + measurements.date + ' in Node.js ' + measurements.node + ' on ' + measurements.cpu + ' (' + measurements.platform + ', ' + measurements.arch + '). Seven fresh processes per renderer, eight real files.'),
+    table(['Renderer','Version','First JS (ms)','Warm eight (ms)','Heap (MiB)'],
+      Object.entries(measurements.samples).map(([name,s]) => [name, measurements.versions[packages[name]], median(s,'cold').toFixed(2),median(s,'warm').toFixed(2),(median(s,'retained')/1048576).toFixed(2)])),
+    p('First JS includes initialization. Warm eight measures a repeat pass after four warmups. Heap measures JavaScript memory retained after garbage collection. Results depend on workload and system load. See raw samples for variability.'),
+    { links:[['Raw samples', base+'measurements.json'],['Methodology and source files','https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare']] },
     { links: Object.entries(pages).map(([slug, page]) => [page.title, base + slug + '.html']) },
   ] };
   pages.comparisons = index;
@@ -71,7 +76,7 @@ export async function articles({ measurements, base, docs, dir }) {
       return '<div class="data"><table><thead><tr>' + block.headers.map((cell) => '<th scope="col">' + escape(cell) + '</th>').join('') + '</tr></thead><tbody>' + block.rows.map((row) => '<tr>' + row.map((cell, i) => '<' + (i ? 'td' : 'th scope="row"') + '>' + escape(cell) + '</' + (i ? 'td' : 'th') + '>').join('') + '</tr>').join('') + '</tbody></table></div>';
     }).join('\n');
     docs[slug + '.md'] = markdown;
-    await writeFile(dir + '/' + slug + '.html', '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + await metadata(base, dir, slug) + '<link rel="stylesheet" href="./style.css"></head><body><header><a class="brand" href="./">Hayasa</a><nav><a href="./comparisons.html">Comparisons</a><a href="./docs.html">Docs</a></nav></header><main class="article"><h1>' + escape(page.title) + '</h1>' + html + '</main><footer><a href="./">Playground</a><a href="./llms.txt">Documentation index</a><a href="./' + slug + '.md">Markdown</a></footer></body></html>');
+    await articlePage(base,dir,slug,'<h1>' + escape(page.title) + '</h1>' + html);
   }
   docs['llms.txt'] += '\n\n## Comparisons and case study\n\n' + Object.entries(pages).map(([slug, page]) => '- [' + page.title + '](' + base + slug + '.md)').join('\n');
   docs['llms-full.txt'] += '\n\n---\n\n' + Object.keys(pages).map((slug) => docs[slug + '.md']).join('\n\n---\n\n');

@@ -13,8 +13,10 @@ export async function siteDocs({ version, measurements, rows, content }) {
   const aliases = languages.flatMap((language) => language.aliases);
   const summary = `Hayasa is a JavaScript library for syntax highlighting in ${languages.length} languages with zero runtime dependencies.`;
   const usage = 'Use renderHtml to turn source code into escaped HTML with inline colors. For untrusted input, run the highlighter in a worker.';
-  const method = `From import to the first JavaScript block as HTML. Median of seven fresh Node.js ${measurements.node} processes. The test used Hayasa ${measurements.versions['@warenek/hayasa']}.`;
+  const method = `Hayasa ${measurements.versions['@warenek/hayasa']} and other highlighters on ${measurements.date}. Medians of seven fresh Node.js ${measurements.node} processes.`;
   const api = readme
+    .replace(/## Performance[\s\S]*?(?=Tests cover)/, '## Performance\n\n' + method + ' [All 13 configurations and methodology](' + base + 'comparisons.md)\n\n')
+    .replace('12,877 bytes gzip', 'about 12.9 kB gzip')
     .replace(/^[^]*?(?=^# Hayasa$)/m, '')
     .replace(/\]\((NOTICE.md|LICENSE|SECURITY.md|CHANGELOG.md)\)/g, '](' + repo + 'blob/main/$1)');
   const example = api.match(/## Render a code block\n+```js\n([\s\S]*?)\n```/u)?.[1];
@@ -68,7 +70,7 @@ ${method}
 | --- | ---: |
 ${rows.map(([name, ms]) => `| ${name} | ${ms.toFixed(2)} ms |`).join('\n')}
 
-[All 13 results and methodology](${repo}blob/main/benchmarks/compare/README.md)`;
+[All 13 results and methodology](${base}comparisons.md)`;
   const ids = `# Hayasa languages
 
 ${languages.length} languages and ${aliases.length} aliases. Use canonical IDs for module paths. Resolve an alias with \`codeLanguage\` from \`@warenek/hayasa/catalog\`.
@@ -95,7 +97,7 @@ ${languages.map(({ name, id, aliases }) => `| ${name} | ${id} | ${aliases.join('
     for (const [, href] of text.matchAll(/\]\(([^)]+)\)/g)) {
       assert.match(href, /^https:\/\//, name);
       if (href.startsWith(base) && href !== base) {
-        assert.ok(Object.hasOwn(docs, href.slice(base.length).split('#')[0]), href);
+        assert.ok(href === base + 'comparisons.md' || Object.hasOwn(docs, href.slice(base.length).split('#')[0]), href);
       }
     }
   }

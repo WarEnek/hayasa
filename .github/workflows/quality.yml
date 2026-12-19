@@ -52,7 +52,9 @@ jobs:
       - run: pnpm run build
       - run: pnpm run coverage
       - run: node scripts/demo.mjs
+      - run: npm ci --prefix benchmarks/compare --ignore-scripts --no-audit --no-fund
       - run: node scripts/pages.mjs
+      - run: node scripts/check-pages.mjs
       - run: pnpm run stress
 
   build:

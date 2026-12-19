@@ -7,6 +7,7 @@
   <script defer src="https://analytics.warenek.com/script.js" data-website-id="94061f92-7837-4410-b1e7-565992c4bfc1" data-exclude-search="true" data-exclude-hash="true"></script>
   <!-- metadata -->
   <link rel="preload" href="./manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/theme.js"></script>
   <style><!-- styles --></style>
   <script type="module" src="./app.js?v=<!-- appHash -->"></script>
 </head>
@@ -25,6 +26,7 @@
       <a href="#benchmarks">Benchmarks</a>
       <a href="./docs.html">Docs</a>
       <a href="https://github.com/WarEnek/hayasa" data-umami-event="github">GitHub <svg><use href="#arrow"/></svg></a>
+      <button data-theme aria-label="Color theme"></button>
     </nav>
   </header>
   <main>
@@ -32,10 +34,11 @@
       <div class="strips left" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="strips right" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <h1 id="title">Hayasa<img class="fly" src="./hayasa.svg?v=<!-- mascotHash -->" alt="" width="1263" height="717"></h1>
-      <p>A JavaScript library for syntax highlighting.<br>235 languages. Zero runtime dependencies.</p>
+      <p>Fast syntax highlighting for JavaScript.<br>235 languages. Zero runtime dependencies.<br class="small-break"> Built for streaming.</p>
+      <div class="install-group"><select aria-label="Package manager" data-manager><option>npm</option><option>pnpm</option><option>yarn</option><option>bun</option></select>
       <button class="install" data-copy="install" data-umami-event="copy-install" aria-label="Copy npm install @warenek/hayasa" title="Copy install command">
         <code>npm install @warenek/hayasa</code><svg><use href="#copy"/></svg>
-      </button>
+      </button></div>
     </section>
     <section class="demo" aria-label="Live code playground">
       <div class="bar">
@@ -48,9 +51,15 @@
         </div>
         <div class="tools">
           <button id="stream" title="Play or finish the code stream"><svg viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg><span>Stream</span></button>
-          <button id="theme" aria-label="Switch to dark code theme" title="Switch to dark code theme"><svg><use href="#moon"/></svg></button>
           <button data-copy="code" aria-label="Copy code" title="Copy code"><svg><use href="#copy"/></svg></button>
         </div>
+      </div>
+      <div class="modes" aria-label="Playground view" role="group">
+        <button data-mode="preview" aria-pressed="true">Preview</button>
+        <button data-mode="html" aria-pressed="false">HTML</button>
+        <button data-mode="tokens" aria-pressed="false">Tokens</button>
+        <button data-mode="compare" aria-pressed="false">Compare</button>
+        <button id="reset">Reset</button><button id="share" title="Copy a link containing your code">Share</button>
       </div>
       <div class="editor">
         <pre id="lines" aria-hidden="true"><!-- lines --></pre>
@@ -59,19 +68,37 @@
           <textarea id="code" aria-label="Edit code" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="16000" readonly><!-- input --></textarea>
         </div>
       </div>
+      <div id="result" hidden></div>
       <div class="info">
-        <span id="hint">Edit the code to try it</span>
+        <span id="hint" role="status">Edit the code to try it</span>
+        <a id="integrate" href="#guide-title">Use this code ↓</a>
         <output id="time" aria-live="off" title="Time spent highlighting the current code in a worker"></output>
       </div>
       <noscript>Enable JavaScript for the playground. The installation command and documentation work without it.</noscript>
     </section>
+    <ul class="facts"><li><a href="/languages">235 languages</a></li><li><!-- size --> kB gzip for 8 languages</li><li>0 runtime dependencies</li><li>MIT</li></ul>
     <section class="guide" aria-labelledby="guide-title">
       <div>
         <h2 id="guide-title">Render a code block</h2>
         <p><!-- usage --></p>
-        <a href="./docs.html">Docs</a> · <a href="./api.html">API guide</a> · <a href="./languages.html">Languages and aliases</a>
+        <a href="/integrations/react">React</a> · <a href="/integrations/nextjs">Next.js</a> · <a href="/docs">All integrations</a><br>
+        <a href="./api.html">API guide</a> · <a href="./languages.html">Languages and aliases</a>
       </div>
       <div class="code-example" role="group" aria-label="JavaScript example"><!-- example --></div>
+    </section>
+    <section class="guide" aria-labelledby="stream-title">
+      <div>
+        <h2 id="stream-title">Built for streaming AI apps</h2>
+        <p>In 20 TypeScript replays in Ardor chat, median time from the last chunk to the first highlighted paint fell from 329 ms with Shiki to 14 ms with Hayasa 0.3.1.</p>
+        <a href="/ardor-chat">Read the Ardor case study</a> · <a href="/guides/streaming-code-highlighting">Build a streaming chat</a>
+      </div>
+      <div class="chat">
+        <p>How far did the squirrel glide?</p>
+        <div><img src="/mark.svg" alt="" width="19" height="19">Hayasa <button id="replay">▶ Replay answer</button></div>
+        <pre><code id="answer">const dx = 3, dy = 4
+const meters = Math.hypot(dx, dy)
+console.log(meters) // 5</code></pre>
+      </div>
     </section>
     <section class="guide" aria-labelledby="agents-title">
       <div>
@@ -83,15 +110,32 @@
     </section>
     <section id="benchmarks" tabindex="-1" aria-labelledby="bench-title">
       <div>
-        <h2 id="bench-title">Time to first<br>highlight</h2>
+        <h2 id="bench-title">Benchmarks</h2>
         <p><!-- method --></p>
-        <a href="https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare">All 13 results and methodology <svg><use href="#arrow"/></svg></a>
+        <a href="/comparisons">All 13 results and methodology</a>
+        <div class="controls" hidden>
+          <button id="run">Run in your browser</button>
+          <p id="local" role="status">Time a warm pass over eight short examples on your device.</p>
+        </div>
       </div>
+      <div id="charts">
+        <div class="controls" hidden>
+          <div class="metrics" role="group" aria-label="Metric">
+            <button data-metric="cold" aria-pressed="true">Cold start</button>
+            <button data-metric="warm">Warm</button>
+            <button data-metric="memory">Memory</button>
+            <button data-metric="gzip">Bundle size</button>
+            <button data-metric="local" hidden>Browser</button>
+          </div>
+          <p id="metric-note"></p>
+          <div id="plot"></div>
+          <details><summary>Choose renderers</summary><div id="engines"></div></details>
+        </div>
       <table>
         <caption>Cold start in milliseconds. Lower is faster.</caption>
         <thead><tr><th>Renderer</th><th>First block</th></tr></thead>
         <tbody><!-- results --></tbody>
-      </table>
+      </table></div>
     </section>
   </main>
   <footer>
@@ -103,12 +147,18 @@
     <a href="./ardor-chat.html">Ardor case study</a>
     <a href="./llms.txt">llms.txt</a>
     <a href="./notices.txt">Credits</a>
+    <a href="/engine-notices.txt">Engine licenses</a>
   </footer>
   <dialog id="picker" aria-labelledby="pick-title">
     <div class="top"><h2 id="pick-title">Choose a language</h2><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
     <input type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="list" placeholder="Search 235 languages" aria-label="Search languages" autofocus>
     <div id="list" role="listbox" aria-label="Languages" tabindex="-1"></div>
     <div id="empty" role="status"></div>
+  </dialog>
+  <dialog id="sharing">
+    <div class="top"><h2>Share this example</h2><button aria-label="Close">✕</button></div>
+    <p>Anyone with the link can read your code. Remove secrets before sharing.</p>
+    <input readonly aria-label="Example URL"><button class="primary">Copy link</button>
   </dialog>
   <div id="message" role="status"></div>
 </body>

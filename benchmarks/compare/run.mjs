@@ -40,13 +40,18 @@ else {
     samples: {},
   };
   const check = mode === 'check';
+  if (mode === 'site') {
+    process.env.HAYASA_SITE = '1';
+    results.versions['@warenek/hayasa'] = read('../../package.json').version;
+    results.date = new Date().toISOString().slice(0, 10);
+  }
   for (let i = 0; i < (check ? 1 : 7); i++) {
     const order = names.slice(i * 2).concat(names.slice(0, i * 2));
     for (const name of i % 2 ? order.reverse() : order) {
       const r = spawnSync(process.execPath, ['--expose-gc', process.argv[1], 'sample', name], {
         encoding: 'utf8',
         input: JSON.stringify(cases),
-        timeout: 60000,
+        timeout: 180000,
         env: {
           ...process.env,
           NODE_ENV: 'production',
@@ -65,7 +70,7 @@ else {
       (results.samples[name] ??= []).push(row);
     }
   }
-  if (!check) writeFileSync('results.json', JSON.stringify(results, null, 2) + '\n');
+  if (!check) writeFileSync(mode === 'site' ? 'site.json' : 'results.json', JSON.stringify(results, null, 2) + '\n');
 }
 
 async function sample(name, cases) {

@@ -11,6 +11,10 @@ it.each([
   ['/agents', 'text/markdown, text/html;q=0.2', '/agents.md'],
   ['/docs.html.md', '*/*', '/docs.md'],
   ['/docs.md', 'text/html', '/docs.md'],
+  ['/languages/powershell', 'text/html', '/languages/powershell.html'],
+  ['/languages/objective-c', 'text/markdown', '/languages/objective-c.md'],
+  ['/integrations/react', 'text/html', '/integrations/react.html'],
+  ['/guides/shiki-alternative', 'text/markdown', '/guides/shiki-alternative.md'],
   ['/app.js', 'text/markdown', '/app.js'],
 ])('serves %s with %s as %s', async (path, accept, expected) => {
   const base = 'https://hayasa.warenek.com';

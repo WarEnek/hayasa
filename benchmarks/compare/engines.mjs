@@ -21,7 +21,9 @@ const alias = (id, prism) => (id === 'html' ? (prism ? 'markup' : 'xml') : id);
 
 export async function load(name) {
   if (name === 'Hayasa') {
-    const { renderHtml } = await import('@warenek/hayasa/eight');
+    const { renderHtml } = process.env.HAYASA_SITE === '1'
+      ? await import('../../dist/eight.js')
+      : await import('@warenek/hayasa/eight');
     return (language, content) => renderHtml({ language, content, theme: 'dark' });
   }
   if (name === 'Sugar High') {

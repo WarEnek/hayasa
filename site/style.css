@@ -936,10 +936,11 @@ html:has(dialog[open]) {
 .article h1 {
   width: auto;
   font-size: clamp(36px, 6vw, 68px);
-  letter-spacing: -.055em;
+  letter-spacing: -0.055em;
   margin-bottom: 36px;
 }
-.article p, .article li {
+.article p,
+.article li {
   margin-block: 20px;
   line-height: 1.65;
 }
@@ -956,7 +957,8 @@ html:has(dialog[open]) {
   min-width: 550px;
   font-size: 14px;
 }
-.article th:first-child, .article td:first-child {
+.article th:first-child,
+.article td:first-child {
   text-align: left;
 }
 .manual {
@@ -975,7 +977,7 @@ html:has(dialog[open]) {
 .manual h2 {
   margin: 48px 0 20px;
   font-size: clamp(26px, 4vw, 36px);
-  letter-spacing: -.04em;
+  letter-spacing: -0.04em;
   scroll-margin-top: 32px;
 }
 .manual blockquote {
@@ -998,10 +1000,482 @@ html:has(dialog[open]) {
   overflow-wrap: normal;
   max-width: 100%;
 }
-.manual pre code, .guide pre code {
+.manual pre code,
+.guide pre code {
   font: inherit;
   letter-spacing: normal;
 }
 .code-example {
   min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --panel: #fff;
+  --border: #d9deee;
+  --link: #304cbe;
+  --teal: #16a995;
+  --violet: #9764e7;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #101322;
+  --panel: #1a2033;
+  --ink: #f2f4ff;
+  --sub: #b9c2dc;
+  --border: #313a56;
+  --link: #adc0ff;
+}
+.dark .demo {
+  --surface: var(--panel);
+  --text: var(--ink);
+  --muted: var(--sub);
+  --line: var(--border);
+  --accent: var(--link);
+  color-scheme: dark;
+}
+.dark :is(.manual pre, .guide pre, .snippet > div, .install-group, .install, #message) {
+  background: #080b15;
+}
+.dark :is(.install-group, .snippet, .demo) {
+  box-shadow: 0 0 0 1px var(--border);
+}
+.dark #list [aria-selected='true'] {
+  color: var(--ink);
+  background: #303e6b;
+}
+.dark :is(a:hover, button:hover),
+.article a,
+.guide a,
+#benchmarks a,
+tbody tr:first-child > * {
+  color: var(--link);
+}
+footer,
+td,
+th {
+  border-color: var(--border);
+}
+dialog,
+.skip {
+  background: var(--panel);
+}
+select {
+  cursor: pointer;
+  color: inherit;
+  background: inherit;
+  font: inherit;
+  border: none;
+}
+[data-theme] {
+  font-size: 24px;
+  width: 34px;
+  height: 38px;
+  line-height: 1;
+}
+.hero p {
+  max-width: 56vw;
+}
+.small-break {
+  display: none;
+}
+.install-group {
+  display: inline-flex;
+  align-items: center;
+  background: #181927;
+  color: white;
+  border-radius: 13px;
+  padding-left: 14px;
+  box-shadow: 0 4px 8px #1e274413;
+}
+.install-group select,
+.snippet select {
+  font-size: 14px;
+  color: #cad5ff;
+  background: #181927;
+  color-scheme: dark;
+}
+.install-group select {
+  padding-right: 3px;
+}
+.install {
+  background: transparent;
+  box-shadow: none;
+  gap: 16px;
+  padding-left: 14px;
+}
+.install:before {
+  content: '';
+  height: 20px;
+  width: 1px;
+  background: #404659;
+}
+.modes,
+.metrics,
+.facts,
+.chat > div,
+.snippet > div {
+  display: flex;
+  align-items: center;
+}
+.modes {
+  gap: 20px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.modes button,
+.metrics button,
+.chat button,
+.snippet button,
+.info a {
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 41px;
+}
+.modes :is([aria-pressed='true'], button:hover),
+.info a,
+.chat button {
+  color: var(--link);
+}
+.info a {
+  display: inline-flex;
+  align-items: center;
+}
+.modes [aria-pressed='true'] {
+  box-shadow: inset 0 -2px;
+}
+#reset,
+.info a,
+.chat button,
+.snippet button {
+  margin-left: auto;
+}
+#result {
+  height: 272px;
+  margin: 20px 0 10px;
+  padding: 4px 28px 16px;
+  font: 16px/28px var(--mono);
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  tab-size: 2;
+}
+.demo[data-mode='compare'] {
+  width: min(95%, 1180px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.demo[data-mode='compare'] :is(.bar, .modes, .info) {
+  grid-column: 1/-1;
+}
+.demo[data-mode='compare'] .editor {
+  margin-top: 52px;
+}
+.demo[data-mode='compare'] .editor:before,
+#result[aria-label='Shiki']:before {
+  content: 'Hayasa';
+  font:
+    700 13px Manrope,
+    sans-serif;
+  color: var(--muted);
+  position: absolute;
+  top: -33px;
+  left: 28px;
+}
+#result[aria-label='Shiki'] {
+  height: 304px;
+  position: relative;
+  border-left: 1px solid var(--line);
+  padding-top: 36px;
+  white-space: pre;
+}
+#result[aria-label='Shiki']:before {
+  content: 'Shiki';
+  top: 0;
+}
+.facts {
+  gap: 10px 30px;
+  flex-wrap: wrap;
+  justify-content: center;
+  list-style: none;
+  margin: 26px auto 0;
+  padding: 0 16px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.facts li:before {
+  display: inline-block;
+  content: '';
+  width: 7px;
+  height: 12px;
+  transform: skew(-15deg);
+  margin-right: 8px;
+  background: var(--blue);
+}
+.facts li:nth-child(2):before {
+  background: var(--pink);
+}
+.facts li:nth-child(3):before {
+  background: var(--red);
+}
+.facts li:nth-child(4):before {
+  background: var(--gold);
+}
+.snippet {
+  margin-block: 22px;
+  border-radius: 16px;
+  overflow: hidden;
+  min-width: 0;
+}
+.snippet > div {
+  padding: 0 18px;
+  gap: 14px;
+  background: #181927;
+  color: #c6d1ff;
+  border-bottom: 1px solid #ffffff21;
+}
+.snippet button:hover {
+  color: white;
+}
+.snippet pre,
+.snippet blockquote {
+  margin: 0;
+  border-radius: 0;
+}
+.snippet blockquote {
+  padding: 12px 18px;
+  background: var(--panel);
+}
+.code-example pre {
+  max-height: 350px;
+  overflow: auto;
+}
+.chat {
+  padding: 22px;
+  background: var(--panel);
+  border-radius: 20px;
+  min-width: 0;
+}
+.chat p {
+  border-radius: 15px 15px 2px 15px;
+  background: var(--paper);
+  padding: 9px 15px;
+  margin: 0 0 16px auto;
+  width: fit-content;
+  font-size: 15px;
+  color: var(--ink);
+}
+.chat > div {
+  gap: 8px;
+  font-weight: 750;
+}
+.chat pre {
+  margin: 8px 0 0;
+  min-height: 116px;
+  padding: 16px;
+}
+#benchmarks {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 6%;
+}
+#benchmarks h2 {
+  font-size: clamp(36px, 4vw, 53px);
+}
+#benchmarks .controls p {
+  font-size: 14px;
+  margin: 12px 0 20px;
+}
+.metrics {
+  gap: 16px;
+  flex-wrap: wrap;
+  row-gap: 0;
+  border-bottom: 1px solid var(--border);
+}
+.metrics button[aria-pressed='true'] {
+  color: var(--link);
+  box-shadow: inset 0 -2px;
+}
+#plot > div {
+  font-size: 15px;
+  font-weight: 680;
+  margin-bottom: 15px;
+}
+#plot span {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+#plot {
+  padding-inline: 2px;
+}
+#plot i {
+  display: block;
+  height: 10px;
+  margin-top: 6px;
+  transform: skew(-12deg);
+  min-width: 2px;
+}
+#charts details {
+  font-size: 14px;
+  margin-top: 24px;
+}
+#engines {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+#engines label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#engines input {
+  margin: 0;
+  width: auto;
+  accent-color: var(--link);
+}
+summary {
+  cursor: pointer;
+}
+.primary,
+#run {
+  background: var(--ink);
+  color: var(--panel);
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 10px;
+  padding: 13px 18px;
+}
+#run {
+  margin-top: 26px;
+}
+#run:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+#sharing p {
+  margin-top: 20px;
+}
+#sharing .top button {
+  padding: 10px;
+}
+@media (max-width: 990px) {
+  .demo[data-mode='compare'] {
+    display: block;
+  }
+  #result[aria-label='Shiki'] {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 46px 20px 10px;
+  }
+  #result[aria-label='Shiki']:before {
+    top: 12px;
+    left: 20px;
+  }
+  .hero p {
+    max-width: 72vw;
+  }
+  .small-break {
+    display: inline;
+  }
+}
+@media (max-width: 680px) {
+  header {
+    width: 94%;
+    font-size: 13px;
+  }
+  header nav {
+    gap: 12px;
+  }
+  header nav a:first-child {
+    display: inline;
+  }
+  header nav svg {
+    display: none;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 5px;
+  }
+  [data-theme] {
+    width: 25px;
+  }
+  .hero p {
+    max-width: 96%;
+  }
+  .install-group {
+    padding-left: 9px;
+  }
+  .install-group select {
+    font-size: 12px;
+  }
+  .install {
+    gap: 9px;
+    padding: 0 10px;
+  }
+  .install code {
+    font-size: clamp(11px, 3.4vw, 14px);
+  }
+  .modes {
+    padding: 0 12px;
+    gap: clamp(7px, 2.5vw, 16px);
+  }
+  .modes button,
+  .info a {
+    font-size: clamp(11px, 3.1vw, 13px);
+  }
+  #result {
+    font-size: 13px;
+    line-height: 25px;
+    padding-inline: 16px;
+    height: 250px;
+  }
+  .info {
+    flex-wrap: wrap;
+    gap: 3px 9px;
+  }
+  .info a {
+    min-height: 24px;
+  }
+  .facts {
+    font-size: 12px;
+    gap: 8px 14px;
+  }
+  .chat {
+    margin-top: 24px;
+    padding: 16px;
+  }
+  #charts {
+    margin-top: 24px;
+  }
+  .metrics {
+    gap: 12px;
+  }
+  #engines {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 360px) {
+  header nav {
+    gap: 8px;
+  }
+  header {
+    font-size: 12px;
+  }
+  .brand img {
+    width: 19px;
+  }
+  .install svg {
+    width: 15px;
+  }
+  .install {
+    gap: 6px;
+  }
+  .modes {
+    padding-inline: 8px;
+    gap: 7px;
+  }
 }

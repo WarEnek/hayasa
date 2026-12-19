@@ -1,5 +1,7 @@
 # Highlighting eight real files in Node
 
+The table below preserves the historical 0.2.2 run. See [current results](https://hayasa.warenek.com/comparisons) and [raw site measurements](site.json) for the release shown on the playground. To reproduce that run, build the library at the repository root, install dependencies with `npm ci --ignore-scripts` in this directory, then run `node run.mjs site` here. This mode loads the local eight-language module and keeps the other engines pinned. The recorded date is UTC.
+
 [Raw measurements](results.json) · [Input hashes](../dev12/manifest.json) · [Adapters](engines.mjs) · [Reproduce](#reproduce)
 
 Hayasa reached the first highlighted block in **7.24 ms**. Speed Highlight used the least JS heap. The warm ranking varied across runs.

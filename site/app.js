@@ -1,5 +1,7 @@
 import { examples } from './examples.js';
-import { more } from './more.js';
+import { setupSnippets } from './common.js';
+import { integration, paint } from './integration.js';
+import { compare, release } from './peer.js';
 import languages from '../dist/languages.json';
 
 const $ = (selector) => document.querySelector(selector);
@@ -10,14 +12,20 @@ const lines = $('#lines');
 const demo = $('.demo');
 const choose = $('.choose');
 const dialog = $('dialog');
-const search = $('input');
+const search = $('#picker input');
 const list = $('#list');
 const stream = $('#stream');
 const tabs = [...document.querySelectorAll('.tab')];
 const strips = [...document.querySelectorAll('.strips i')];
 const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)');
 const mobile = matchMedia('(max-width:680px)');
-const drafts = new Map(Object.entries({ ...examples, ...more }));
+const drafts = new Map();
+let samples,
+  selection = 0;
+let mode = 'preview';
+const result = $('#result');
+const theme = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+setupSnippets();
 let current = 'typescript';
 let seq = 0;
 let timer, worker, playing, notification, tickTimer;
@@ -43,11 +51,24 @@ function updateTabs() {
   choose.setAttribute('aria-label', $('.choose span').textContent + ' · Choose a language');
   choose.setAttribute('aria-pressed', String(!pinned || mobile.matches));
 }
-function selectLanguage(id) {
+async function selectLanguage(id, reset = false, code) {
   stop();
-  if (id === current) return;
+  const ticket = ++selection;
+  if (!reset && id === current && code == null) return;
+  if (code == null && !Object.hasOwn(examples, id) && !samples) {
+    $('#hint').textContent = 'Loading example…';
+    try {
+      samples = await (await fetch('/samples.json')).json();
+    } catch {
+      if (selection === ticket) $('#hint').textContent = 'Example unavailable. Try again.';
+      return;
+    }
+  }
+  if (ticket !== selection) return;
+  if (reset) drafts.delete(id);
+  if (code != null) drafts.set(id, code);
   current = id;
-  editor.value = drafts.get(id) ?? '';
+  editor.value = drafts.get(id) ?? examples[id] ?? samples[id];
   editor.placeholder = 'Paste ' + languages.find((item) => item.id === id).name + ' code here';
   editor.setSelectionRange(0, 0);
   editor.scrollTop = editor.scrollLeft = 0;
@@ -68,6 +89,7 @@ function fallback() {
   worker = undefined;
   queued = busy = false;
   preview.textContent = editor.value;
+  result.textContent = 'Output unavailable. Edit the code to retry.';
   $('#time').textContent = '';
   $('#hint').textContent = 'Plain text · Edit to retry';
   sync();
@@ -86,13 +108,20 @@ function receive({ data }) {
   )
     return fallback();
   preview.replaceChildren(template.content);
+  if (data.integration) {
+    const code = $('.code-example code');
+    paint(code, data.integration, code.textContent);
+  }
+  if (surface.hidden)
+    result.textContent = mode === 'html' ? data.html : JSON.stringify(data.rows, null, 2);
+  $('[data-copy=code]').disabled = false;
   $('#time').textContent = data.ms < 0.01 ? '< 0.01 ms' : data.ms.toFixed(2) + ' ms';
   sync();
 }
 function prepareWorker() {
   if (!worker) {
     try {
-      worker = new Worker('./worker.js', { type: 'module' });
+      worker = new Worker('./worker.js?v=2', { type: 'module' });
     } catch {
       return;
     }
@@ -110,13 +139,20 @@ function send() {
     seq,
     language: current,
     content: editor.value,
-    theme: demo.classList.contains('dark') ? 'dark' : 'light',
+    theme: theme(),
+    tokens: mode === 'tokens',
+    integration: playing ? '' : $('.code-example code').textContent,
     full: !Object.hasOwn(examples, current),
   });
   timer = setTimeout(fallback, 4000);
 }
 function render() {
   seq++;
+  if (!playing) updateExample();
+  $('[data-copy=code]').disabled = surface.hidden;
+  if (mode === 'compare')
+    compare(result, { seq, language: current, theme: theme(), content: editor.value });
+  else if (!playing) result.textContent = editor.value ? 'Rendering…' : '';
   const rows = editor.value.split('\n');
   if (lineCount !== rows.length) {
     lineCount = rows.length;
@@ -135,8 +171,11 @@ function render() {
     $('#time').textContent = '';
   }
   stream.disabled = !editor.value && !playing;
-  $('#hint').textContent =
-    !playing && !editor.value
+  $('#hint').textContent = surface.hidden
+    ? mode === 'html'
+      ? 'Escaped HTML'
+      : 'Syntax tokens'
+    : !playing && !editor.value
       ? 'Waiting for code'
       : playing
         ? 'Streaming…'
@@ -164,6 +203,7 @@ function stop() {
 }
 stream.onclick = () => {
   if (playing) return stop();
+  setMode('preview');
   if (!editor.value) return editor.focus();
   if (!reduceMotion.matches) {
     $('.fly').animate(
@@ -308,19 +348,58 @@ $('.languages').onkeydown = (event) => {
   controls[targets[event.key]].focus();
 };
 for (const tab of tabs) tab.onclick = () => selectLanguage(tab.dataset.id);
-$('#theme').onclick = () => {
-  const dark = demo.classList.toggle('dark');
-  animate($('#theme svg'), [{ transform: 'rotate(-35deg) scale(.78)' }, { transform: 'none' }]);
-  $('#theme use').setAttribute('href', dark ? '#sun' : '#moon');
-  $('#theme').title = 'Switch to ' + (dark ? 'light' : 'dark') + ' code theme';
-  $('#theme').setAttribute('aria-label', $('#theme').title);
+window.addEventListener('hayasa-theme', render);
+function updateExample() {
+  $('.code-example code').textContent = integration(current, editor.value, theme());
+}
+function setMode(next) {
+  if (next === mode) return;
+  stop();
+  release();
+  mode = next;
+  demo.dataset.mode = mode;
+  result.hidden = mode === 'preview';
+  result.tabIndex = 0;
+  result.setAttribute('aria-label', mode === 'compare' ? 'Shiki' : mode);
+  surface.hidden = mode === 'html' || mode === 'tokens';
+  for (const b of document.querySelectorAll('button[data-mode]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  }
+  $('[data-copy=code]').title = surface.hidden ? 'Copy ' + mode : 'Copy code';
+  $('[data-copy=code]').setAttribute('aria-label', $('[data-copy=code]').title);
   render();
+}
+for (const button of document.querySelectorAll('button[data-mode]')) {
+  button.onclick = () => setMode(button.dataset.mode);
+}
+$('#reset').onclick = () => selectLanguage(current, true);
+const sharing = $('#sharing');
+$('#share').onclick = () => {
+  const params = new URLSearchParams({ lang: current, code: playing ?? editor.value, view: mode });
+  $('#sharing input').value = location.origin + '/#' + params;
+  sharing.showModal();
+};
+$('#sharing .top button').onclick = () => sharing.close();
+$('#sharing .primary').onclick = async () => {
+  const input = $('#sharing input');
+  try {
+    await navigator.clipboard.writeText(input.value);
+    sharing.close();
+    $('#message').textContent = 'Link copied';
+    setTimeout(() => ($('#message').textContent = ''), 1800);
+  } catch {
+    input.select();
+  }
 };
 for (const button of document.querySelectorAll('[data-copy]')) {
   let resetIcon;
   button.onclick = async () => {
     const text =
-      button.dataset.copy === 'install' ? $('.install code').textContent : (playing ?? editor.value);
+      button.dataset.copy === 'install'
+        ? $('.install code').textContent
+        : surface.hidden
+          ? result.textContent
+          : (playing ?? editor.value);
     try {
       await navigator.clipboard.writeText(text);
       button.querySelector('use').setAttribute('href', '#check');
@@ -333,7 +412,8 @@ for (const button of document.querySelectorAll('[data-copy]')) {
       resetIcon = setTimeout(() => button.querySelector('use').setAttribute('href', '#copy'), 1600);
       $('#message').textContent = 'Copied';
     } catch {
-      if (button.dataset.copy === 'code') editor.select();
+      if (button.dataset.copy === 'code' && surface.hidden) getSelection().selectAllChildren(result);
+      else if (button.dataset.copy === 'code') editor.select();
       else getSelection().selectAllChildren($('.install code'));
       $('#message').textContent = 'Use your device’s Copy command';
     }
@@ -365,12 +445,53 @@ if (editor.value !== editor.defaultValue) {
 editor.addEventListener('focus', prepareWorker, { once: true });
 
 // Warm a visible editor after page load so the first paste need not wait for the network.
-window.addEventListener('load', () => {
-  if (worker || !('IntersectionObserver' in window)) return;
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    prepareWorker();
-  });
-  observer.observe(surface);
-}, { once: true });
+window.addEventListener(
+  'load',
+  () => {
+    if (worker || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      prepareWorker();
+    });
+    observer.observe(surface);
+  },
+  { once: true },
+);
+if (theme() === 'dark') render();
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    location.assign('/docs#search');
+  }
+});
+async function openLink() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const lang = params.get('lang');
+  if (!languages.some((item) => item.id === lang)) return;
+  const source = params.get('code');
+  if (source?.length > editor.maxLength) {
+    $('#hint').textContent = 'Shared code exceeds 16,000 characters';
+    return;
+  }
+  await selectLanguage(lang, false, source);
+  const view = params.get('view');
+  setMode(['html', 'tokens', 'compare'].includes(view) ? view : 'preview');
+  demo.scrollIntoView({ block: 'center' });
+}
+window.addEventListener('hashchange', openLink);
+openLink();
+const section = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries)
+      if (entry.isIntersecting) {
+        section.unobserve(entry.target);
+        if (entry.target.id === 'benchmarks')
+          import('./charts.js').then((m) => m.init()).catch(() => {});
+        else import('./chat.js').then((m) => m.init());
+      }
+  },
+  { rootMargin: '350px' },
+);
+section.observe($('#benchmarks'));
+section.observe($('.chat'));

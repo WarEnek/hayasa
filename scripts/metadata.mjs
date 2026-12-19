@@ -15,20 +15,22 @@ export const pages = {
 for (const [id, name] of Object.entries({ shiki: 'Shiki', prism: 'Prism', 'highlight-js': 'Highlight.js', 'speed-highlight': 'Speed Highlight' })) {
   pages['hayasa-vs-' + id] = [
     'Hayasa vs ' + name + ' — Syntax highlighting benchmarks',
-    'Compare Hayasa 0.2.2 and ' + name + ' across eight real source files. See Node.js cold starts, warm rendering times, retained heap and test methodology.',
+    'Compare Hayasa and ' + name + ' across eight real source files. See Node.js cold starts, warm rendering times, retained heap and test methodology.',
     'vs ' + name, 'Syntax highlighting benchmarks',
   ];
 }
 
-export async function metadata(base, dir, slug) {
-  const [title, description, heading, caption] = pages[slug];
+export async function metadata(base, dir, slug, custom) {
+  const card = custom ? (slug.startsWith('languages/') ? 'languages' : 'docs') : slug;
+  const [defaultTitle, defaultDescription, heading, caption] = pages[card];
+  const [title,description] = custom ?? [defaultTitle,defaultDescription];
   const url = base + (slug === 'index' ? '' : slug);
-  const file = 'share-' + slug + '.png';
+  const file = 'share-' + card + '.png';
   const png = await readFile('site/cards/' + file);
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
   assert.ok(png.length < 500000);
-  await writeFile(dir + '/' + file, png);
+  if (!custom) await writeFile(dir + '/' + file, png);
   const image = base + file + '?v=' + createHash('sha256').update(png).digest('hex').slice(0, 10);
   const alt = 'Hayasa ' + heading + ' — ' + caption;
   const home = slug === 'index';
@@ -65,8 +67,8 @@ export async function metadata(base, dir, slug) {
     '<title>' + escape(title) + '</title>',
     '<link rel="canonical" href="' + url + '">',
     '<link rel="alternate" type="text/markdown" href="' + base + slug + '.md">',
-    '<link rel="icon" href="./mark.svg">',
-    '<link rel="apple-touch-icon" href="./apple-touch-icon.png">',
+    '<link rel="icon" href="/mark.svg">',
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     ...Object.entries(tags).map(([key, value]) =>
       '<meta ' + (key.startsWith('og:') ? 'property' : 'name') + '="' + key + '" content="' + escape(value) + '">'),
     '<script type="application/ld+json">' + JSON.stringify(schema).replaceAll('<', '\\u003c') + '</script>',
