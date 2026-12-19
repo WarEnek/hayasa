@@ -28,6 +28,7 @@ const theme = () => (document.documentElement.classList.contains('dark') ? 'dark
 setupSnippets();
 let current = 'typescript';
 let seq = 0;
+let recoloring;
 let timer, worker, playing, notification, tickTimer;
 let lineCount = lines.textContent.split('\n').length;
 let queued = false;
@@ -115,7 +116,9 @@ function receive({ data }) {
   if (surface.hidden)
     result.textContent = mode === 'html' ? data.html : JSON.stringify(data.rows, null, 2);
   $('[data-copy=code]').disabled = false;
-  $('#time').textContent = data.ms < 0.01 ? '< 0.01 ms' : data.ms.toFixed(2) + ' ms';
+  if (data.seq !== recoloring) {
+    $('#time').textContent = data.ms < 0.01 ? '< 0.01 ms' : data.ms.toFixed(2) + ' ms';
+  }
   sync();
 }
 function prepareWorker() {
@@ -146,13 +149,14 @@ function send() {
   });
   timer = setTimeout(fallback, 4000);
 }
-function render() {
+function render(themeChange) {
   seq++;
+  if (themeChange) recoloring = seq;
   if (!playing) updateExample();
   $('[data-copy=code]').disabled = surface.hidden;
   if (mode === 'compare')
-    compare(result, { seq, language: current, theme: theme(), content: editor.value });
-  else if (!playing) result.textContent = editor.value ? 'Rendering…' : '';
+    compare(result, { seq, language: current, theme: theme(), content: editor.value }, themeChange);
+  else if (!playing && !themeChange) result.textContent = editor.value ? 'Rendering…' : '';
   const rows = editor.value.split('\n');
   if (lineCount !== rows.length) {
     lineCount = rows.length;
@@ -166,7 +170,7 @@ function render() {
       if (strip.style.scale !== scale) strip.style.scale = scale;
     }
   }
-  if (!playing) {
+  if (!playing && !themeChange) {
     preview.textContent = editor.value;
     $('#time').textContent = '';
   }
@@ -189,6 +193,9 @@ function render() {
   }
   if (busy) queued = true;
   else send();
+  if (themeChange && worker) {
+    themeChange.push(new Promise(resolve => worker.addEventListener('message', resolve, { once: true })));
+  }
 }
 function stop() {
   if (!playing) return;
@@ -348,7 +355,7 @@ $('.languages').onkeydown = (event) => {
   controls[targets[event.key]].focus();
 };
 for (const tab of tabs) tab.onclick = () => selectLanguage(tab.dataset.id);
-window.addEventListener('hayasa-theme', render);
+window.addEventListener('hayasa-theme', event => render(event.detail));
 function updateExample() {
   $('.code-example code').textContent = integration(current, editor.value, theme());
 }
@@ -458,7 +465,7 @@ window.addEventListener(
   },
   { once: true },
 );
-if (theme() === 'dark') render();
+if (theme() === 'dark') render([]);
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();

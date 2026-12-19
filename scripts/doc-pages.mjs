@@ -46,8 +46,8 @@ export async function articlePage(base, dir, slug, body, meta) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 ${await metadata(base, dir, slug, meta)}
-<script src="/theme.js"></script>
-<link rel="stylesheet" href="/style.css?v=2">
+<script src="/theme.js?v=3"></script>
+<link rel="stylesheet" href="/style.css?v=3">
 <link rel="stylesheet" href="/docs-style.css">
 <script type="module" src="/docs.js"></script>
 </head>

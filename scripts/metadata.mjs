@@ -54,7 +54,7 @@ export async function metadata(base, dir, slug, custom) {
   };
   const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
   const tags = {
-    description, robots: 'index, follow, max-image-preview:large', 'theme-color': '#f1f4ff',
+    description, robots: 'index, follow, max-image-preview:large', 'theme-color': '#faf9f6',
     'og:type': home || slug === 'comparisons' ? 'website' : 'article',
     'og:site_name': 'Hayasa', 'og:locale': 'en_US', 'og:url': url,
     'og:title': title, 'og:description': description, 'og:image': image,

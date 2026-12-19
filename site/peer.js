@@ -6,12 +6,12 @@ export function release() {
   peer = null;
 }
 
-export function compare(result, job) {
+export function compare(result, job, themeChange) {
   clearTimeout(pending);
-  result.textContent = job.content ? 'Loading Shiki…' : '';
+  if (!themeChange) result.textContent = job.content ? 'Loading Shiki…' : '';
   if (!job.content) return release();
   if (peer) peer.onmessage = null;
-  pending = setTimeout(() => {
+  function send() {
     const failed = () => {
       release();
       result.textContent = 'Shiki could not render this input. Try a shorter example.';
@@ -40,10 +40,15 @@ export function compare(result, job) {
         result.replaceChildren(fragment);
       };
       peer.postMessage(job);
+      if (themeChange) {
+        themeChange.push(new Promise(resolve => peer.addEventListener('message', resolve, { once: true })));
+      }
       clearTimeout(deadline);
       deadline = setTimeout(failed, 12000);
     } catch {
       failed();
     }
-  }, 150);
+  }
+  if (themeChange) send();
+  else pending = setTimeout(send, 150);
 }
