@@ -12,13 +12,13 @@ self.onmessage = async ({ data: file }) => {
     }
     return bytes;
   }
-  const expected = await pass();
   await pass();
+  const expected = await pass();
   const times = [];
   for (let run = 0; run < 7; run++) {
     const start = performance.now();
     for (let i = 0; i < 5; i++) {
-      if ((await pass()) !== expected) throw Error('Unstable output');
+      if ((await pass()) !== expected) throw Error('Unstable output from ' + file);
     }
     times.push((performance.now() - start) / 5);
   }

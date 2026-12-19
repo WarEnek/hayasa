@@ -36,7 +36,7 @@ const adapters = {
     import theme from 'shiki/themes/github-dark.mjs';
     ${ids.map((id) => 'import ' + id + " from 'shiki/langs/" + id + ".mjs';").join('\n')}
     const highlighter = await createHighlighterCore({engine:createJavaScriptRegexEngine(),themes:[theme],langs:[${ids.join(',')}]});
-    export const render = (lang,s) => highlighter.codeToHtml(s,{lang,theme:'github-dark'})`,
+    export const render = (lang,s) => highlighter.codeToHtml(s,{lang,theme:'github-dark',tokenizeTimeLimit:10000})`,
 };
 
 export async function siteEngines(dir, languages, data) {
