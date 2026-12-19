@@ -1,4 +1,4 @@
-var a={typescript:`type Point = { x: number; y: number }
+var i={typescript:`type Point = { x: number; y: number }
 
 function glide(from: Point, to: Point) {
   const dx = to.x - from.x
@@ -49,4 +49,4 @@ console.log(distance)`,css:`.squirrel {
   "languages": 235,
   "dependencies": [],
   "ready": true
-}`};self.onmessage=async({data:i})=>{let{render:d}=await import(i),l=Object.entries(a);async function o(){let t=0;for(let[e,n]of l){let s=await d(e,n);if(!s.includes("<span"))throw Error("Unstyled "+e);t+=s.length}return t}let f=await o();await o();let r=[];for(let t=0;t<7;t++){let e=performance.now();for(let n=0;n<5;n++)if(await o()!==f)throw Error("Unstable output");r.push((performance.now()-e)/5)}postMessage(r.sort((t,e)=>t-e)[3])};
+}`};self.onmessage=async({data:r})=>{let{render:d}=await import(r),l=Object.entries(i);async function o(){let t=0;for(let[e,n]of l){let a=await d(e,n);if(!a.includes("<span"))throw Error("Unstyled "+e);t+=a.length}return t}await o();let f=await o(),s=[];for(let t=0;t<7;t++){let e=performance.now();for(let n=0;n<5;n++)if(await o()!==f)throw Error("Unstable output from "+r);s.push((performance.now()-e)/5)}postMessage(s.sort((t,e)=>t-e)[3])};
