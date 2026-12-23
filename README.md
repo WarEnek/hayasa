@@ -2,9 +2,13 @@
 
 [Playground](https://hayasa.warenek.com/) | [Docs](https://hayasa.warenek.com/docs) | [API](https://hayasa.warenek.com/api) | [Languages](https://hayasa.warenek.com/languages) | [Benchmarks](https://hayasa.warenek.com/comparisons) | [npm](https://www.npmjs.com/package/@warenek/hayasa)
 
-# Hayasa
+# Hayasa — Fast JavaScript Syntax Highlighter
 
-Hayasa highlights **235 languages** in browsers and Node.js with **zero runtime dependencies**. Import just SQL or let a Markdown fence choose from the full catalog with 97 aliases.
+Hayasa is a fast syntax highlighter for browsers and Node.js. It supports **235 languages** with **zero runtime dependencies**.
+
+## Why use Hayasa as a syntax highlighter?
+
+Import one language or use the full catalog with 97 aliases.
 
 - Render escaped HTML with light and dark GitHub colors.
 - Stream code in a chat and reuse completed lines during edits.
@@ -42,6 +46,10 @@ const html = renderHtml({
 
 You get a complete `<pre><code>` block with escaped source and inline GitHub colors. Unknown languages fall back to plain text. Use `light` or `dark`. The synchronous API has no time or memory limit.
 
+## Syntax highlighting for Markdown
+
+Pass the fence body and language to the renderer above. For a `ts` fence, use `renderHtml({ content, language: 'ts', theme: 'light' })`. Sanitize raw Markdown HTML separately.
+
 ## Pick an import
 
 | I need | Import from | Use |
@@ -76,7 +84,7 @@ Pass the full current text on each update. Hayasa reuses safe completed lines in
 
 ## Stream code blocks
 
-In Vite, use one key per block.
+For streaming syntax highlighting in Vite, use one key per code block.
 
 ```js
 import { createStreamScheduler, streamingSource } from '@warenek/hayasa/stream'
@@ -118,6 +126,8 @@ Use `@warenek/hayasa/guard` for one request. The worker falls back to plain text
 
 ## Performance
 
+### JavaScript syntax highlighter benchmarks
+
 I timed Hayasa 0.2.2 and the other renderers on the same eight files in Node 26.3.0. **First** includes imports and the first pass. **Warm** is a repeat pass. Heap is retained JavaScript memory after garbage collection.
 
 | Renderer | First | Warm | Heap |
@@ -133,6 +143,10 @@ Medians of seven processes per renderer. The warm ranking changed in a longer ch
 [All 13 configurations and follow-up runs](https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare)
 
 Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.
+
+### Hayasa vs Shiki, Prism and Highlight.js
+
+Compare Prism and Highlight.js above for Node.js startup. See the Chrome test below for Shiki during streaming.
 
 ## Streaming in a chat
 

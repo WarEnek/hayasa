@@ -1,5 +1,9 @@
 # Changes
 
+## 0.3.12
+
+- Update npm metadata, Markdown usage and benchmark notes. No runtime changes.
+
 ## 0.3.11
 
 - Improve Bash highlighting for named array indices, positional parameters, heredoc defaults, arithmetic updates and brace ranges.

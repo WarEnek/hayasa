@@ -1,27 +1,29 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.3.11",
-  "description": "JavaScript syntax highlighter for 235 languages with zero runtime dependencies. Render code blocks, diffs and streaming chat in browsers and Node.js.",
+  "version": "0.3.12",
+  "description": "Fast syntax highlighter for JavaScript and TypeScript projects. Supports 235 languages and streaming code blocks in browsers and Node.js with zero runtime dependencies.",
   "homepage": "https://hayasa.warenek.com/",
   "bugs": {
     "url": "https://github.com/WarEnek/hayasa/issues"
   },
   "keywords": [
-    "syntax-highlighting",
+    "syntax highlighter",
     "syntax-highlighter",
-    "incremental-parsing",
-    "code-diff",
-    "web-worker",
-    "code-blocks",
-    "typescript",
-    "sugar-high",
+    "syntax-highlighting",
+    "highlighter",
+    "highlight",
+    "highlighting",
+    "code-highlighter",
+    "code-highlighting",
+    "fast",
+    "lightweight",
     "javascript",
-    "prismjs",
-    "shiki",
-    "highlight.js",
+    "typescript",
+    "markdown",
     "streaming",
-    "syntax",
-    "code-highlighting"
+    "incremental-highlighting",
+    "web-worker",
+    "zero-dependencies"
   ],
   "license": "MIT",
   "engines": {
