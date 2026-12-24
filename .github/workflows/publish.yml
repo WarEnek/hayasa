@@ -20,7 +20,7 @@ jobs:
     if: github.repository == 'WarEnek/hayasa' && github.ref == 'refs/heads/main' && vars.HAYASA_STAGE_ENABLED == 'true'
     with:
       upload_release: true
-    uses: ./.github/workflows/quality.yml
+    uses: $/.github/workflows/quality.yml
 
   comparison:
     name: Verify and repeat the release comparison
