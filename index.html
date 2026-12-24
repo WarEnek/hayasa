@@ -124,7 +124,7 @@ glide({ x: 0, y: 0 }, { x: 3, y: 4 })</textarea>
       </div>
       <noscript>Enable JavaScript for the playground. The installation command and documentation work without it.</noscript>
     </section>
-    <ul class="facts"><li><a href="/languages">235 languages</a></li><li>12.9 kB gzip for 8 languages</li><li>0 runtime dependencies</li><li>MIT</li></ul>
+    <ul class="facts"><li><a href="/languages">235 languages</a></li><li>12.8 kB gzip for 8 languages</li><li>0 runtime dependencies</li><li>MIT</li></ul>
     <section class="guide" aria-labelledby="guide-title">
       <div>
         <h2 id="guide-title">Render a code block</h2>
@@ -164,7 +164,7 @@ console.log(meters) // 5</code></pre>
     <section id="benchmarks" tabindex="-1" aria-labelledby="bench-title">
       <div>
         <h2 id="bench-title">Benchmarks</h2>
-        <p>Hayasa 0.3.11 and other highlighters on 2026-12-19. Medians of seven fresh Node.js v26.3.0 processes.</p>
+        <p>Hayasa 0.3.13 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.3.0 processes.</p>
         <a href="/comparisons">All 13 results and methodology</a>
         <div class="controls" hidden>
           <button id="run">Run in your browser</button>
@@ -176,6 +176,7 @@ console.log(meters) // 5</code></pre>
           <div class="metrics" role="group" aria-label="Metric">
             <button data-metric="cold" aria-pressed="true">Cold start</button>
             <button data-metric="warm">Warm</button>
+            <button data-metric="edited">Edited</button>
             <button data-metric="memory">Memory</button>
             <button data-metric="gzip">Bundle size</button>
             <button data-metric="local" hidden>Browser</button>
@@ -187,12 +188,12 @@ console.log(meters) // 5</code></pre>
       <table>
         <caption>Cold start in milliseconds. Lower is faster.</caption>
         <thead><tr><th>Renderer</th><th>First block</th></tr></thead>
-        <tbody><tr><th scope="row">Hayasa</th><td>18.42 ms</td></tr><tr><th scope="row">Speed Highlight</th><td>39.26 ms</td></tr><tr><th scope="row">Prism</th><td>64.47 ms</td></tr><tr><th scope="row">Sugar High</th><td>93.17 ms</td></tr><tr><th scope="row">Highlight.js</th><td>146.45 ms</td></tr></tbody>
+        <tbody><tr><th scope="row">Hayasa</th><td>7.80 ms</td></tr><tr><th scope="row">Speed Highlight</th><td>16.61 ms</td></tr><tr><th scope="row">Prism</th><td>26.24 ms</td></tr><tr><th scope="row">Sugar High</th><td>37.49 ms</td></tr><tr><th scope="row">Highlight.js</th><td>50.07 ms</td></tr></tbody>
       </table></div>
     </section>
   </main>
   <footer>
-    <span>Hayasa <a href="https://github.com/WarEnek/hayasa/releases">v0.3.11</a></span>
+    <span>Hayasa <a href="https://github.com/WarEnek/hayasa/releases">v0.3.13</a></span>
     <a href="https://www.npmjs.com/package/@warenek/hayasa" data-umami-event="npm">npm <svg><use href="#arrow"/></svg></a>
     <a href="https://github.com/WarEnek/hayasa/blob/main/LICENSE">MIT License</a>
     <a href="./index.md">Markdown</a>

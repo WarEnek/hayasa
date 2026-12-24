@@ -4,6 +4,12 @@
 
 When Node resolves the `module-sync` condition, the HTML entry loads the general engine on demand. It retains at most 32 numeric style plans with a combined array payload of 128 KiB, plus keys and map overhead. Inputs of 32 through 32,768 UTF-16 units use a SHA-256 digest of the UTF-16LE text, language and theme as a lookup key. Source and HTML strings are never stored in the map. Each call escapes its own input. The cache is shared across calls within a module instance. Browser builds and single-language entries do not use this cache. Within a single generated file the Node renderer can also reuse ranges across independent, equal-width blocks that differ only in decimal digits. Ambiguous block boundaries fall back to the normal scanner.
 
+## Repainting with the eight-language renderer
+
+The eight-language entry keeps one weak reference per language for inputs up to 32,768 UTF-16 code units. The first call streams tokens directly. A second call with exactly the same text records the parsed rows. Later calls can repaint them in either theme. Every call builds and escapes its own HTML. Changing an eligible input replaces the previous entry, even for a single character edit. Larger inputs bypass reuse.
+
+The weakly referenced object includes the source text and may survive until garbage collection. Collection can also remove it between calls, so a hit is never guaranteed. Environments without `WeakRef` always scan the input. Use an isolated worker if the lifetime of source text matters.
+
 ## Browser rendering
 
 For text supplied by users, use a dedicated worker. The source distribution includes a complete example in `examples/playground.mjs`. In Vite, import `HayasaWorker` from `@warenek/hayasa/worker?worker` and pass `() => new HayasaWorker()` to the guard.

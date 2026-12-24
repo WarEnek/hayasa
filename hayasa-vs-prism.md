@@ -1,13 +1,13 @@
 # Hayasa vs Prism
 
-Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine with Hayasa 0.3.11 on 2026-12-19.
+Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine with Hayasa 0.3.13 on 2026-12-24.
 
-| Renderer | First JS (ms) | Eight files (ms) | Warm eight (ms) | Retained heap (MiB) |
-| --- | --- | --- | --- | --- |
-| Hayasa | 18.42 | 67.04 | 13.55 | 1.03 |
-| Prism | 64.47 | 141.95 | 14.03 | 1.62 |
+| Renderer | First JS (ms) | Eight files (ms) | Warm eight (ms) | Edited eight (ms) | Retained heap (MiB) |
+| --- | --- | --- | --- | --- | --- |
+| Hayasa | 7.80 | 25.59 | 0.71 | 4.84 | 1.40 |
+| Prism | 26.24 | 55.83 | 5.78 | 5.60 | 1.60 |
 
-Imports and initialization count toward the first block. Warm calls run after initialization. Retained heap is JavaScript memory after garbage collection, not peak RAM. Different libraries support different languages and produce different output.
+Imports and initialization count toward the first block. Warm repeats identical files and can reuse parsed rows in Hayasa. Edited adds a space to each file on every pass. Retained heap is JavaScript memory after garbage collection, not peak RAM. Different libraries support different languages and produce different output.
 
 Hayasa includes HTML, token ranges, workers and streaming APIs. Check your required languages and themes before migrating. Throughput, startup, memory and grammar fidelity are separate decisions.
 

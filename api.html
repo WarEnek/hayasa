@@ -40,8 +40,10 @@
 <nav><button id="search">Search <kbd>Ctrl K</kbd></button><a href="/">Playground</a><button data-theme aria-label="Color theme"></button></nav></header>
 <main class="layout">
 <aside><details open><summary>Documentation</summary><nav aria-label="Documentation"><a href="/docs">Start here</a><a href="/api" aria-current="page">API</a><a href="/languages">Languages</a><a href="/runtime">Runtime</a><a href="/agents">Agents</a><a href="/integrations/react">React</a><a href="/integrations/nextjs">Next.js</a><a href="/integrations/vue">Vue</a><a href="/integrations/vite">Vite</a><a href="/integrations/astro">Astro</a><a href="/integrations/markdown">Markdown</a><a href="/guides/streaming-code-highlighting">Streaming code highlighting</a><a href="/guides/shiki-alternative">Migrating from Shiki</a><a href="/comparisons">Comparisons</a><a href="/ardor-chat">Ardor chat</a></nav></details></aside>
-<article id="content" class="article manual"><h1>Hayasa API</h1>
-<p>Hayasa highlights <strong>235 languages</strong> in browsers and Node.js with <strong>zero runtime dependencies</strong>. Import just SQL or let a Markdown fence choose from the full catalog with 97 aliases.</p>
+<article id="content" class="article manual"><h1>Hayasa — Fast JavaScript Syntax Highlighter</h1>
+<p>Hayasa is a fast syntax highlighter for browsers and Node.js. It supports <strong>235 languages</strong> with <strong>zero runtime dependencies</strong>.</p>
+<h2 id="why-use-hayasa-as-a-syntax-highlighter-">Why use Hayasa as a syntax highlighter?</h2>
+<p>Import one language or use the full catalog with 97 aliases.</p>
 <ul>
 <li>Render escaped HTML with light and dark GitHub colors.</li>
 <li>Stream code in a chat and reuse completed lines during edits.</li>
@@ -65,6 +67,8 @@
 <span style="color:#e1e4e8">  theme: </span><span style="color:#9ecbff">'dark'</span>
 <span style="color:#e1e4e8">})</span>
 </code></pre><p>You get a complete <code>&lt;pre&gt;&lt;code&gt;</code> block with escaped source and inline GitHub colors. Unknown languages fall back to plain text. Use <code>light</code> or <code>dark</code>. The synchronous API has no time or memory limit.</p>
+<h2 id="syntax-highlighting-for-markdown">Syntax highlighting for Markdown</h2>
+<p>Pass the fence body and language to the renderer above. For a <code>ts</code> fence, use <code>renderHtml({ content, language: &#39;ts&#39;, theme: &#39;light&#39; })</code>. Sanitize raw Markdown HTML separately.</p>
 <h2 id="pick-an-import">Pick an import</h2>
 <div class="data"><table>
 <thead>
@@ -100,7 +104,7 @@
 <td><code>themes.dark.keyword</code></td>
 </tr>
 </tbody></table></div>
-<p>Use canonical IDs for module paths. The eight-language renderer takes <code>javascript</code>, <code>typescript</code>, <code>python</code>, <code>sql</code>, <code>html</code>, <code>css</code>, <code>rust</code> and <code>json</code>. It measures about 12.9 kB gzip when served directly. Markdown includes presets for embedded code.</p>
+<p>Use canonical IDs for module paths. The eight-language renderer takes <code>javascript</code>, <code>typescript</code>, <code>python</code>, <code>sql</code>, <code>html</code>, <code>css</code>, <code>rust</code> and <code>json</code>. Markdown includes presets for embedded code.</p>
 <h2 id="update-a-preview">Update a preview</h2>
 <pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { createIncrementalHighlighter } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/incremental'</span>
 <span style="color:#f97583">import</span><span style="color:#e1e4e8"> { visitRuns } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/decode'</span>
@@ -115,9 +119,9 @@
 <span style="color:#e1e4e8">  console.</span><span style="color:#b392f0">log</span><span style="color:#e1e4e8">(row, source.</span><span style="color:#b392f0">slice</span><span style="color:#e1e4e8">(start, end), paint.color)</span>
 <span style="color:#e1e4e8">})</span>
 <span style="color:#e1e4e8">preview.</span><span style="color:#b392f0">reset</span><span style="color:#e1e4e8">()</span>
-</code></pre><p>Pass the full current text on each update. Hayasa reuses safe completed lines in JavaScript, TypeScript, Python and SQL. It rescans ambiguous input. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.</p>
+</code></pre><p>Pass the full current text on each update. Hayasa reuses completed lines in JavaScript, TypeScript, JSX, TSX, Python and SQL. Script checkpoints preserve nested JSX and template expressions. When a new closing angle or arrow changes how a generic parses, Hayasa recomputes the affected text. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.</p>
 <h2 id="stream-code-blocks">Stream code blocks</h2>
-<p>In Vite, use one key per block.</p>
+<p>For streaming syntax highlighting in Vite, use one key per code block.</p>
 <pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { createStreamScheduler, streamingSource } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/stream'</span>
 <span style="color:#f97583">import</span><span style="color:#e1e4e8"> StreamWorker </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/stream-worker?worker'</span>
 
@@ -146,8 +150,10 @@
 <span style="color:#e1e4e8">}</span>
 </code></pre><p>Use <code>@warenek/hayasa/guard</code> for one request. The worker falls back to plain text after 1,500 ms or above 262,144 UTF-16 units, 20,000 lines or 16,384 units per line. Render fallback text with <code>textContent</code>.</p>
 <h2 id="performance">Performance</h2>
-<p>Hayasa 0.3.11 and other highlighters on 2026-12-19. Medians of seven fresh Node.js v26.3.0 processes. <a href="/comparisons">All 13 configurations and methodology</a></p>
+<p>Hayasa 0.3.13 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.3.0 processes. <a href="/comparisons">All 13 configurations and methodology</a></p>
 <p>Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.</p>
+<h3>Hayasa vs Shiki, Prism and Highlight.js</h3>
+<p>Compare Prism and Highlight.js above for Node.js startup. See the Chrome test below for Shiki during streaming.</p>
 <h2 id="streaming-in-a-chat">Streaming in a chat</h2>
 <p>In a separate Chrome test, the chat received a 690-line TypeScript file in 40 updates. Shiki 4.3.0 waited for the closing fence. The Hayasa integration kept completed rows on screen and updated the rest.</p>
 <div class="data"><table>
@@ -183,7 +189,7 @@
 <h2 id="credits">Credits</h2>
 <p>Fork of <a href="https://github.com/huozhi/sugar-high">Sugar High</a>. GitHub colors come from Primer via tm-themes. Keep <a href="https://github.com/WarEnek/hayasa/blob/main/NOTICE.md">third-party notices</a> with redistributed code and palettes. Hayasa is available under the <a href="https://github.com/WarEnek/hayasa/blob/main/LICENSE">MIT License</a>. The logo is excluded. See <a href="https://github.com/WarEnek/hayasa/blob/main/SECURITY.md">security</a> and <a href="https://github.com/WarEnek/hayasa/blob/main/CHANGELOG.md">changes</a>.</p>
 </article>
-<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#install">Install</a><a href="#render-a-code-block">Render a code block</a><a href="#pick-an-import">Pick an import</a><a href="#update-a-preview">Update a preview</a><a href="#stream-code-blocks">Stream code blocks</a><a href="#highlight-user-input-in-a-worker">Highlight user input in a worker</a><a href="#performance">Performance</a><a href="#streaming-in-a-chat">Streaming in a chat</a><a href="#credits">Credits</a></nav>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#why-use-hayasa-as-a-syntax-highlighter-">Why use Hayasa as a syntax highlighter?</a><a href="#install">Install</a><a href="#render-a-code-block">Render a code block</a><a href="#syntax-highlighting-for-markdown">Syntax highlighting for Markdown</a><a href="#pick-an-import">Pick an import</a><a href="#update-a-preview">Update a preview</a><a href="#stream-code-blocks">Stream code blocks</a><a href="#highlight-user-input-in-a-worker">Highlight user input in a worker</a><a href="#performance">Performance</a><a href="#streaming-in-a-chat">Streaming in a chat</a><a href="#credits">Credits</a></nav>
 </main>
 <dialog id="finder"><div class="top"><h2>Search documentation</h2><button aria-label="Close">✕</button></div>
 <input type="search" aria-label="Search pages" autofocus placeholder="Search APIs, guides and languages"><div id="matches"></div></dialog>

@@ -1,6 +1,10 @@
-# Hayasa
+# Hayasa — Fast JavaScript Syntax Highlighter
 
-Hayasa highlights **235 languages** in browsers and Node.js with **zero runtime dependencies**. Import just SQL or let a Markdown fence choose from the full catalog with 97 aliases.
+Hayasa is a fast syntax highlighter for browsers and Node.js. It supports **235 languages** with **zero runtime dependencies**.
+
+## Why use Hayasa as a syntax highlighter?
+
+Import one language or use the full catalog with 97 aliases.
 
 - Render escaped HTML with light and dark GitHub colors.
 - Stream code in a chat and reuse completed lines during edits.
@@ -38,6 +42,10 @@ const html = renderHtml({
 
 You get a complete `<pre><code>` block with escaped source and inline GitHub colors. Unknown languages fall back to plain text. Use `light` or `dark`. The synchronous API has no time or memory limit.
 
+## Syntax highlighting for Markdown
+
+Pass the fence body and language to the renderer above. For a `ts` fence, use `renderHtml({ content, language: 'ts', theme: 'light' })`. Sanitize raw Markdown HTML separately.
+
 ## Pick an import
 
 | I need | Import from | Use |
@@ -48,7 +56,7 @@ You get a complete `<pre><code>` block with escaped source and inline GitHub col
 | Aliases only | `@warenek/hayasa/catalog` | `codeLanguage('ts')` returns `'typescript'` |
 | A palette | `@warenek/hayasa/themes` | `themes.dark.keyword` |
 
-Use canonical IDs for module paths. The eight-language renderer takes `javascript`, `typescript`, `python`, `sql`, `html`, `css`, `rust` and `json`. It measures about 12.9 kB gzip when served directly. Markdown includes presets for embedded code.
+Use canonical IDs for module paths. The eight-language renderer takes `javascript`, `typescript`, `python`, `sql`, `html`, `css`, `rust` and `json`. Markdown includes presets for embedded code.
 
 ## Update a preview
 
@@ -68,11 +76,11 @@ visitRuns(packet, source, (row, start, end, paint) => {
 preview.reset()
 ```
 
-Pass the full current text on each update. Hayasa reuses safe completed lines in JavaScript, TypeScript, Python and SQL. It rescans ambiguous input. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.
+Pass the full current text on each update. Hayasa reuses completed lines in JavaScript, TypeScript, JSX, TSX, Python and SQL. Script checkpoints preserve nested JSX and template expressions. When a new closing angle or arrow changes how a generic parses, Hayasa recomputes the affected text. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.
 
 ## Stream code blocks
 
-In Vite, use one key per block.
+For streaming syntax highlighting in Vite, use one key per code block.
 
 ```js
 import { createStreamScheduler, streamingSource } from '@warenek/hayasa/stream'
@@ -114,9 +122,13 @@ Use `@warenek/hayasa/guard` for one request. The worker falls back to plain text
 
 ## Performance
 
-Hayasa 0.3.11 and other highlighters on 2026-12-19. Medians of seven fresh Node.js v26.3.0 processes. [All 13 configurations and methodology](https://hayasa.warenek.com/comparisons.md)
+Hayasa 0.3.13 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.3.0 processes. [All 13 configurations and methodology](https://hayasa.warenek.com/comparisons.md)
 
 Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.
+
+### Hayasa vs Shiki, Prism and Highlight.js
+
+Compare Prism and Highlight.js above for Node.js startup. See the Chrome test below for Shiki during streaming.
 
 ## Streaming in a chat
 
