@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { readFile, writeFile } from 'node:fs/promises';
+import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { resolve } from 'node:path';
 import { ids, packages } from '../benchmarks/compare/engines.mjs';
@@ -73,8 +73,25 @@ export async function siteEngines(dir, languages, data) {
       version: data.versions[packages[name]],
       cold: median('cold'),
       warm: median('warm'),
+      edited: median('edited'),
       memory: median('retained') / 1048576,
     });
+  }
+  // Use the exact same browser adapter for both versions. Each competes
+  // against the same five peers, never against a second Hayasa entry.
+  const published = await build({
+    ...options, write: false,
+    stdin: entry(adapters.Hayasa.replace('../../dist/eight.js', '@warenek/hayasa/eight')),
+  });
+  const baseline = gzipSync(published.outputFiles[0].contents).length;
+  const candidate = rows.find(row => row.name === 'Hayasa').gzip;
+  const rank = bytes => 1 + rows.filter(row => row.name !== 'Hayasa' && row.gzip < bytes).length;
+  const message = 'Browser adapter gzip, bytes and rank out of ' + rows.length +
+    '. Published ' + baseline + ' (#' + rank(baseline) + ') → candidate ' + candidate + ' (#' + rank(candidate) + ').';
+  console.log(message);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, message + '\n');
+    if (rank(candidate) > rank(baseline)) console.log('::warning::' + message);
   }
   const notices = await Promise.all(
     [...used].sort().map(async (name) => {

@@ -444,9 +444,6 @@ function expressionRole(id: string, parts: Part[], index: number, next?: Part) {
   if (id === 'ruby' && part.type === 'property' && parts[index - 1]?.value === '.') {
     part.type = 'function';
   }
-  if (id === 'python') {
-    pythonName(parts, index, next);
-  }
   if (
     id === 'rust' &&
     part.value === '!' &&
@@ -1145,14 +1142,26 @@ export function scriptParts(id: string, parts: Part[], text: string) {
 }
 
 export function pythonParts(parts: Part[]) {
-  markOperators(parts, pythonOperators);
-  expressions(parts, 'python');
-  for (let i = 0; i < parts.length - 1; i++) {
-    if (parts[i].value === '-' && parts[i + 1].value === '>' && parts[i].type !== 'string' && parts[i].type !== 'comment') {
-      parts[i].type = parts[i + 1].type = 'sign';
+  // Python only needs the next significant token. Resolve calls, operators
+  // and return annotations together without visiting the script/type rules.
+  let next: Part | undefined;
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const part = parts[i];
+    if (part.type === 'space') continue;
+    if (part.value === '-' && parts[i + 1]?.value === '>' && part.type !== 'string' && part.type !== 'comment') {
+      part.type = parts[i + 1].type = 'sign';
+    } else if (part.type === 'sign') {
+      if (pythonOperators.test(part.value)) part.type = 'keyword';
+      else if (operator.test(part.value)) {
+        part.type = 'operator';
+        part.paint = 'keyword';
+      }
+    } else {
+      if (next?.value === '(') callName('python', part, next, undefined);
+      pythonName(parts, i, next);
     }
+    next = part;
   }
-  for (const p of parts) if (p.type === 'operator') p.paint = 'keyword';
   return parts;
 }
 

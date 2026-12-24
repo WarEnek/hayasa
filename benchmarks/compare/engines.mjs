@@ -20,6 +20,12 @@ const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replace
 const alias = (id, prism) => (id === 'html' ? (prism ? 'markup' : 'xml') : id);
 
 export async function load(name) {
+  if (name === 'Published' || name === 'Previous') {
+    const { renderHtml } = name === 'Published'
+      ? await import('./node_modules/@warenek/hayasa/dist/eight.js')
+      : await import(process.env.HAYASA_PREVIOUS);
+    return (language, content) => renderHtml({ language, content, theme: 'dark' });
+  }
   if (name === 'Hayasa') {
     const { renderHtml } = process.env.HAYASA_SITE === '1'
       ? await import('../../dist/eight.js')

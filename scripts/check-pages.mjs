@@ -56,7 +56,7 @@ assert.equal(charts[0].version, version);
 assert.equal(Object.keys(raw.samples).length, 13);
 for (const row of charts) {
   assert(files.has(row.file), row.file);
-  for (const k of ['cold', 'warm', 'memory', 'gzip'])
+  for (const k of ['cold', 'warm', 'edited', 'memory', 'gzip'])
     assert(Number.isFinite(row[k]), row.name + ' ' + k);
 }
 console.log(

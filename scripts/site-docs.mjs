@@ -16,7 +16,6 @@ export async function siteDocs({ version, measurements, rows, content }) {
   const method = `Hayasa ${measurements.versions['@warenek/hayasa']} and other highlighters on ${measurements.date}. Medians of seven fresh Node.js ${measurements.node} processes.`;
   const api = readme
     .replace(/## Performance[\s\S]*?(?=Tests cover)/, '## Performance\n\n' + method + ' [All 13 configurations and methodology](' + base + 'comparisons.md)\n\n')
-    .replace('12,877 bytes gzip', 'about 12.9 kB gzip')
     .replace(/^[^]*?(?=^# Hayasa\b)/m, '')
     .replace(/\]\((NOTICE.md|LICENSE|SECURITY.md|CHANGELOG.md)\)/g, '](' + repo + 'blob/main/$1)');
   const example = api.match(/## Render a code block\n+```js\n([\s\S]*?)\n```/u)?.[1];

@@ -17,7 +17,7 @@ The eight-language renderer runs in a worker. Selecting another language loads t
 
 ## Measurements
 
-The site build automatically runs the comparison when the local package version changes. Use `node scripts/pages.mjs --measure` for a fresh run on the current version. Check in the resulting `benchmarks/compare/site.json` with release changes. Keep the original historical run in `results.json`. Review the samples and publish the generated site using the usual Pages procedure.
+Run `pnpm benchmark:release` from the repository root for each release. It refreshes renderer versions and records the same comparison in the root README and `benchmarks/compare/site.json`. The page build rejects a mismatched release version. Use `node scripts/pages.mjs --measure` to refresh the benchmark and rebuild pages from the current dist directory. Keep the original historical run in `results.json`. Review the samples and publish the generated site using the usual Pages procedure.
 
 The build uses the separate benchmark lockfile for browser adapters and Shiki. These libraries are excluded from Hayasa's npm package. The chart compares six browser-capable engines. The comparisons page includes all 13 Node configurations. Bundle sizes are gzip bytes of minified standalone ESM adapters for eight languages, including their glue code. The browser test runs each selected adapter in its own worker over the eight bundled playground examples. Two warmups precede seven batches of five passes. The displayed value is the median time per pass. Device load and browser scheduling affect the results.
 

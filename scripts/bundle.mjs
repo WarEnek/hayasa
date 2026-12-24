@@ -1,9 +1,11 @@
 import { copyFile, readFile, unlink, writeFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { resolve } from 'node:path';
+import { specializeWords } from './script-ascii.mjs';
 import { build } from 'esbuild';
 import { dark, light } from '../dist/html-tags.js';
 import { embedded } from '../dist/embedded-presets.js';
+import { paintRules } from '../dist/paint-rules.js';
 import { preset } from '../dist/presets.js';
 import { abstractBases, createResolver } from '../dist/resolver.js';
 import assert from 'node:assert/strict';
@@ -12,7 +14,7 @@ import { languages } from '../lib/lang.js';
 
 // The high-level resolver only uses canonical IDs and grammar options.
 function registry(entries, includeEmbedded) {
-  const imports = ["import { createResolver } from './resolver.js';"];
+  const imports = ["import { createPreparedResolver as createResolver } from './resolver.js';"];
   const configs = [];
   for (const { id, config } of entries) {
     // Vue and Svelte re-export HTML. Avoid bundling the embedded scanner twice.
@@ -24,7 +26,17 @@ function registry(entries, includeEmbedded) {
     const name = 'p' + configs.length;
     imports.push("import * as " + name + " from '../lib/lang/" + id + ".js';");
     // Static property reads let esbuild skip the namespace getters.
-    const props = Object.keys(config).map(key => key + ':' + name + '.' + key);
+    const resolved = preset(id);
+    const props = Object.keys(config).map(key => {
+      // Specialize only changed sets. Preserve callbacks and shared base sets.
+      if ((key === 'keywords' || key === 'typeKeywords') && !isDeepStrictEqual(config[key], resolved[key])) {
+        return key + ':new Set(' + JSON.stringify([...resolved[key]]) + ')';
+      }
+      return key + ':' + name + '.' + key;
+    });
+    for (const key of ['keywords', 'typeKeywords']) {
+      if (!(key in config)) assert.equal(resolved[key], undefined, id + ' missing ' + key);
+    }
     configs.push("{id:'" + id + "',config:{" + props.join(',') + "}}");
   }
   if (includeEmbedded) {
@@ -96,6 +108,47 @@ shared.set(resolve('dist/embedded-presets.js'), './embedded-presets.js');
 await build({ ...common, stdin: { contents: registry(native, true), resolveDir: 'dist' }, outfile: 'dist/presets.js' });
 await unlink('dist/rules.js');
 
+// Store selectors as a field code followed by its literal value. Expand only
+// the requested grammar and verify every branch before replacing the source.
+const keys = [];
+function unpack(groups, fields) {
+  for (const branches of Object.values(groups)) {
+    for (let j = 0; j < branches.length; j++) {
+      const branch = branches[j] = branches[j].split('0');
+      for (let i = 1; i < branch.length; i++) {
+        const selector = {};
+        for (const pair of branch[i].split(' ')) {
+          if (pair) selector[fields[pair.charCodeAt(0) - 65]] = pair.slice(1);
+        }
+        branch[i] = selector;
+      }
+    }
+  }
+  return groups;
+}
+const factories = [];
+for (const [id, factory] of Object.entries(paintRules)) {
+  const groups = factory();
+  for (const branches of Object.values(groups)) {
+    for (let j = 0; j < branches.length; j++) {
+      const branch = branches[j];
+      for (let i = 1; i < branch.length; i++) {
+        branch[i] = Object.entries(branch[i]).map(([field, value]) => {
+          if (!keys.includes(field)) keys.push(field);
+          return String.fromCharCode(65 + keys.indexOf(field)) + value;
+        }).join(' ');
+      }
+      // The current selector vocabulary has no zero. Round-trip checks
+      // below reject any future delimiter collision before shipping.
+      branches[j] = branch.join('0');
+    }
+  }
+  factories.push(JSON.stringify(id) + ':()=>unpack(' + JSON.stringify(groups) + ',fields)');
+  assert.deepEqual(unpack(groups, keys), factory(), id);
+}
+await writeFile('dist/paint-rules.js', unpack.toString() + '\nconst fields=' + JSON.stringify(keys)
+  + ';export const paintRules={' + factories.join(',') + '};');
+
 // Fold private passes into their owner while keeping shared modules external.
 const groups = {
   html: [],
@@ -146,7 +199,7 @@ await writeFile('dist/html-tags.js',
 await copyFile('src/node-render.js', 'dist/node-render.js');
 
 // A fixed-option entry has no keyword overrides, callback hooks or key pass.
-const source = await readFile('lib/presets/javascript-runtime.js', 'utf8');
+const source = specializeWords(await readFile('lib/presets/javascript-runtime.js', 'utf8'));
 // The fixed scanner and its nested type-argument scans always have a sink.
 const fixed = source.replace('const customizable = true', '')
   .replace('if (emit) emit(type, current)\n      else tokens.push([type, current])', 'emit(type, current)')

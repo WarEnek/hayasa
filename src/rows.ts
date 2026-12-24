@@ -109,10 +109,11 @@ function joinSurrogates(parts: Part[]) {
   return result;
 }
 
-function matchesLine(parts: Part[], text: string) {
+export function matchesLine(parts: readonly Part[], text: string) {
   if (parts.length === 1) return parts[0].value === text;
   let offset = 0;
-  for (const { value } of parts) {
+  for (let i = 0; i < parts.length; i++) {
+    const value = parts[i].value;
     if (value.length === 1 ? text.charCodeAt(offset) !== value.charCodeAt(0) : !text.startsWith(value, offset)) {
       return false;
     }

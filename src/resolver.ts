@@ -15,6 +15,11 @@ function nativeGrammars(languages: readonly NativeLanguage[]) {
     }
   }
 
+  return native;
+}
+
+// Distribution presets bake these set operations into the generated modules.
+function prepareKeywords(native: Map<string, ParseOptions>) {
   for (const id of ['c', 'cpp']) {
     const config = native.get(id);
     if (config?.typeKeywords) {
@@ -88,7 +93,16 @@ const instruction = /[a-zA-Z_$][\w$.-]*/y;
 export type Extensions = Record<string, [string, string, string]>;
 
 export function createResolver(extensions: Extensions, languages: readonly NativeLanguage[]) {
-  const native = nativeGrammars(languages);
+  return resolvePresets(extensions, prepareKeywords(nativeGrammars(languages)));
+}
+
+// Only generated registries carry the final keyword sets. Isolated language
+// entries still import the raw presets and use createResolver above.
+export function createPreparedResolver(extensions: Extensions, languages: readonly NativeLanguage[]) {
+  return resolvePresets(extensions, nativeGrammars(languages));
+}
+
+function resolvePresets(extensions: Extensions, native: Map<string, ParseOptions>) {
   const presets = new Map<string, ParseOptions>();
   return preset;
 

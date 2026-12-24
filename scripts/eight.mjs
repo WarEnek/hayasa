@@ -14,11 +14,35 @@ import { keywords } from '../lib/lang/sql.js';
 // lexer, the per-language imports and the full catalog keep their normal APIs.
 const single = process.argv.includes('--javascript');
 const languages = single ? ['javascript'] : ['javascript', 'typescript', 'python', 'sql', 'html', 'css', 'rust', 'json'];
+// The eight-language renderer can repaint the last parsed document in
+// either theme. Only hold a weak reference and never store rendered HTML.
+// Reuse the slot on edits so synchronous bursts don't pin every revision.
+function reusable(scan) {
+  let ref;
+  return (code, emit) => {
+    if (code.length > 32768 || typeof WeakRef === 'undefined') return scan(code, emit);
+    let state = ref?.deref();
+    if (!state) ref = new WeakRef(state = {});
+    if (state.code !== code) {
+      state.code = code;
+      state.lines = undefined;
+      return scan(code, emit);
+    }
+    if (!state.lines) {
+      const lines = [];
+      scan(code, parts => lines.push(parts));
+      state.lines = lines;
+    }
+    state.lines.forEach(emit);
+  };
+}
+
 const entry = [
   "import { javascriptRows, typescriptRows } from './dist/direct-script.js';",
   single ? '' : "import { pythonRows, cssRows, htmlRows, rustRows, jsonRows, sqlRows } from './dist/direct.js';",
   "import { renderRows } from './dist/render-rows.js';",
-  single ? '' : 'const rows = { __proto__: null, ' + languages.map(id => id + ':' + id + 'Rows').join(',') + ' };',
+  single ? '' : reusable.toString(),
+  single ? '' : 'const rows = { __proto__: null, ' + languages.map(id => id + ':reusable(' + id + 'Rows)').join(',') + ' };',
   single ? 'export function renderHtml({ content, theme }) { return renderRows(content, theme, javascriptRows); }' :
   'export function renderHtml({ language, content, theme }) { return renderRows(content, theme, rows[language]); }',
 ].join('\n');
@@ -47,6 +71,10 @@ const result = await build({
         if (name === 'core.js' || name === 'sql.js' || name === 'direct.js' || name === 'shared.js') {
           assert.notEqual(specialized, source, 'Review eight-language specialization of ' + name);
         }
+        if (['parts.js', 'rows.js', 'python-strings.js'].includes(name)) {
+          assert.doesNotMatch(specialized, /\bpaint\b/, 'Review final HTML colors in ' + name);
+        }
+        if (name === 'core.js') assert.ok(specialized.includes("commentType === 1 ? '\\n' : '*/'"));
         return { contents: dirname(path) === resolve('dist') && name !== 'fixed-script.js' ? encodeRoles(specialized) : specialized };
       });
     },
@@ -55,7 +83,7 @@ const result = await build({
 
 // Rename only private fields of lexical records. Keep the external input
 // fields and native match properties (particularly RegExp.index) unchanged.
-const privateFields = /^(?:type|value|tokens|onCommentEnd|onCommentStart|word|keywords|tokenize|onLiteral|paint|annotations|typeKeywords|caseInsensitive|append|finish|lines|annotateLine|jsx)$/;
+const privateFields = /^(?:code|type|value|tokens|onCommentEnd|onCommentStart|word|keywords|tokenize|onLiteral|paint|annotations|typeKeywords|caseInsensitive|append|finish|lines|annotateLine|jsx)$/;
 const source = result.outputFiles[0].text.replace(/new Set\(\[(?:"[\w@-]+",){3,}"[\w@-]+"\]\)/g, match =>
   'new Set("' + JSON.parse(match.slice(8, -1)).join(' ') + '".split(" "))');
 const { code } = await minify(source, {
@@ -96,9 +124,16 @@ function specialize(name, source) {
     case 'render-rows.js':
       return source.replaceAll('if (plan)', 'if (false)')
         .replace('if (!visit)', single ? 'if (false)' : 'if (!visit)');
+    // This entry returns only HTML. Final keyword colors can replace the
+    // operator/space roles directly, keeping a single shape for hot tokens.
+    case 'rows.js':
+      return source.replace('{ type, value, paint }', '{ type, value }').replace(/if \(paint\)\s*\{\s*return paint;\s*\}/, '');
+    case 'python-strings.js':
+      return source.replace('p.paint ?? p.type', 'p.type');
     case 'parts.js':
       // All scanners bundled here allocate a fresh array per line.
       return source.replaceAll('isOwned(tokens) ? tokens : tokens.slice()', 'tokens')
+        .replaceAll(".paint = 'keyword'", ".type = 'keyword'")
         .replace(/id === '(swift|ruby|erlang|glsl|just|tsx|json5|sass|stylus|less)'/g, 'false')
         .replaceAll("id !== 'less'", 'true')
         .replaceAll("id === 'css'", 'true')
@@ -108,12 +143,26 @@ function specialize(name, source) {
         .replaceAll('capitalizedCalls.has(id)', "(id==='javascript'||id==='typescript')")
         .replace('extension?.(id, prev, value, next, scope)', 'undefined');
     case 'core.js':
-      // All eight built-in presets use callback-based comment handling.
-      return source.replace('options?.commentEnds?.[+commentType - 1]', 'undefined');
+      // The generic scanners here use 1 for line comments and 2 for
+      // block comments. Rust is the only grammar with a sticky word rule.
+      return source.replace('options?.commentEnds?.[+commentType - 1]', "commentType === 1 ? '\\n' : '*/'")
+        .replace('if (end) {', 'if (true) {')
+        .replaceAll('options?.', 'options.')
+        .replace('options.word?.sticky ? options.word : undefined', 'options.word')
+        .replace('options.keywords || emptyKeywords', 'options.keywords')
+        .replace('options.onCommentStart || noComment', 'options.onCommentStart')
+        .replace('literalLength && Number.isSafeInteger(literalLength) && literalLength > 0', 'literalLength')
+        .replace("sign === '='", 'false')
+        .replace('word?.test(code)', "curr === \"'\" && word?.test(code)")
+        .replace('onCommentStart(curr, next, i, code)', "('/-#'.includes(curr) && onCommentStart(curr, next, i, code))")
+        .replace('if (options.tokenize || options.annotateLine)', 'if (false)');
     case 'shared.js':
       return source.replace(/const TokenTypes =[\s\S]*?function assemble/,
         SugarHigh.TokenTypes.map((role, i) => 'const T_' + role.toUpperCase().replace('JSXLITERALS', 'JSX_LITERALS') + '=' + i + ';').join('\n') +
         '\nconst TokenTypes = [], SugarHigh = {};\nfunction assemble')
+        // All fixed scanners, including embedded scripts, stream their rows.
+        .replaceAll('if (!emit)', 'if (false)')
+        .replaceAll('if (emit)', 'if (true)')
         .replace('const type = TokenTypes[kind]', 'const type = kind')
         .replace('const tokenOpen = Object.fromEntries(TokenTypes.map', 'const tokenOpen = /* @__PURE__ */ Object.fromEntries(/* @__PURE__ */ TokenTypes.map');
     case 'structured-lines.js':
@@ -125,7 +174,9 @@ function specialize(name, source) {
         'export const keywords = new Set(' + JSON.stringify([...sql.keywords]) + ')');
     }
     case 'direct.js':
-      return specializeDirect(source).replace(/if \(!sqlReady\)\s*\{[^}]+\}/, '');
+      return specializeDirect(source)
+        .replace(/onCommentEnd: \w+\.onCommentEnd,/g, '')
+        .replace(/if \(!sqlReady\)\s*\{[^}]+\}/, '');
     default:
       return source;
   }
@@ -142,10 +193,13 @@ function specializeDirect(source) {
       '  cssRows(code, parts => rows.push(checkedRow(source[rows.length], parts)));',
       '  return rows;',
       '}',
-      'const parsed = parseScript(code, {});',
+      'const lines = [];',
+      'parseScript(code, {}, line => lines.push(line));',
+      'const parsed = { lines };',
     ].join('\n'))
     .replace(/if \(id === 'css'\)\s*return styleLine\(tokens, text\);/, '');
   assert.ok(code.includes("from './eight-css.js'") && !/cssGrammar\.|parse\(code, css\)|styleLine\(tokens/.test(code));
+  assert.ok(code.includes('parseScript(code, {}, line => lines.push(line))'));
   return code;
 }
 

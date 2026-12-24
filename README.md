@@ -60,7 +60,7 @@ Pass the fence body and language to the renderer above. For a `ts` fence, use `r
 | Aliases only | `@warenek/hayasa/catalog` | `codeLanguage('ts')` returns `'typescript'` |
 | A palette | `@warenek/hayasa/themes` | `themes.dark.keyword` |
 
-Use canonical IDs for module paths. The eight-language renderer takes `javascript`, `typescript`, `python`, `sql`, `html`, `css`, `rust` and `json`. It measures 12,877 bytes gzip when served directly. Markdown includes presets for embedded code.
+Use canonical IDs for module paths. The eight-language renderer takes `javascript`, `typescript`, `python`, `sql`, `html`, `css`, `rust` and `json`. Markdown includes presets for embedded code.
 
 ## Update a preview
 
@@ -80,7 +80,7 @@ visitRuns(packet, source, (row, start, end, paint) => {
 preview.reset()
 ```
 
-Pass the full current text on each update. Hayasa reuses safe completed lines in JavaScript, TypeScript, Python and SQL. It rescans ambiguous input. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.
+Pass the full current text on each update. Hayasa reuses completed lines in JavaScript, TypeScript, JSX, TSX, Python and SQL. Script checkpoints preserve nested JSX and template expressions. When a new closing angle or arrow changes how a generic parses, Hayasa recomputes the affected text. Reset when switching files. Offsets are UTF-16 units and the end is exclusive. Always pair the packet with the exact source revision.
 
 ## Stream code blocks
 
@@ -128,19 +128,29 @@ Use `@warenek/hayasa/guard` for one request. The worker falls back to plain text
 
 ### JavaScript syntax highlighter benchmarks
 
-I timed Hayasa 0.2.2 and the other renderers on the same eight files in Node 26.3.0. **First** includes imports and the first pass. **Warm** is a repeat pass. Heap is retained JavaScript memory after garbage collection.
+<!-- release-benchmark -->
+Measured the local Hayasa build on 2026-12-24 in Node.js v26.3.0 on win32 x64. Medians of seven fresh processes per renderer. Lower is better.
 
-| Renderer | First | Warm | Heap |
-| :-- | --: | --: | --: |
-| **Hayasa** | **20.21 ms** | **2.63 ms** | 1.08 MiB |
-| Speed Highlight | 22.60 ms | 2.81 ms | **0.83 MiB** |
-| Sugar High | 34.93 ms | 3.19 ms | 1.85 MiB |
-| Prism | 38.48 ms | 4.12 ms | 1.63 MiB |
-| Highlight.js | 87.26 ms | 7.67 ms | 3.34 MiB |
+| Renderer | Version | First JS (ms) | First 8 (ms) | Warm 8 (ms) | Edited 8 (ms) | Heap (MiB) |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Hayasa | 0.3.13 | **7.80** | **25.59** | **0.71** | 4.84 | 1.40 |
+| Speed Highlight | 2.2.3 | 16.61 | 32.47 | 3.92 | **3.80** | **0.80** |
+| Prism | 1.30.0 | 26.24 | 55.83 | 5.78 | 5.60 | 1.60 |
+| Sugar High | 2.8.1 | 37.49 | 54.79 | 4.72 | 4.05 | 1.82 |
+| Highlight.js | 11.13.0 | 50.07 | 133.83 | 12.41 | 12.34 | 3.31 |
+| Lezer | 1.2.5 | 87.19 | 128.18 | 11.64 | 14.04 | 6.00 |
+| Refractor | 5.0.0 | 87.47 | 130.64 | 13.33 | 12.45 | 2.67 |
+| React HLJS | 16.1.2 | 108.06 | 186.86 | 25.27 | 25.10 | 4.69 |
+| React Prism | 16.1.2 | 139.29 | 199.64 | 26.07 | 24.94 | 4.32 |
+| Lowlight | 3.3.0 | 223.60 | 319.07 | 18.43 | 18.58 | 6.99 |
+| Shiki JS | 4.8.2 | 277.87 | 673.26 | 22.27 | 20.13 | 14.87 |
+| Shiki WASM | 4.8.2 | 298.04 | 661.20 | 71.10 | 68.57 | 10.31 |
+| Starry Night | 3.12.0 | 937.43 | 1285.01 | 68.20 | 65.72 | 53.71 |
 
-Medians of seven processes per renderer. The warm ranking changed in a longer check. Speed Highlight kept the smallest Node heap.
+First JS and First 8 include startup. Warm 8 repeats identical files. Hayasa can reuse parsed rows across themes via WeakRef. Edited 8 changes each file on every pass. Heap measures retained JS memory after GC.
 
-[All 13 configurations and follow-up runs](https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare)
+[Release comparison and raw samples](https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare)
+<!-- end-release-benchmark -->
 
 Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.
 

@@ -20,11 +20,52 @@ jobs:
     if: github.repository == 'WarEnek/hayasa' && github.ref == 'refs/heads/main' && vars.HAYASA_STAGE_ENABLED == 'true'
     with:
       upload_release: true
-    uses: $/.github/workflows/quality.yml
+    uses: ./.github/workflows/quality.yml
+
+  comparison:
+    name: Verify and repeat the release comparison
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: hayasa-${{ github.sha }}
+          path: verified
+      - name: Check the reviewed snapshot against the exact tarball and npm latest
+        run: |
+          mkdir -p dist
+          tar -xOf verified/hayasa.tgz package/dist/eight.js > dist/eight.js
+          node benchmarks/compare/release.mjs latest
+      - name: Repeat on an isolated runner without publishing credentials
+        working-directory: benchmarks/compare
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          node run.mjs repeat
+          node release.mjs repeat
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: comparison-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 90
+          path: |
+            benchmarks/compare/site.json
+            benchmarks/compare/repeat.json
+            benchmarks/compare/package-lock.json
 
   stage:
     name: Stage the approved tarball
-    needs: verify
+    needs: [verify, comparison]
     environment: npm-stage
     runs-on: ubuntu-latest
     timeout-minutes: 5

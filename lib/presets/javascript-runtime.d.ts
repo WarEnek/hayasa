@@ -1,4 +1,4 @@
-export function parseScript(code: string, options: HighlightOptions, emit?: (line: import('../core.js').ParsedLine) => void): import('../core.js').ParsedCode;
+export function parseScript(code: string, options: HighlightOptions, emit?: (line: import('../core.js').ParsedLine) => void, progress?: ScriptProgress): import('../core.js').ParsedCode;
 export type HighlightOptions = {
     keywords?: Set<string> | undefined;
     typeKeywords?: Set<string> | undefined;
@@ -38,3 +38,16 @@ export type HighlightOptions = {
 export function tokenize(code: string, options: HighlightOptions | undefined): Array<[number, string]>;
 
 export function isLikelyTypeScript(code: string): boolean;
+
+export type ScriptState = readonly [
+    last: string, beforeLast: string, previousType: number, previousText: string | undefined,
+    jsx: boolean, tag: number, expressionDepth: number, attributeDepth: number,
+    quote: string | null, pending: number, contexts: readonly (readonly number[])[], templates: readonly number[], kind: number,
+];
+export interface ScriptProgress {
+    start: number;
+    until: number;
+    state?: ScriptState;
+    generic?: { code: string; startIndex: number; i: number; openings: number[]; braces: number; quote: string };
+    save(end: number, state: ScriptState): void;
+}

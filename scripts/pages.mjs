@@ -34,11 +34,11 @@ const [template, packageJson, results, license, notice, font] = await Promise.al
 );
 const { version } = JSON.parse(packageJson);
 let measurements = JSON.parse(results);
-if (measurements.versions['@warenek/hayasa'] !== version || process.argv.includes('--measure')) {
-  execFileSync(process.execPath, ['run.mjs','site'], {cwd:'benchmarks/compare',stdio:'inherit'});
+if (process.argv.includes('--measure')) {
+  execFileSync(process.execPath, ['release.mjs','refresh'], {cwd:'benchmarks/compare',stdio:'inherit'});
   measurements = JSON.parse(await read('benchmarks/compare/site.json'));
 }
-assert.equal(measurements.versions['@warenek/hayasa'], version);
+assert.equal(measurements.versions['@warenek/hayasa'], version, 'Run pnpm benchmark:release for this version');
 assert.match(measurements.date, /^\d{4}-\d{2}-\d{2}$/);
 const rows = Object.entries(measurements.samples)
   .map(([name, samples]) => {

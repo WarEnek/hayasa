@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
+import { fingerprint } from './release-data.mjs';
 import { ids, load, packages } from './engines.mjs';
 
 const read = (file) => JSON.parse(readFileSync(file));
@@ -40,13 +41,25 @@ else {
     samples: {},
   };
   const check = mode === 'check';
-  if (mode === 'site') {
+  const release = mode === 'site' || mode === 'repeat';
+  if (release) {
+    for (const [pkg, version] of Object.entries(results.versions)) {
+      assert.equal(read('node_modules/' + pkg + '/package.json').version, version, pkg);
+    }
+    results.fingerprint = fingerprint();
+    results.published = { version: results.versions['@warenek/hayasa'], samples: [] };
+    names.splice(1, 0, 'Published');
+    if (process.env.HAYASA_PREVIOUS) {
+      results.previous = { samples: [] };
+      names.push('Previous');
+    }
     process.env.HAYASA_SITE = '1';
     results.versions['@warenek/hayasa'] = read('../../package.json').version;
     results.date = new Date().toISOString().slice(0, 10);
   }
   for (let i = 0; i < (check ? 1 : 7); i++) {
-    const order = names.slice(i * 2).concat(names.slice(0, i * 2));
+    const offset = (i * 2) % names.length;
+    const order = names.slice(offset).concat(names.slice(0, offset));
     for (const name of i % 2 ? order.reverse() : order) {
       const r = spawnSync(process.execPath, ['--expose-gc', process.argv[1], 'sample', name], {
         encoding: 'utf8',
@@ -67,10 +80,16 @@ else {
       }
       const row = JSON.parse(r.stdout);
       console.log(i, name, row.cold.toFixed(1), row.warm.toFixed(2));
-      (results.samples[name] ??= []).push(row);
+      if (name === 'Published') results.published.samples.push(row);
+      else if (name === 'Previous') results.previous.samples.push(row);
+      else (results.samples[name] ??= []).push(row);
     }
   }
-  if (!check) writeFileSync(mode === 'site' ? 'site.json' : 'results.json', JSON.stringify(results, null, 2) + '\n');
+  if (results.previous) {
+    writeFileSync('../../artifacts/ranking/previous.json', JSON.stringify(results.previous, null, 2));
+    delete results.previous;
+  }
+  if (!check) writeFileSync(mode === 'site' ? 'site.json' : mode === 'repeat' ? 'repeat.json' : 'results.json', JSON.stringify(results, null, 2) + '\n');
 }
 
 async function sample(name, cases) {
@@ -110,6 +129,20 @@ async function sample(name, cases) {
     }
   }
   const retained = heap() - base;
+  // Keep this after the original measurements so edited inputs don't change
+  // the warm JIT or heap baseline. Every pass sees a new revision per file.
+  const edits = [];
+  if (process.env.HAYASA_SITE === '1' && process.env.CHECK !== '1') {
+    for (let i = 1; i <= 13; i++) {
+      const revision = cases.map(([id, text]) => [id, text + ' '.repeat(i)]);
+      const t = now();
+      let size = 0;
+      for (const [id, text] of revision) size += Buffer.byteLength(await render(id, text));
+      const elapsed = now() - t;
+      assert.ok(size >= bytes, name + ' lost output after edit');
+      if (i > 4) edits.push(elapsed);
+    }
+  }
   const { parseFragment } = await import('parse5');
   for (const [i, [id, s]] of cases.entries()) {
     const html = outputs[i];
@@ -133,6 +166,8 @@ async function sample(name, cases) {
       cold,
       first,
       warm: times.slice().sort((a, b) => a - b)[4] ?? 0,
+      edited: edits.slice().sort((a, b) => a - b)[4],
+      edits: edits.length ? edits : undefined,
       retained,
       bytes,
       times,

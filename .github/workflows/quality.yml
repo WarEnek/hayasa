@@ -55,6 +55,15 @@ jobs:
       - run: npm ci --prefix benchmarks/compare --ignore-scripts --no-audit --no-fund
       - run: node scripts/pages.mjs
       - run: node scripts/check-pages.mjs
+      - name: Save the reviewed site for publication after npm approval
+        if: inputs.upload_release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: hayasa-pages-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 14
+          path: artifacts/pages/
+          include-hidden-files: true
       - run: pnpm run stress
 
   build:

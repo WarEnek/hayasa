@@ -5,3 +5,4 @@ dist/
 .env*
 artifacts/
 coverage/
+benchmarks/compare/repeat.json

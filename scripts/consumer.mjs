@@ -130,6 +130,32 @@ for (const css of [
   }
 }
 
+// Check the fixed scanners against the full renderer, including overlaps,
+// embedded scripts, and comment delimiters inside literals.
+for (const [language, content] of Object.entries({
+  python: 'def f(x: int) -> str: # "\r\n    return f"{max(x, 2)} # {x < 3}"',
+  sql: "/*/ SELECT '/*', 1 -- */\r\n/* multi\nline */ SELECT 2",
+  json: '// /*\r\n{"x":"//", /*/ "y":1}',
+  rust: "fn f<'a>(x: &'a str) { /*/ let c = '/'; // */\n}",
+  html: '<!-- <b> -->\r\n<script>const x = "<i>";\nif (x && y) f()</script><p>&amp;</p>',
+})) {
+  for (const theme of ['light', 'dark']) {
+    const input = { language, content, theme };
+    assert.equal(renderEight(input), renderHtml(input), language);
+  }
+}
+
+// Repainting must see the current theme, language and exact UTF-16 source.
+for (const language of eight) {
+  const source = 'const x = "<&>"; /* 😀 */\r\n';
+  for (const content of [source, source + ' ', source, source.repeat(1300), source]) {
+    for (const theme of ['light', 'dark', 'dark']) {
+      const input = { language, content, theme };
+      assert.equal(renderEight(input), renderHtml(input), language);
+    }
+  }
+}
+
 const generated = {
   javascript: ['\n// 0\n/* 0 */', '/*0', 'fn<Map<A0, B>>(arg)', '<div>{x0', '/** @property {string} label */\nexport class Data0 {}', 'export function nth0(a) { return a[0] + 0; }', 'const value0 = <a href="#">0</a>;'],
   typescript: ['interface Box0<T> { item: T, index: 0 }', 'const fn0 = <T,>(x: T) => x;'],

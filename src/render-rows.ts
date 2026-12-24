@@ -2,25 +2,18 @@ import { dark, light } from './html-tags.js';
 import { paintKey, type RowSource } from './rows.js';
 import type { HighlightInput } from './packet.js';
 
-// Reuse the transition between neighboring colors. Joining at the end avoids
-// retaining thousands of individual strings with the returned HTML.
-const transition = (tag: string) => '</span>' + tag;
-const darkSwitch = dark.html.map(transition);
-const lightSwitch = light.html.map(transition);
-
 export function renderRows(content: string, theme: HighlightInput['theme'], visit?: RowSource, plan?: Uint32Array): string {
   const escape = special.test(content);
   const tags = theme === 'dark' ? dark : light;
-  const switches = theme === 'dark' ? darkSwitch : lightSwitch;
-  const html = ['<pre><code>'];
+  let html = '<pre><code>';
   let first = true;
   let cursor = 0;
   let n = 0;
-  if (!visit) return html[0] + escapeText(content.replaceAll('\r\n', '\n')) + '</code></pre>';
+  if (!visit) return html + escapeText(content.replaceAll('\r\n', '\n')) + '</code></pre>';
 
   visit(content, parts => {
     if (!first) {
-      html.push('\n');
+      html += '\n';
       if (plan) {
         plan[++n] = 0;
         cursor += content[cursor] === '\r' && content[cursor + 1] === '\n' ? 2 : 1;
@@ -34,20 +27,21 @@ export function renderRows(content: string, theme: HighlightInput['theme'], visi
       const tag = tags.index[paintKey(part)];
       const text = escape ? escapeText(part.value) : part.value;
       if (tag !== previous) {
-        html.push(previous < 0 ? tags.html[tag] : switches[tag], text);
+        if (previous >= 0) html += '</span>';
+        html += tags.html[tag];
         previous = tag;
         if (plan) n++;
-      } else html.push(text);
+      }
+      html += text;
       if (plan) {
         cursor += part.value.length;
         plan[n] = cursor * 256 + tag;
       }
     }
-    if (previous >= 0) html.push('</span>');
+    if (previous >= 0) html += '</span>';
   });
   if (plan) plan[0] = n;
-  html.push('</code></pre>');
-  return html.join('');
+  return html + '</code></pre>';
 }
 
 const special = /[&<>]/;

@@ -66,11 +66,11 @@ function resize(words: Uint32Array<ArrayBuffer>, size: number) {
 
 const maxLength = 0x07ffffff;
 
-function styleIndex(styles: HighlightPaint[], paint: HighlightPaint) {
-  const index = styles.findIndex(
-    (s) => s.color === paint.color && s.className === paint.className && s.fontStyle === paint.fontStyle,
-  );
-  if (index >= 0) return index;
+export function styleIndex(styles: HighlightPaint[], paint: HighlightPaint) {
+  for (let i = 0; i < styles.length; i++) {
+    const s = styles[i];
+    if (s.color === paint.color && s.className === paint.className && s.fontStyle === paint.fontStyle) return i;
+  }
   if (styles.length >= 32) throw new Error('Too many syntax styles');
   return styles.push(paint) - 1;
 }

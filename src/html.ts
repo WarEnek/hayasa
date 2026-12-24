@@ -29,10 +29,10 @@ export function htmlLines(source: string[], render: Render): Part[][] {
     }
   }
   let cursor = 0;
-  for (const match of text.matchAll(begin)) {
-    if (match.index < cursor) {
-      continue;
-    }
+  while (cursor < text.length) {
+    begin.lastIndex = cursor;
+    const match = begin.exec(text);
+    if (!match) break;
     appendText(text.slice(cursor, match.index), append);
     const token = match[0];
     if (token === '<!--') {
@@ -58,6 +58,7 @@ export function htmlLines(source: string[], render: Render): Part[][] {
 }
 
 function appendText(text: string, append: Append) {
+  if (!text.includes('&')) return append('jsxliterals', text);
   let start = 0;
   for (const m of text.matchAll(reference)) {
     append('jsxliterals', text.slice(start, m.index));
@@ -131,13 +132,13 @@ function attributeToken(text: string, i: number, value: boolean): Part {
 
 function appender(rows: Part[][]) {
   const append = (type: Part['type'], value: string) => {
-    if (!value) return;
-    const fragments = value.split('\n');
-    for (let i = 0; i < fragments.length; i++) {
-      if (i) rows.push([]);
-      const fragment = fragments[i];
-      if (fragment) rows[rows.length - 1].push({ type, value: fragment });
+    let start = 0;
+    for (let lf = value.indexOf('\n'); lf >= 0; lf = value.indexOf('\n', start)) {
+      if (lf > start) rows[rows.length - 1].push({ type, value: value.slice(start, lf) });
+      rows.push([]);
+      start = lf + 1;
     }
+    if (start < value.length) rows[rows.length - 1].push({ type, value: value.slice(start) });
   };
   return append;
 }

@@ -10,11 +10,10 @@ const component = /^[A-Z]/;
 const attributeName = /^[\p{L}_:@][\p{L}\p{N}_.:@-]*$/u;
 
 // A property inside a JSX expression or embedded script is not a tag attribute.
-export function decorateTags(id: string, lines: Part[][]) {
+export function decorateTags(id: string, lines: Part[][], states: number[] = []) {
   if (!markup.has(id)) {
     return;
   }
-  const states: number[] = [];
   for (const line of lines) {
     for (const [index, part] of line.entries()) {
       if (isStart(part, line[index + 1])) {

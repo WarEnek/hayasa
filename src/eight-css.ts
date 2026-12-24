@@ -6,12 +6,12 @@ import { cssValues, dimension, selector } from './parts.js';
 // the raw lexemes once and emit rows without the generic [kind, text] tuples.
 // Keep CSS identifiers Unicode-aware. Numeric tails in the shared lexer use
 // UTF-16 code units. A separate hyphen run avoids retrying long runs of '-'.
-const cssLex =
-  /\/\*(?:\/|[\s\S]*?(?:\*\/|$))|"(?:[^"\\]|\\[\s\S])*(?:"|\\?$)|'(?:[^'\\]|\\[\s\S])*(?:'|\\?$)|#(?:[\da-fA-F]{8}|[\da-fA-F]{6}|[\da-fA-F]{4}|[\da-fA-F]{3})(?![\w-])|\r?\n|[^\S\r\n]+|-*[\p{L}_$][\p{L}\p{N}_$]*(?:-+[\p{L}\p{N}_$]+)*|-+|\d(?:(?=[\0-\uffff])[\p{L}\p{N}_$])*(?:\.\d(?:(?=[\0-\uffff])[\p{L}\p{N}_$])*)?|(?=[\0-\uffff])\p{N}(?:(?=[\0-\uffff])[\p{L}\p{N}_$])*|\.+|[\s\S]/gu;
+// Construct the Unicode matcher only when a stylesheet is requested.
+let cssLex: RegExp | undefined;
 
 // Ignore nested selectors and delimiters in attribute selectors or functions.
 function isDeclaration(words: string[], i: number) {
-  while (words[i] !== '\r' && /^(?:\s|\/\*)/.test(words[i])) i++;
+  while (words[i] !== ':' && words[i] !== '\r' && /^(?:\s|\/\*)/.test(words[i])) i++;
   if (words[i] !== ':') return false;
   let parentheses = 0,
     brackets = 0;
@@ -30,6 +30,10 @@ function isDeclaration(words: string[], i: number) {
 }
 
 export const cssRows: RowSource = (code, emit) => {
+  cssLex ??= new RegExp(
+    '/\\*(?:/|[\\s\\S]*?(?:\\*/|$))|"(?:[^"\\\\]|\\\\[\\s\\S])*(?:"|\\\\?$)|\'(?:[^\'\\\\]|\\\\[\\s\\S])*(?:\'|\\\\?$)|#(?:[\\da-fA-F]{8}|[\\da-fA-F]{6}|[\\da-fA-F]{4}|[\\da-fA-F]{3})(?![\\w-])|\\r?\\n|[^\\S\\r\\n]+|-*[\\p{L}_$][\\p{L}\\p{N}_$]*(?:-+[\\p{L}\\p{N}_$]+)*|-+|\\d(?:(?=[\\0-\\uffff])[\\p{L}\\p{N}_$])*(?:\\.\\d(?:(?=[\\0-\\uffff])[\\p{L}\\p{N}_$])*)?|(?=[\\0-\\uffff])\\p{N}(?:(?=[\\0-\\uffff])[\\p{L}\\p{N}_$])*|\\.+|[\\s\\S]',
+    'gu',
+  );
   const words = code.match(cssLex) ?? [];
   let parts: Part[] = [];
   function multiline(type: Part['type'], value: string) {
@@ -59,16 +63,24 @@ export const cssRows: RowSource = (code, emit) => {
       previous = words[i - 1],
       unit = word.charCodeAt(0);
     if (offset > lineEnd) {
+      const start = offset === lineEnd + 1 ? offset : code.lastIndexOf('\n', offset - 1) + 1;
       lineEnd = code.indexOf('\n', offset);
       if (lineEnd < 0) lineEnd = code.length;
-      inSelector = code.slice(offset ? code.lastIndexOf('\n', offset - 1) + 1 : 0, lineEnd).includes('{');
+      inSelector = code.slice(start, lineEnd).includes('{');
     }
     offset += word.length;
     let type: Part['type'] = 'sign',
       value = word;
-    if (first === '\n' || word === '\r\n') type = 'break';
-    else if (unit === 32 || (unit !== 13 && (unit < 32 || unit > 126) && /\s/.test(first))) type = 'space';
-    else if (unit === 47 && word[1] === '*') type = 'comment';
+    if (first === '\n' || word === '\r\n') {
+      emit(parts);
+      parts = [];
+      continue;
+    }
+    if (unit === 32 || (unit !== 13 && (unit < 32 || unit > 126) && /\s/.test(first))) {
+      parts.push({ type: 'space', value });
+      continue;
+    }
+    if (unit === 47 && word[1] === '*') type = 'comment';
     else if (
       word === '{' ||
       word === '}' ||
@@ -126,11 +138,8 @@ export const cssRows: RowSource = (code, emit) => {
       }
       declarationStart = false;
     }
-    if (type !== 'space' && type !== 'break') last = word;
-    if (type === 'break') {
-      emit(parts);
-      parts = [];
-    } else if ((type === 'comment' || type === 'string') && value.includes('\n')) multiline(type, value);
+    last = word;
+    if ((type === 'comment' || type === 'string') && value.includes('\n')) multiline(type, value);
     else parts.push({ type, value });
   }
   emit(parts);

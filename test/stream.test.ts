@@ -55,6 +55,14 @@ describe('stream worker', () => {
     expect(jobs[2].content).toBe('a;\nbc;\nd;');
     cancel();
   });
+  it('rejects a missing payload for a supported language', async () => {
+    const { send, jobs, worker, reply, receive } = fixture();
+    send('x');
+    await Promise.resolve();
+    reply(jobs[0], { styles: [], runs: new Uint32Array() });
+    expect(worker.terminate).toHaveBeenCalledOnce();
+    expect(receive).toHaveBeenCalledWith([]);
+  });
   it('rejects a malformed packet and releases the worker', async () => {
     const { send, jobs, receive, worker, reply } = fixture();
     send('x');

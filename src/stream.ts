@@ -106,7 +106,7 @@ export function createStreamScheduler(
     if (!job || data.id !== job.id) return;
 
     const tokens = stream.finish(job, data);
-    if (!tokens) {
+    if (!tokens || (!tokens.length && supportsStreaming(job.input.language))) {
       fail();
       return;
     }

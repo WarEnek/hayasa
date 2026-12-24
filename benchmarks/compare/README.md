@@ -1,6 +1,18 @@
 # Highlighting eight real files in Node
 
-The table below preserves the historical 0.2.2 run. See [current results](https://hayasa.warenek.com/comparisons) and [raw site measurements](site.json) for the release shown on the playground. To reproduce that run, build the library at the repository root, install dependencies with `npm ci --ignore-scripts` in this directory, then run `node run.mjs site` here. This mode loads the local eight-language module and keeps the other engines pinned. The recorded date is UTC.
+## Current release comparison
+
+[Reviewed table](../../README.md#javascript-syntax-highlighter-benchmarks) · [Raw samples](site.json) · [Published site](https://hayasa.warenek.com/comparisons)
+
+Run `pnpm benchmark:release` at the repository root after changing the version. This resolves the latest npm tags for all comparison dependencies, pins them separately from Hayasa and runs the local eight-language renderer against 12 other configurations. The published npm version runs as a control in the same rotation. Each version is ranked against the same 12 opponents. The control is excluded from the public table. A local build may share the npm version while its bytes differ. The snapshot identifies the exact candidate module by SHA-256.
+
+Warm 8 repeats identical sources after four warmups. Hayasa's /eight entry keeps a weak reference to one parsed document per language up to 32,768 UTF-16 units. The second call with identical text records rows for subsequent calls across themes. Collection can evict them between jobs. HTML is rebuilt and escaped on every pass. Edited 8 measures changed input after the heap measurement. Each of four warmups and nine timed passes adds one more trailing space to every file. Both timings use the median of seven process medians.
+
+Review the generated README, site.json and lockfile. A clean build plus `pnpm benchmark:check` validates those files offline. Release staging also checks npm tags, reruns in a separate read-only job against the packaged module, and archives independent results. A worse rank or at least 5% higher median cost raises a warning. A single crossover between close medians can be noise. The six browser bundles are measured separately during Pages generation.
+
+## Historical 0.2.2 comparison
+
+The following tables preserve the historical environment. Use the release commit and its dependency lockfile for historical reproduction.
 
 [Raw measurements](results.json) · [Input hashes](../dev12/manifest.json) · [Adapters](engines.mjs) · [Reproduce](#reproduce)
 

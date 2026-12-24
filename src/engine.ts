@@ -1,7 +1,7 @@
 import { createBashScanner } from './bash.js';
 import { type ParsedLine, type ParseOptions, visitParsedLines } from '../lib/core.js';
-import { parseScript } from '../lib/presets/javascript-runtime.js';
-import { checkedRow, sourceRow, paintKey } from './rows.js';
+import { parseScript, type ScriptProgress } from '../lib/presets/javascript-runtime.js';
+import { checkedRow, sourceRow, paintKey, matchesLine } from './rows.js';
 import { cairoBlocks, delimitedRows } from './block-syntax.js';
 import type { documentLines } from './document-syntax.js';
 import { htmlLines } from './html.js';
@@ -12,6 +12,7 @@ import { documentation, refineRegions, refineSingleRow } from './regions.js';
 import { isSmcl, smclLines } from './smcl.js';
 import { visitPython } from './python-strings.js';
 import { stringParser } from './string-parser.js';
+import { decorateTags } from './tag-styles.js';
 import { structuredLine } from './structured-lines.js';
 import { wenyanLines } from './wenyan.js';
 
@@ -88,6 +89,24 @@ export function streamRows(code: string, id: string, options: ParseOptions, emit
   }
   if (script) parseScript(code, id === 'typescript' ? { ...options, typescript: true } : options, accept);
   else visitParsedLines(code, options, accept);
+}
+
+// Keep TSX tag decoration in lockstep with the scanner. A resumed row is
+// never the file's first line, even when the suffix starts with a hashbang.
+export function resumeScript(code: string, id: string, typescript: boolean, progress: ScriptProgress,
+  tags: number[], emit: (parts: Part[]) => void) {
+  if (progress.start === code.length) return emit([]);
+  parseScript(code, { typescript }, line => {
+    const text = line.value;
+    const markup = id === 'jsx' || id === 'tsx';
+    if (!matchesLine(line.tokens, text)) {
+      progress.until = Infinity;
+      if (markup) return emit(checkedRow(text));
+    }
+    const parts = decorateLine(id, text, progress.start ? { ...line, index: line.index + 1 } : line);
+    if (markup) decorateTags(id, [parts], tags);
+    emit(checkedRow(text, refineSingleRow('typescript', text, parts)));
+  }, progress);
 }
 
 function syntaxLines(id: string, code: string, source: string[], preset: Grammar['preset']): Part[][] {

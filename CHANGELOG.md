@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.13
+
+- Resume JavaScript and TypeScript highlighting across edits in JSX, template literals and generics.
+- Speed up repeated HTML rendering in the eight-language entry by reusing parsed rows across themes when available.
+- Track cold starts, repeated renders, edits and retained heap against current npm releases.
+
 ## 0.3.12
 
 - Update npm metadata, Markdown usage and benchmark notes. No runtime changes.

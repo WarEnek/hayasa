@@ -1,6 +1,6 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.3.12",
+  "version": "0.3.13",
   "description": "Fast syntax highlighter for JavaScript and TypeScript projects. Supports 235 languages and streaming code blocks in browsers and Node.js with zero runtime dependencies.",
   "homepage": "https://hayasa.warenek.com/",
   "bugs": {
@@ -124,6 +124,8 @@
   },
   "scripts": {
     "test": "vitest run",
+    "benchmark:release": "pnpm run build && node benchmarks/compare/release.mjs refresh && node scripts/pages.mjs && node scripts/check-pages.mjs && pnpm run check:pack",
+    "benchmark:check": "node benchmarks/compare/release.mjs check",
     "build": "node scripts/clean.mjs && node scripts/palettes.mjs --check && tsc -p tsconfig.json && node scripts/languages.mjs && node scripts/bundle.mjs && node scripts/eight.mjs && node scripts/eight.mjs --javascript && node scripts/runtime.mjs && pnpm run check:types && pnpm run check:size",
     "prepack": "pnpm run build",
     "palettes": "node scripts/palettes.mjs",

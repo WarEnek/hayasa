@@ -11,11 +11,13 @@ The staging workflow is disabled unless the repository variable HAYASA_STAGE_ENA
 
 ## Release
 
-1. Review a stable version change and changelog on main. Development versions are rejected by the stage job.
+1. Prepare a stable version change and changelog. Run `pnpm benchmark:release` before finalizing the release commit. This refreshes the comparison lockfile against npm latest, reruns all 13 configurations plus the published control, and regenerates README.md, benchmarks/compare/site.json and the Pages build. Review the dependency diff, ranks and raw samples. Include the README, snapshot and both benchmark package files with the release. Run `pnpm benchmark:check` to check the build locally without another timing run. Development versions are rejected by the stage job.
 2. Run Quality. The build job checks the archive, installs it offline and compares two clean builds byte for byte. The test job audits dependencies, runs tests and exercises large inputs. Both use read-only repository permissions.
 3. Build artifacts/hayasa.tgz from the exact commit. Compare its SHA-256 with the Quality job summary and inspect the file list and diff against the prior release locally. Do not upload private code to third-party diff services.
 4. Manually dispatch Stage public npm release on the same main commit with the reviewed digest. It repeats the gates and verifies the expected checksum, name, registry, version and access. Only the staging job gets OIDC permissions. It downloads the archive without checking out or executing the project.
-5. Check the staged package in npm and approve manually with 2FA only after review. Verify public visibility and integrity without credentials. Reject unexpected changes. If compromise is suspected, disable staging, revoke access and investigate before preparing a new reviewed version.
+5. The read-only comparison job verifies the reviewed snapshot against the packaged eight-language renderer and current npm tags. It repeats the comparison and archives both sets of samples. Fix stale inputs or failed measurements before staging. Review warnings for lost positions or cost increases of at least 5%. CI timings vary by host and never rewrite the approved archive.
+6. Check the staged package in npm and approve manually with 2FA only after review. Verify public visibility and integrity without credentials. Reject unexpected changes. If compromise is suspected, disable staging, revoke access and investigate before preparing a new reviewed version.
+7. After npm approval publish the reviewed matching Pages build using the procedure in [site/README.md](site/README.md).
 
 ## Local checks
 

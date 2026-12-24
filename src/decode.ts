@@ -31,7 +31,10 @@ export function decodeRuns(packet: unknown, source: string): HighlightToken[][] 
   return rows;
 }
 
-function read({ runs, styles }: HighlightPacket, source: string, visit: RunVisitor) {
+// Internal proof of validation. A plain wire packet cannot enter read().
+type CheckedPacket = HighlightPacket & { readonly __checked: unique symbol };
+
+function read({ runs, styles }: CheckedPacket, source: string, visit: RunVisitor) {
   let line = 0;
   let offset = 0;
   for (const word of runs) {
@@ -47,7 +50,7 @@ function read({ runs, styles }: HighlightPacket, source: string, visit: RunVisit
   return line;
 }
 
-export function validPacket(packet: unknown, source: string): packet is HighlightPacket {
+export function validPacket(packet: unknown, source: string): packet is CheckedPacket {
   if (!isPacket(packet)) return false;
   const { runs, styles } = packet;
   if (!runs.length) return styles.length === 0;

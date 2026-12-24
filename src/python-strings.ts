@@ -34,25 +34,27 @@ export function visitPython(code: string, options: ParseOptions, emit: (parts: P
   visitParsedLines(code, config, ({ value, tokens }) => {
     let parts = pythonParts(ownedTokens(tokens));
     const end = offset + value.length;
-    const edits: Edit[] = [];
-    while (index < spans.length && spans[index].start < end) {
-      const span = spans[index];
-      const start = Math.max(offset, span.start);
-      const stop = Math.min(end, span.stop);
-      if (stop > start)
-        edits.push({
-          start: start - offset,
-          stop: stop - offset,
-          parts: [{ ...span.parts[0], value: code.slice(start, stop) }],
-        });
-      if (span.stop > end) break;
-      index++;
+    if (spans.length) {
+      const edits: Edit[] = [];
+      while (index < spans.length && spans[index].start < end) {
+        const span = spans[index];
+        const start = Math.max(offset, span.start);
+        const stop = Math.min(end, span.stop);
+        if (stop > start)
+          edits.push({
+            start: start - offset,
+            stop: stop - offset,
+            parts: [{ ...span.parts[0], value: code.slice(start, stop) }],
+          });
+        if (span.stop > end) break;
+        index++;
+      }
+      if (index === spans.length) {
+        spans.length = 0;
+        index = 0;
+      }
+      if (edits.length) parts = applyEdits(parts, edits);
     }
-    if (index === spans.length) {
-      spans.length = 0;
-      index = 0;
-    }
-    if (edits.length) parts = applyEdits(parts, edits);
     emit(checkedRow(value, parts));
     offset = end + (code[end] === '\r' ? 2 : 1);
   });
