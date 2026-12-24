@@ -1,6 +1,6 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.3.13",
+  "version": "0.3.14",
   "description": "Fast syntax highlighter for JavaScript and TypeScript projects. Supports 235 languages and streaming code blocks in browsers and Node.js with zero runtime dependencies.",
   "homepage": "https://hayasa.warenek.com/",
   "bugs": {

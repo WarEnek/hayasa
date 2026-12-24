@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.14
+
+- Repaint unchanged files from compact ranges in the eight-language HTML renderer.
+- Reuse safe prefixes after edits in CSS, JSON, Python, Rust and SQL.
+- Add a separate benchmark for edits in the middle of files and report retained buffer memory.
+
 ## 0.3.13
 
 - Resume JavaScript and TypeScript highlighting across edits in JSX, template literals and generics.
