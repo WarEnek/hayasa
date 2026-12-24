@@ -72,7 +72,10 @@ export async function siteEngines(dir, languages, data) {
       gzip,
       version: data.versions[packages[name]],
       cold: median('cold'),
+      first: median('first'),
       warm: median('warm'),
+      start: median('start'),
+      middle: median('middle'),
       edited: median('edited'),
       memory: median('retained') / 1048576,
     });

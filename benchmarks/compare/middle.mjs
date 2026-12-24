@@ -1,14 +1,16 @@
-// Supplemental, independent of the release ranking. Run from this directory
-// with an optional local corpus in the same format as run.mjs.
+// Each edit position runs in fresh processes independent of the startup test.
+// The release runner passes the same hash-checked corpus through stdin.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { ids, load } from './engines.mjs';
+import { ids, load, packages } from './engines.mjs';
 import { fingerprint } from './release-data.mjs';
 
 const median = values => [...values].sort((a, b) => a - b)[values.length >> 1];
-const [, runner, mode, name] = process.argv;
+const [, runner, ...args] = process.argv;
+const position = args.includes('--start') ? 'start' : 'middle';
+const [mode, name] = args.filter(arg => arg !== '--start');
 if (mode === 'sample') {
   // Keep the stdin buffer live across both measurements: freeing it would
   // subtract the input payload from the renderer's ArrayBuffer count.
@@ -36,8 +38,8 @@ if (mode === 'sample') {
   const times = [];
   for (let i = 0; i < 13; i++) {
     const revision = cases.map(([id, text]) => {
-      const mid = text.length >> 1;
-      return [id, text.slice(0, mid) + String.fromCharCode(97 + i) + text.slice(mid + 1)];
+      const offset = position === 'start' ? 0 : text.length >> 1;
+      return [id, text.slice(0, offset) + String.fromCharCode(97 + i) + text.slice(offset + 1)];
     });
     const start = performance.now();
     for (const [id, text] of revision) bytes += Buffer.byteLength(await render(id, text));
@@ -47,10 +49,10 @@ if (mode === 'sample') {
   assert.equal(outputs.length, ids.length);
   assert.ok(payload.length > 0);
   assert.ok(bytes > 0);
-  console.log(JSON.stringify({ heap, buffers, combined: heap + buffers, middle: median(times), times, bytes }));
+  console.log(JSON.stringify({ heap, buffers, combined: heap + buffers, [position]: median(times), times, bytes }));
 } else {
   const manifest = JSON.parse(readFileSync('../dev12/manifest.json'));
-  const data = mode ? JSON.parse(readFileSync(mode)) : {};
+  const data = mode ? JSON.parse(readFileSync(mode === '-' ? 0 : mode)) : {};
   const cases = [];
   for (const id of ids) {
     const [url, rev, path, , hash] = manifest[id];
@@ -64,22 +66,22 @@ if (mode === 'sample') {
     assert.equal(createHash('sha256').update(data[id]).digest('hex'), hash, id);
     cases.push([id, data[id]]);
   }
-  const samples = { Hayasa: [], Published: [], 'Speed Highlight': [], 'Sugar High': [] };
-  const engines = Object.keys(samples);
+  const engines = [...Object.keys(packages), 'Published'];
+  const samples = Object.fromEntries(engines.map(engine => [engine, []]));
   for (let i = 0; i < 7; i++) {
     const index = i % engines.length;
     const order = [...engines.slice(index), ...engines.slice(0, index)];
     for (const engine of i % 2 ? order.reverse() : order) {
-      const sample = execFileSync(process.execPath, ['--expose-gc', runner, 'sample', engine], {
+      const sample = execFileSync(process.execPath, ['--expose-gc', runner, 'sample', engine, ...(position === 'start' ? ['--start'] : [])], {
         env: { ...process.env, HAYASA_SITE: '1', NODE_ENV: 'production', NODE_DISABLE_COMPILE_CACHE: '1' },
-        input: JSON.stringify(cases), encoding: 'utf8', timeout: 30000,
+        input: JSON.stringify(cases), encoding: 'utf8', timeout: 180000,
       });
       samples[engine].push(JSON.parse(sample));
     }
   }
   const medians = {};
   for (const [engine, rows] of Object.entries(samples)) {
-    medians[engine] = Object.fromEntries(['middle', 'heap', 'buffers', 'combined'].map(key =>
+    medians[engine] = Object.fromEntries([position, 'heap', 'buffers', 'combined'].map(key =>
       [key, median(rows.map(row => row[key]))]));
   }
   console.log(JSON.stringify({ node: process.version, fingerprint: fingerprint(), medians, samples }, null, 2));

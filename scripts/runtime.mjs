@@ -11,7 +11,7 @@ await cp('lib', 'dist/runtime', { recursive: true });
 // Keep pure annotations on the word sets so single-language consumers
 // can tree-shake unrelated rules.
 const minified = new Set([
-  'rows.js', 'literals.js', 'node-render.js', 'script-regions.js', 'guard.js', 'session.js',
+  'html.js', 'rows.js', 'literals.js', 'node-render.js', 'script-regions.js', 'guard.js', 'session.js',
   'parts.js', 'python-strings.js', 'token-edits.js', 'stream.js', 'pierre.js', 'worker-request.js', 'incremental.js',
   'packet.js', 'decode.js', 'stream-worker.js', 'render-rows.js', 'limits.js',
   'direct.js', 'direct-script.js', 'worker.js', 'render.js', 'code-highlight-tokenizer.js',

@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      refresh_benchmarks:
+        description: Record fresh release measurements on this runner and upload them for review
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       upload_release:
@@ -49,7 +54,25 @@ jobs:
           cache: false
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm audit --audit-level moderate
-      - run: pnpm run build
+      - name: Record release benchmarks on an isolated runner
+        if: inputs.refresh_benchmarks
+        run: pnpm benchmark:release
+      - name: Save the comparison and generated README for review
+        if: inputs.refresh_benchmarks
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: benchmarks-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            README.md
+            benchmarks/compare/package.json
+            benchmarks/compare/package-lock.json
+            benchmarks/compare/site.json
+            benchmarks/compare/start.json
+            benchmarks/compare/middle.json
+      - if: ${{ !inputs.refresh_benchmarks }}
+        run: pnpm run build
       - run: pnpm run coverage
       - run: node scripts/demo.mjs
       - run: npm ci --prefix benchmarks/compare --ignore-scripts --no-audit --no-fund

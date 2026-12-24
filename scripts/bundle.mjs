@@ -151,7 +151,6 @@ await writeFile('dist/paint-rules.js', unpack.toString() + '\nconst fields=' + J
 
 // Fold private passes into their owner while keeping shared modules external.
 const groups = {
-  html: [],
   'dialect-names': [],
   bindings: [],
   'document-syntax': [],
@@ -202,6 +201,21 @@ await copyFile('src/node-render.js', 'dist/node-render.js');
 const source = specializeWords(await readFile('lib/presets/javascript-runtime.js', 'utf8'));
 // The fixed scanner and its nested type-argument scans always have a sink.
 const fixed = source.replace('const customizable = true', '')
+  // Keep only TS additions in the second set. The fixed scanner never
+  // accepts overridden keywords and resolves the dialect at most once.
+  .replace('...Keywords_Js,', '')
+  .replace(/const tsKeywords = [\s\S]*?\.has\(word\)\n\n/, [
+    'const tsKeywords = () => isTs ??= isLikelyTypeScript(code)',
+    'const hasKeyword = word => Keywords_Js.has(word) || Keywords_Ts.has(word) && tsKeywords()',
+    '',
+  ].join('\n'))
+  .replace('tsKeywords() === Keywords_Ts', 'tsKeywords()')
+  // Avoid compiling Unicode property tables for ASCII identifiers.
+  .replace('/^[0-9A-Z\\p{Lu}]/u.test(str)', '(str.charCodeAt(0) < 128 ? /^[0-9A-Z]/ : /^\\p{Lu}/u).test(str)')
+  // Both predicates only receive a single UTF-16 unit.
+  .replace(/const (Signs|JSXBrackets) = new Set\((.*)\)/g, 'const $1 = $2')
+  .replaceAll('Signs.has(', 'Signs.includes(')
+  .replaceAll('JSXBrackets.has(', 'JSXBrackets.includes(')
   .replace('if (emit) emit(type, current)\n      else tokens.push([type, current])', 'emit(type, current)')
   .replace(/const \{\s*onCommentStart,\s*onCommentEnd,\s*\} = mergedOptions/, '')
   .replaceAll('onCommentStart === isCommentStart_Js', 'true')
@@ -213,6 +227,7 @@ const fixed = source.replace('const customizable = true', '')
 assert.ok(!fixed.includes('const customizable = true'));
 assert.ok(!fixed.includes('else tokens.push([type, current])'));
 assert.ok(!fixed.includes('} = mergedOptions'));
+assert.ok(!fixed.includes('keywordSet') && !fixed.includes('...Keywords_Js') && fixed.includes('&& tsKeywords()'));
 await build({
   define: { customizable: 'false' },
   stdin: { contents: fixed.replace('export function isLikelyTypeScript', 'function isLikelyTypeScript')

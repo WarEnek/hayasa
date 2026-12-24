@@ -50,6 +50,24 @@ assert.deepEqual(data.fingerprint, fingerprint(), 'Renderer, lockfile, corpus or
 assert.equal(data.published.version, versions[root.name]);
 assert.deepEqual(data.versions, { ...versions, [root.name]: root.version });
 assert.match(data.date, /^\d{4}-\d{2}-\d{2}$/);
+if (mode !== 'repeat') {
+  for (const key of ['start', 'middle']) {
+    const report = read(key + '.json');
+    assert.deepEqual(report.fingerprint, data.fingerprint);
+    assert.equal(report.node, data.node);
+    for (const [engine, rows] of Object.entries({ ...data.samples, Published: data.published.samples })) {
+      const samples = report.samples[engine];
+      assert.equal(samples.length, rows.length);
+      samples.forEach((sample, i) => {
+        assert.equal(sample.times.length, 9);
+        assert.deepEqual(sample.times, rows[i][key + 'Times']);
+        assert.equal(sample.times.toSorted((a, b) => a - b)[4], rows[i][key]);
+        assert.equal(sample[key], rows[i][key]);
+      });
+      assert.equal(report.medians[engine][key], samples.map(s => s[key]).sort((a, b) => a - b)[3]);
+    }
+  }
+}
 const { summary, changes } = ranking(data);
 const path = '../../README.md';
 if (mode !== 'repeat') {

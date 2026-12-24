@@ -41,7 +41,7 @@ export function liveExample(language) {
     clearTimeout(debounce);
     seq++;
     debounce = setTimeout(() => {
-      worker ??= new Worker('/worker.js?v=2', { type: 'module' });
+      worker ??= new Worker('/worker.js?v=' + __HAYASA_VERSION__, { type: 'module' });
       worker.onmessage = ({ data }) => {
         if (data.seq !== seq) return;
         clearTimeout(timeout);

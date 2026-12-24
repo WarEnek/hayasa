@@ -124,7 +124,7 @@ function receive({ data }) {
 function prepareWorker() {
   if (!worker) {
     try {
-      worker = new Worker('./worker.js?v=2', { type: 'module' });
+      worker = new Worker('./worker.js?v=' + __HAYASA_VERSION__, { type: 'module' });
     } catch {
       return;
     }
@@ -494,7 +494,7 @@ const section = new IntersectionObserver(
       if (entry.isIntersecting) {
         section.unobserve(entry.target);
         if (entry.target.id === 'benchmarks')
-          import('./charts.js').then((m) => m.init()).catch(() => {});
+          import(new URL('./charts.js?v=' + __HAYASA_VERSION__, import.meta.url).href).then((m) => m.init()).catch(() => {});
         else import('./chat.js').then((m) => m.init());
       }
   },

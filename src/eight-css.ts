@@ -97,8 +97,7 @@ export const cssRows = (code: string, emit: (parts: Part[], restart?: boolean) =
         (unit >= 97 && unit <= 122) ||
         (unit >= 48 && unit <= 57) ||
         (unit === 45 && word.at(-1) !== '-') ||
-        /^[\p{L}_$]/u.test(word) ||
-        /^\p{N}/u.test(first)
+        (unit < 128 ? /[A-Z_$]/.test(first) : /^\p{L}/u.test(word) || /^\p{N}/u.test(first))
       ) {
         if (inSelector && selector.test(word) && (previous !== ':' || words[i - 2] === ':'))
           type = previous === '.' || previous === ':' ? 'typeName' : 'selector';

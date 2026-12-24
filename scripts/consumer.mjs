@@ -168,18 +168,57 @@ for (const [language, revisions] of Object.entries({
     'a{color:red}\r\n/* }\n.é{content:"<&>"}',
     'a{color:red}\r\n', 'a{color:red}\n\n', 'a{color:red}\n𐐀{}',
   ],
-  sql: ['select 1;\nselect \x60a\nb', 'select 1;\nselect \x60a\nb\x60;', 'select 1;\nGO\nselect 2;'],
+  sql: [
+    'SELECT Work, worK, Status, VarChar, TEXT, Recovery FULL, dbo.name FROM MyTable',
+    'select 1;\nselect \x60a\nb', 'select 1;\nselect \x60a\nb\x60;', 'select 1;\nGO\nselect 2;',
+  ],
   json: ['{\n"x": /*\n1\n*/ 2}', '{\n"x": /*\n1\n3}', '{\n"x": "<&>😀"}', '{\n"x": 2}', '{\n', ''],
-  python: ['x = 1\r\ny = f"""{x}\n{x!s}"""', 'x = 1\r\ny = f"""{x}\n{2}"""', 'x = 1\r\ny = 2'],
+  python: [
+    'from functools import reduce\nx = "foo"\n', 'x = RF"{n}"\ny = Fr\'{s}\'\nz = F"{x!r}"',
+    'x = 1\r\ny = f"""{x}\n{x!s}"""', 'x = 1\r\ny = f"""{x}\n{2}"""', 'x = 1\r\ny = 2',
+  ],
   rust: ['let x = 1;\nx.\nname();', 'let x = 1;\nx.\nother();', 'let x = 1;\n/*\nx.\n*/ other();'],
   javascript: ['const s = type;\n', 'const s = type;\ninterface X {}', 'const s = type;\n/*'],
-  typescript: ['let f = <T\n', 'let f = <T\n>(v:T) => v', 'let f = <T\n a="&"/>'],
-  html: ['<style>a{}\n</style>', '<style>a{}\nb{width:2em}</style>', '<style>a{}\n<script>'],
+  typescript: [
+    'type T = { id: string, count: number, value: unknown, obj: object, flag?: boolean };',
+    'let f = <T\n', 'let f = <T\n>(v:T) => v', 'let f = <T\n a="&"/>',
+  ],
+  html: [
+    '<style>a{}\n</style>', '<style>a{}\nb{width:2em}</style>', '<style>a{}\n<script>',
+    '<a>\n<script>\nconst x = 1\n</script>\n<p>&amp;</p>',
+    '<b>\n<script>\nconst x = 1\n</script>\n<p>&amp;</p>',
+    '<b>\n<script>\nconst x = 1\n</script>\n<p>😀</p>',
+    '<script><![CDATA[\nlet x = "<&>";\n]]></script>\n<style>h1 {color:red}</style>',
+    '<script><![CDATA[]]></script>', '<style>\r\r\na{}\n</style>', '<script>let x = 0\r\r\nf(x)</script>',
+  ],
 })) {
   const selected = await import('@warenek/hayasa/languages/' + language);
   for (const content of [...revisions, ...revisions.toReversed()]) {
     for (const theme of ['dark', 'light', 'dark']) {
       assert.equal(renderEight({ language, content, theme }), selected.renderHtml({ content, theme }), language);
+    }
+  }
+}
+
+// A newline in a raw body, comment or attribute cannot restart HTML.
+for (const opener of ['<a>', '<a title="', '<!--', '<title>', '<style>', '<script>', '<a>']) {
+  const content = '<p>&amp;</p>\r\n' + opener + '\n<b>body</b>\n">\n-->\n</title>\n</style>\n</script>\nend';
+  const input = { language: 'html', content, theme: 'dark' };
+  assert.equal(renderEight(input), renderHtml(input), opener);
+}
+
+// Reuse a suffix only when both versions reach it in the same lexical
+// state. Cover offset shifts, CRLF, split ranges and edits spanning rows.
+for (const language of ['css', 'python', 'sql', 'rust', 'json']) {
+  const selected = await import('@warenek/hayasa/languages/' + language);
+  const suffix = 'b{color:red}\r\n"<&>😀"\nnext = 42\n';
+  for (const prefix of ['', 'a{}\n']) {
+    for (const change of ['x{}\n', 'yz{}\r\n', '{}\n', '/*\n', '\x22\x22\x22\n', 'x.\n', '\x60x\n',
+      'x{y:calc(1}\n', 'foo{}\nbar{}\n', 'x{}', '', 'x{}\n']) {
+      const content = prefix + change + suffix;
+      for (const theme of ['light', 'dark']) {
+        assert.equal(renderEight({ language, content, theme }), selected.renderHtml({ content, theme }), language);
+      }
     }
   }
 }

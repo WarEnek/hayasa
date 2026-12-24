@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { packages, ids } from './engines.mjs';
 
-const metrics = ['cold', 'first', 'warm', 'edited', 'retained'];
-const headers = ['First JS (ms)', 'First 8 (ms)', 'Warm 8 (ms)', 'Edited 8 (ms)', 'Heap (MiB)'];
+const metrics = ['cold', 'first', 'warm', 'start', 'middle', 'edited', 'retained'];
+const headers = ['First JS (ms)', 'First 8 (ms)', 'Warm 8 (ms)', 'Start (ms)', 'Middle (ms)', 'End (ms)', 'Heap (MiB)'];
 
 export function medians(samples) {
   assert.equal(samples.length, 7, 'Expected seven fresh processes');
@@ -27,7 +27,7 @@ export function ranking(data) {
   const published = medians(data.published.samples);
   const table = [
     '| Renderer | Version | ' + headers.join(' | ') + ' |',
-    '| :-- | :-- | --: | --: | --: | --: | --: |',
+    '| :-- | :-- |' + ' --: |'.repeat(metrics.length),
     ...rows.map(r => {
       const cells = r.values.map((v, i) => {
         const best = rows.every(other => other.values[i] >= v);
@@ -57,11 +57,11 @@ export function renderReadme(source, data) {
   const block = /<!-- release-benchmark -->[\s\S]*?<!-- end-release-benchmark -->/g;
   assert.equal(source.match(block)?.length, 1, 'Missing or duplicate release benchmark section');
   const { table } = ranking(data);
-  const intro = 'Measured the local Hayasa build on ' + data.date + ' in Node.js ' + data.node +
-    ' on ' + data.platform + ' ' + data.arch + '. Medians of seven fresh processes per renderer. Lower is better.';
+  const intro = 'Measured Hayasa ' + data.versions[packages.Hayasa] + ' on ' + data.date + ' in Node.js ' + data.node +
+    ' on ' + data.platform + ' ' + data.arch + '. Medians of seven fresh processes per renderer and workload. Lower is better.';
   return source.replace(block, [
     '<!-- release-benchmark -->', intro, '', table, '',
-    'First JS and First 8 include startup. Warm 8 repeats identical files. Hayasa can reuse paint ranges across themes via WeakRef. Edited 8 appends a space to each file per pass, favoring prefix reuse. Heap measures retained JS heap after GC, excluding external buffers.',
+    'First JS and First 8 include startup. Warm 8 repeats unchanged files. Start and Middle replace one character in each file. End appends a space. Hayasa can reuse paint ranges via WeakRef. Heap excludes external buffers and is measured after GC.',
     '', '[Release comparison and raw samples](https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare)',
     '<!-- end-release-benchmark -->',
   ].join('\n'));

@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.15
+
+- Reuse unchanged ranges on both sides of safe edits in CSS, HTML, JSON, Python, Rust and SQL.
+- Reduce first-pass work and speed up repeated HTML rendering in the eight-language entry.
+- Compare edits at the start, middle and end of eight real files in every release.
+
 ## 0.3.14
 
 - Repaint unchanged files from compact ranges in the eight-language HTML renderer.

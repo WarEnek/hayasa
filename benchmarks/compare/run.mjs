@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { fingerprint } from './release-data.mjs';
 import { ids, load, packages } from './engines.mjs';
@@ -83,6 +83,26 @@ else {
       if (name === 'Published') results.published.samples.push(row);
       else if (name === 'Previous') results.previous.samples.push(row);
       else (results.samples[name] ??= []).push(row);
+    }
+  }
+  if (release) {
+    // Keep edit workloads independent so neither changes the startup, heap
+    // or append measurements. Preserve the individual timings for review.
+    for (const position of ['start', 'middle']) {
+      console.log('Measuring edits at the ' + position + ' of each file');
+      const report = JSON.parse(execFileSync(process.execPath,
+        ['middle.mjs', '-', ...(position === 'start' ? ['--start'] : [])],
+        { input: JSON.stringify(data), encoding: 'utf8' }));
+      assert.deepEqual(report.fingerprint, results.fingerprint);
+      for (const [name, samples] of Object.entries(report.samples)) {
+        const rows = name === 'Published' ? results.published.samples : results.samples[name];
+        assert.equal(samples.length, rows.length);
+        samples.forEach((sample, i) => {
+          rows[i][position] = sample[position];
+          rows[i][position + 'Times'] = sample.times;
+        });
+      }
+      if (mode === 'site') writeFileSync(position + '.json', JSON.stringify(report, null, 2) + '\n');
     }
   }
   if (results.previous) {

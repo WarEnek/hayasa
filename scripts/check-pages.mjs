@@ -54,10 +54,19 @@ const { version } = JSON.parse(await readFile('package.json', 'utf8'));
 assert.equal(raw.versions['@warenek/hayasa'], version);
 assert.equal(charts[0].version, version);
 assert.equal(Object.keys(raw.samples).length, 13);
+const index = await read('index.html');
+assert((await read('app.js')).includes('charts.js?v=' + version));
+assert((await read('charts.js')).includes('charts.json?v=' + version));
 for (const row of charts) {
   assert(files.has(row.file), row.file);
-  for (const k of ['cold', 'warm', 'edited', 'memory', 'gzip'])
-    assert(Number.isFinite(row[k]), row.name + ' ' + k);
+  for (const k of ['cold', 'first', 'warm', 'start', 'middle', 'edited', 'memory', 'gzip']) {
+    assert(index.includes('data-metric="' + k + '"'), k);
+    assert(Number.isFinite(row[k]) && row[k] > 0, row.name + ' ' + k);
+    if (k === 'gzip') continue;
+    const key = k === 'memory' ? 'retained' : k;
+    const values = raw.samples[row.name].map(sample => sample[key]).sort((a, b) => a - b);
+    assert.equal(row[k], values[3] / (k === 'memory' ? 1048576 : 1), row.name + ' ' + k);
+  }
 }
 console.log(
   'Validated',

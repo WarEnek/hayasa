@@ -116,7 +116,10 @@ await Promise.all([
     target: 'es2022',
     bundle: true,
     minify: true,
-    external: ['./catalog.js?v=2', './manrope.woff2', './charts.js', './chat.js'],
+    // Keep the lazy chart, its data and the editor worker on the same
+    // release as the HTML even when a browser caches the old paths.
+    define: { __HAYASA_VERSION__: JSON.stringify(version) },
+    external: ['./catalog.js?v=2', './manrope.woff2', './chat.js'],
   }),
 ]);
 const hash = async (name) => createHash('sha256').update(await read(join(dir, name))).digest('hex').slice(0, 10);

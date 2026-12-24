@@ -1,6 +1,9 @@
 const $ = (s) => document.querySelector(s);
 const metrics = {
   cold: ['ms', 'Import through first JavaScript block in Node.js.'],
+  first: ['ms', 'Import through the first render of all eight files in Node.js.'],
+  start: ['ms', 'Replace the first character of each of eight files in Node.js.'],
+  middle: ['ms', 'Replace one character at the midpoint of each of eight files in Node.js.'],
   warm: ['ms', 'Eight unchanged files after four warmups in Node.js. Hayasa can reuse paint ranges.'],
   edited: ['ms', 'Eight files in Node.js with one more trailing space per file on each pass.'],
   memory: ['MiB', 'Retained JavaScript heap after garbage collection.'],
@@ -26,7 +29,7 @@ function run(file) {
   });
 }
 export async function init() {
-  const rows = await (await fetch('/charts.json')).json();
+  const rows = await (await fetch('/charts.json?v=' + __HAYASA_VERSION__)).json();
   const metricsButtons = document.querySelectorAll('[data-metric]');
   const visible = () => rows.filter((row) => row.input.checked);
   let key = 'cold';

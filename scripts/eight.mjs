@@ -17,84 +17,103 @@ const languages = single ? ['javascript'] : ['javascript', 'typescript', 'python
 // Save merged paint ranges, never token objects or rendered HTML. Both
 // themes use the same boundary IDs (checked below). Reuse one weak slot
 // per scanner so synchronous edits cannot pin a chain of old revisions.
-function repaint(code, tags, plan, n) {
-  let html = '<pre><code>', start = 0;
-  for (let i = 0; i < n; i++) {
-    const word = plan[i], end = word >>> 6;
-    if (word & 32) html += '\n';
-    else {
+function repaint(code, tags, plan, start = 0) {
+  // The second half of the palette closes the previous span as well.
+  let html = '', open = 0;
+  for (let i = 0; i < plan.length; i++) {
+    // Divide before truncating. Uncached rows can start beyond 2^26 units.
+    const word = plan[i], end = (word / 64) >>> 0;
+    if (word & 32) {
+      html += open ? '</span>\n' : '\n';
+      open = 0;
+    } else {
       const text = code.slice(start, end);
-      html += tags[word & 15] + (word & 16 ? escapeText(text) : text) + '</span>';
+      html += tags[open + (word & 15)] + (word & 16 ? escapeText(text) : text);
+      open = tags.length / 2;
     }
     start = end;
   }
-  return html;
+  return open ? html + '</span>' : html;
 }
 function reusable(scan) {
   let ref;
   return (code, theme) => {
     const tags = theme === 'dark' ? dark : light;
-    const escape = /[&<>]/.test(code);
-    let html = '<pre><code>', start = 0;
-    let state, plan, n = 0;
-    if (code.length <= 32768 && typeof WeakRef !== 'undefined') {
+    let state, old, n = 0, tail, start = 0, stop = code.length;
+    if (stop <= 32768 && typeof WeakRef !== 'undefined') {
       state = ref?.deref();
       if (!state) ref = new WeakRef(state = {});
-      const same = state.code === code;
-      const old = state.lines;
+      old = state.lines;
       if (old) {
-        n = old.length;
-        if (!same) {
-          let common = 0;
-          while (common < code.length && code[common] === state.code[common]) common++;
-          // Never splice two independent lexical states. Repaint through the
-          // last restartable break and rescan the whole remaining suffix.
-          while (n && ((old[n - 1] & 63) !== 33 || (old[n - 1] >>> 6) > common)) n--;
+        if (state.code === code) return repaint(code, tags, old);
+        let common = code.startsWith(state.code) ? state.code.length : 0;
+        while (code[common] === state.code[common]) common++;
+        // Nearest safe breaks on either side of the first change.
+        for (n = old.length; n; n--) {
+          const word = old[n - 1];
+          if ((word & 63) !== 33) continue;
+          if ((word >>> 6) <= common) {
+            start = word >>> 6;
+            break;
+          }
+          tail = n;
         }
-        html = repaint(code, tags.html, old, n);
-        if (same) return html + '</code></pre>';
-        if (n) start = old[n - 1] >>> 6;
+        if (tail) {
+          const suffix = state.code.slice(old[tail - 1] >>> 6);
+          if (suffix.length < stop - common && code.endsWith(suffix)) stop -= suffix.length;
+        }
       }
-      plan = new Uint32Array(code.length);
-      if (n) plan.set(old.subarray(0, n));
     }
-    // Six low bits: palette ID, escape flag, or a line break with a
-    // scanner-confirmed restart bit. Offsets always refer to the full input.
-    let first = true, restart = false;
-    scan(code.slice(start), (parts, safe) => {
-      if (!first) {
-        html += '\n';
-        start += code[start] === '\r' ? 2 : 1;
-        if (plan) plan[n++] = start * 64 + (restart ? 33 : 32);
-      }
-      first = false;
-      restart = safe;
-      let previous = -1, flags;
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i], value = part.value;
-        if (!value) continue;
-        const tag = tags.index[paintKey(part)];
-        if (tag !== previous) {
-          if (previous >= 0) html += '</span>';
-          html += tags.html[tag];
-          flags = previous = tag;
-          n++;
+    // Store end offsets with four color bits and escape or line break flags.
+    const plan = state ? new Uint32Array(code.length) : [];
+    if (n) plan.set(old.subarray(0, n));
+    const escape = /[&<>]/;
+    const special = escape.test(code);
+    let html = '';
+    function fill(end) {
+      let offset = start, count = n, first = true, restart;
+      scan(code.slice(start, end), (parts, safe) => {
+        const from = offset;
+        if (!first) {
+          offset += code[offset] === '\r' ? 2 : 1;
+          plan[count++] = offset * 64 + (restart ? 33 : 32);
         }
-        const text = escape ? escapeText(value) : value;
-        html += text;
-        if (plan) {
-          if (text !== value) flags |= 16;
-          start += value.length;
-          plan[n - 1] = start * 64 + flags;
+        first = false;
+        restart = safe;
+        let previous = -1, flags;
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i], value = part.value;
+          if (!value) continue;
+          const tag = indices[paintKey(part)];
+          if (tag !== previous) {
+            flags = previous = tag;
+            count++;
+          }
+          if (special && escape.test(value)) flags |= 16;
+          offset += value.length;
+          plan[count - 1] = offset * 64 + flags;
         }
-      }
-      if (previous >= 0) html += '</span>';
-    });
-    if (plan) {
-      state.lines = plan.slice(0, n);
-      state.code = code;
+        // Without a cache, stream one row at a time even on large files.
+        if (!state) {
+          html += repaint(code, tags, plan, from);
+          plan.length = count = 0;
+        }
+      });
+      return count;
     }
-    return html + '</code></pre>';
+    let count = fill(stop);
+    if (stop < code.length) {
+      // An edit can open a string or change a selector. Only splice if the
+      // new scanner also reached a neutral state at this exact newline.
+      if ((plan[count - 1] & 63) === 33) {
+        const shift = (code.length - state.code.length) * 64;
+        while (tail < old.length) plan[count++] = old[tail++] + shift;
+      } else count = fill(code.length);
+    }
+    if (!state) return html;
+    state.code = code;
+    state.lines = plan.slice(0, count);
+    return repaint(code, tags, state.lines);
   };
 }
 
@@ -102,7 +121,7 @@ const entry = [
   "import { javascriptRows, typescriptRows } from './dist/direct-script.js';",
   single ? '' : "import { pythonRows, cssRows, htmlRows, rustRows, jsonRows, sqlRows } from './dist/direct.js';",
   "import { renderRows, escapeText } from './dist/render-rows.js';",
-  single ? '' : "import { dark, light } from './dist/html-tags.js';",
+  single ? '' : "import { dark, light, indices } from './dist/html-tags.js';",
   single ? '' : "import { paintKey } from './dist/rows.js';",
   single ? '' : repaint.toString(),
   single ? '' : reusable.toString(),
@@ -110,7 +129,7 @@ const entry = [
   single ? 'export function renderHtml({ content, theme }) { return renderRows(content, theme, javascriptRows); }' :
   'export ' + function renderHtml({ language, content, theme }) {
     const render = rows[language];
-    return render ? render(content, theme) : '<pre><code>' + escapeText(content.replaceAll('\r\n', '\n')) + '</code></pre>';
+    return '<pre><code>' + (render ? render(content, theme) : escapeText(content.replaceAll('\r\n', '\n'))) + '</code></pre>';
   }.toString(),
 ].join('\n');
 
@@ -194,25 +213,53 @@ function specialize(name, source) {
     case 'direct-script.js':
       // Rendering no rows and rendering one empty row produce identical HTML.
       return source.replace(/if \(!code\)\s*return emit\(checkedRow\(''\)\);/g, '');
+    case 'html.js': {
+      // Only normal text can restart. Raw bodies (including title),
+      // attributes and comments all belong to the enclosing construct.
+      // Store restart flags separately so that rows are always plain arrays.
+      const html = source
+        .replace("render(language, (wrapper?.[2] ?? body).split('\\n'))", "render(language, wrapper?.[2] ?? body)")
+        .replace('htmlLines(source, render)', 'htmlLines(source, render, breaks)')
+        .replaceAll('appender(rows)', 'appender(rows, breaks)')
+        .replace('const append = (type, value) =>', 'const append = (type, value, safe) =>')
+        .replace(/function appendText[\s\S]*?\n\}/, body =>
+          body.replace(/append\('jsxliterals', (.*)\);/g, "append('jsxliterals', $1, true);"))
+        .replace('rows.push([])', 'breaks[rows.length - 1] = safe; rows.push([])');
+      assert.equal(html.match(/, true\);/g)?.length, 3);
+      assert.ok(html.includes('value, safe)') && html.includes('] = safe'));
+      assert.ok(html.includes('render, breaks)') && html.includes('render(language, wrapper'));
+      return html;
+    }
     case 'html-tags.js':
       return palette('light', light) + palette('dark', dark);
     case 'render-rows.js':
-      return source.replaceAll('if (plan)', 'if (false)')
-        .replace('if (!visit)', single ? 'if (false)' : 'if (!visit)');
+      // Cached ranges already carry an escape bit. Escape the complete
+      // range in one pass per delimiter, including for unknown languages.
+      if (!single) return source.replace(/if \(text.length === 1\) \{[^}]+\}/, '').replace('special.test(text) ?', 'true ?');
+      return source
+        .replaceAll('if (plan)', 'if (false)')
+        .replace('if (!visit)', 'if (false)');
     // This entry returns only HTML. Final keyword colors can replace the
     // operator/space roles directly, keeping a single shape for hot tokens.
     case 'rows.js':
-      return source.replace('{ type, value, paint }', '{ type, value }').replace(/if \(paint\)\s*\{\s*return paint;\s*\}/, '');
+      return source
+        .replace(/if \(parts.length === 1\)\s*return parts\[0\].value === text;/, '')
+        .replace('value.length === 1 ? text.charCodeAt(offset) !== value.charCodeAt(0) : !text.startsWith(value, offset)', '!text.startsWith(value, offset)')
+        .replace('{ type, value, paint }', '{ type, value }').replace(/if \(paint\)\s*\{\s*return paint;\s*\}/, '');
     case 'python-strings.js':
-      return checkpoints(source.replace('p.paint ?? p.type', 'p.type'), 1);
+      // Only install the interpolation callback if an f, fr or rf prefix
+      // can actually precede a quote (rf also ends with f).
+      return checkpoints(source.replace('p.paint ?? p.type', 'p.type')
+        .replace("code.includes('f') || code.includes('F')", "/fr?[\"']/i.test(code)"), 1);
     case 'parts.js':
       // All scanners bundled here allocate a fresh array per line.
-      return source.replaceAll('isOwned(tokens) ? tokens : tokens.slice()', 'tokens')
+      return fixedWords(source).replaceAll('isOwned(tokens) ? tokens : tokens.slice()', 'tokens')
         // Keep expensive Unicode predicates off the ASCII startup path.
         .replace(/const (identifier|typeIdentifier|lowercase) = (\/.*?\/u);/g, (_, key, pattern) => {
           const ascii = pattern.replaceAll('\\p{L}', 'a-zA-Z').replace('\\p{Lu}', '[A-Z]').replace('\\p{Ll}', '[a-z]').slice(0, -1);
           return 'const ' + key + ' = {test: word => (/[^\\x00-\\x7f]/.test(word) ? ' + pattern + ' : ' + ascii + ').test(word)};';
         })
+        .replaceAll('macroOpeners.has(', 'openGroups.has(')
         .replaceAll(".paint = 'keyword'", ".type = 'keyword'")
         .replace(/id === '(swift|ruby|erlang|glsl|just|tsx|json5|sass|stylus|less)'/g, 'false')
         .replaceAll("id !== 'less'", 'true')
@@ -278,6 +325,30 @@ function specialize(name, source) {
   }
 }
 
+// Compile flat alternations into the same word sets as the grammar.
+// Only exact ASCII matches are eligible. In particular, Unicode lowercasing
+// would otherwise make a Kelvin sign match the K in WORK.
+function fixedWords(source) {
+  if (single) return source;
+  const lists = /const (sqlReserved|sqlTypeName|tsPrimitive|memberPrimitive) = \/\^\(\?:([a-z|]+)\)\$\/(i?);/g;
+  assert.equal(source.match(lists)?.length, 4);
+  const specialized = source.replace(lists, (_, key, words, flag) => {
+    assert.equal(flag, key.startsWith('sql') ? 'i' : '');
+    return "const " + key + " = wordSet('" + words.replaceAll('|', ' ') + "');";
+  })
+    .replace(/(tsPrimitive|memberPrimitive)\.test\(/g, '$1.has(')
+    .replace(/function sqlIdentifiers[\s\S]*?\n\}/, body => body
+      .replace("if (value.length === 3 && parts[i + 1]?.value === '.' && value.toLowerCase() === 'dbo')", [
+        "const name = /^[a-z]+$/i.test(value) ? value.toLowerCase() : '';",
+        "if (parts[i + 1]?.value === '.' && name === 'dbo')",
+      ].join('\n'))
+      .replace("value.length === 4 && value.toLowerCase() === 'full'", "name === 'full'")
+      .replace(/(sqlReserved|sqlTypeName)\.test\(value\)/g, '$1.has(name)'));
+  assert.ok(specialized.includes('sqlReserved.has(name)') && specialized.includes("name === 'dbo'"));
+  assert.doesNotMatch(specialized, /(?:sqlReserved|sqlTypeName|tsPrimitive|memberPrimitive)\.test\(/);
+  return specialized;
+}
+
 // Forward only the fixed scanner's second argument. Lines split inside a
 // literal or comment have no restart marker. No public callback changes.
 function checkpoints(source, count) {
@@ -292,21 +363,24 @@ function checkpoints(source, count) {
 // Both standalone CSS and style elements must use the same scanner.
 function specializeDirect(source) {
   const code = source
+    .replace('const lines = htmlLines(source, embeddedRows)', 'const breaks = [], lines = htmlLines(source, embeddedRows, breaks)')
+    .replace('emit(checkedRow(source[i], lines[i]))', 'emit(checkedRow(source[i], lines[i]), breaks[i])')
     .replace(/const css = \{[^}]+\};/, '')
     .replace(/export const cssRows = [\s\S]*?\n};/, "import { cssRows } from './eight-css.js'; export { cssRows };")
-    .replace("const parsed = id === 'css' ? parse(code, css) : parseScript(code, {});", [
-      "if (id === 'css') {",
+    .replace(/function embeddedRows\(id, source\) \{[\s\S]*?\n\}/, [
+      "import { javascriptRows } from './direct-script.js';",
+      'function embeddedRows(id, source) {',
       '  const rows = [];',
-      '  cssRows(code, parts => rows.push(checkedRow(source[rows.length], parts)));',
+      "  const scan = id === 'css' ? cssRows : javascriptRows;",
+      // Only a residual CR can make the embedded scanner and HTML disagree
+      // on line boundaries. Keep the outer source in that case.
+      "  const original = source.includes('\\r') && source.split('\\n');",
+      '  scan(source, parts => rows.push(original ? checkedRow(original[rows.length], parts) : parts));',
       '  return rows;',
       '}',
-      'const lines = [];',
-      'parseScript(code, {}, line => lines.push(line));',
-      'const parsed = { lines };',
-    ].join('\n'))
-    .replace(/if \(id === 'css'\)\s*return styleLine\(tokens, text\);/, '');
-  assert.ok(code.includes("from './eight-css.js'") && !/cssGrammar\.|parse\(code, css\)|styleLine\(tokens/.test(code));
-  assert.ok(code.includes('parseScript(code, {}, line => lines.push(line))'));
+    ].join('\n'));
+  assert.ok(code.includes('breaks[i]') && code.includes('embeddedRows, breaks)'));
+  assert.ok(code.includes("from './eight-css.js'") && !/cssGrammar\.|parseScript\(code|styleLine\(tokens/.test(code));
   return code;
 }
 
@@ -319,6 +393,11 @@ function palette(name, tags) {
     assert.ok(match);
     return match[1];
   });
+  if (!single) {
+    const shared = name === 'dark' ? '' : 'export const indices=' + JSON.stringify(index) + ';';
+    const make = name === 'dark' ? '' : "function tags(colors) { const open = colors.split(' ').map(c=>'<span style=\"color:#'+c+'\">'); return open.concat(open.map(tag=>'</span>'+tag)); }";
+    return shared + make + 'export const ' + name + '=tags("' + colors.join(' ') + '");';
+  }
   return 'export const ' + name + '={index:' + JSON.stringify(index) +
     ',html:"' + colors.join(' ') + '".split(" ").map(c=>\'<span style="color:#\'+c+\'">\')};';
 }

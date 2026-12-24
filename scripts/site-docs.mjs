@@ -13,7 +13,7 @@ export async function siteDocs({ version, measurements, rows, content }) {
   const aliases = languages.flatMap((language) => language.aliases);
   const summary = `Hayasa is a JavaScript library for syntax highlighting in ${languages.length} languages with zero runtime dependencies.`;
   const usage = 'Use renderHtml to turn source code into escaped HTML with inline colors. For untrusted input, run the highlighter in a worker.';
-  const method = `Hayasa ${measurements.versions['@warenek/hayasa']} and other highlighters on ${measurements.date}. Medians of seven fresh Node.js ${measurements.node} processes.`;
+  const method = `Hayasa ${measurements.versions['@warenek/hayasa']} and other highlighters on ${measurements.date}. Medians of seven fresh Node.js ${measurements.node} processes per workload.`;
   const api = readme
     .replace(/## Performance[\s\S]*?(?=Tests cover)/, '## Performance\n\n' + method + ' [All 13 configurations and methodology](' + base + 'comparisons.md)\n\n')
     .replace(/^[^]*?(?=^# Hayasa\b)/m, '')
