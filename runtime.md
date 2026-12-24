@@ -6,7 +6,9 @@ When Node resolves the `module-sync` condition, the HTML entry loads the general
 
 ## Repainting with the eight-language renderer
 
-The eight-language entry keeps one weak reference per language for inputs up to 32,768 UTF-16 code units. The first call streams tokens directly. A second call with exactly the same text records the parsed rows. Later calls can repaint them in either theme. Every call builds and escapes its own HTML. Changing an eligible input replaces the previous entry, even for a single character edit. Larger inputs bypass reuse.
+The eight-language entry keeps one weak reference per language for inputs up to 32,768 UTF-16 code units. It records merged paint ranges while streaming the first result. Each range or line break uses one 32-bit word, at most 128 KiB of array storage per language. Repeated calls can repaint the ranges in either theme. Every call builds and escapes its own HTML. Larger inputs bypass reuse.
+
+After an edit, CSS, JSON, Python, Rust and SQL can repaint the unchanged prefix through the last safe line break and scan the remaining text. The scanner skips breaks inside multiline tokens and keeps track of lookahead. JavaScript, TypeScript and HTML rescan changed text because later input can change earlier decisions. Each new eligible revision replaces the previous one.
 
 The weakly referenced object includes the source text and may survive until garbage collection. Collection can also remove it between calls, so a hit is never guaranteed. Environments without `WeakRef` always scan the input. Use an isolated worker if the lifetime of source text matters.
 
