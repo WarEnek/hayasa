@@ -1,11 +1,11 @@
 const $ = (s) => document.querySelector(s);
 const metrics = {
   cold: ['ms', 'Import through first JavaScript block in Node.js.'],
-  warm: ['ms', 'Eight unchanged files after four warmups in Node.js. Hayasa can reuse parsed rows.'],
+  warm: ['ms', 'Eight unchanged files after four warmups in Node.js. Hayasa can reuse paint ranges.'],
   edited: ['ms', 'Eight files in Node.js with one more trailing space per file on each pass.'],
   memory: ['MiB', 'Retained JavaScript heap after garbage collection.'],
   gzip: ['kB', 'Minified browser adapters with eight languages, gzip. External CSS excluded.'],
-  local: ['ms', 'This browser only. Median of seven batches of five warm passes over eight unchanged examples. Hayasa can reuse parsed rows.'],
+  local: ['ms', 'This browser only. Median of seven batches of five warm passes over eight unchanged examples. Hayasa can reuse paint ranges.'],
 };
 function run(file) {
   return new Promise((resolve, reject) => {

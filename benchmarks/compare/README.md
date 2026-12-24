@@ -6,9 +6,15 @@
 
 Run `pnpm benchmark:release` at the repository root after changing the version. This resolves the latest npm tags for all comparison dependencies, pins them separately from Hayasa and runs the local eight-language renderer against 12 other configurations. The published npm version runs as a control in the same rotation. Each version is ranked against the same 12 opponents. The control is excluded from the public table. A local build may share the npm version while its bytes differ. The snapshot identifies the exact candidate module by SHA-256.
 
-Warm 8 repeats identical sources after four warmups. Hayasa's /eight entry keeps a weak reference to one parsed document per language up to 32,768 UTF-16 units. The second call with identical text records rows for subsequent calls across themes. Collection can evict them between jobs. HTML is rebuilt and escaped on every pass. Edited 8 measures changed input after the heap measurement. Each of four warmups and nine timed passes adds one more trailing space to every file. Both timings use the median of seven process medians.
+Warm 8 repeats identical sources after four warmups. Hayasa's /eight entry weakly holds the last source and merged paint ranges per language up to 32,768 UTF-16 units. Collection can evict them between jobs. HTML is rebuilt and escaped on every pass. Edited 8 measures changed input after the heap measurement. Each of four warmups and nine timed passes adds one more trailing space to every file. This favors prefix reuse in CSS, JSON, Python, Rust and SQL; edits near the beginning can cost more. Both timings use the median of seven process medians.
+
+Heap is the increase in V8 heapUsed after GC, not peak memory. It excludes external allocations, including the backing buffers for Hayasa's Uint32Array ranges. The retained buffer payload is four bytes per merged span or line break, never more than four bytes per UTF-16 code unit.
+
+For a separate check, run `node middle.mjs` from this directory after installing the comparison dependencies and building Hayasa. It compares the candidate, the npm control, Speed Highlight and Sugar High on the same hash-checked sources. Each revision replaces a UTF-16 unit at the midpoint of each file. Timings are in ms; memory is reported in bytes, including a separate sum of heapUsed and arrayBuffers. These samples do not affect the release ranking. Pass an optional corpus JSON path for offline use.
 
 Review the generated README, site.json and lockfile. A clean build plus `pnpm benchmark:check` validates those files offline. Release staging also checks npm tags, reruns in a separate read-only job against the packaged module, and archives independent results. A worse rank or at least 5% higher median cost raises a warning. A single crossover between close medians can be noise. The six browser bundles are measured separately during Pages generation.
+
+[Supplemental samples](middle.json) · [Runner](middle.mjs). The npm control and local build can share the same version number. Compare the renderer fingerprints, not just the labels.
 
 ## Historical 0.2.2 comparison
 

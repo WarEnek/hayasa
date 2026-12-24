@@ -61,7 +61,7 @@ export function renderReadme(source, data) {
     ' on ' + data.platform + ' ' + data.arch + '. Medians of seven fresh processes per renderer. Lower is better.';
   return source.replace(block, [
     '<!-- release-benchmark -->', intro, '', table, '',
-    'First JS and First 8 include startup. Warm 8 repeats identical files. Hayasa can reuse parsed rows across themes via WeakRef. Edited 8 changes each file on every pass. Heap measures retained JS memory after GC.',
+    'First JS and First 8 include startup. Warm 8 repeats identical files. Hayasa can reuse paint ranges across themes via WeakRef. Edited 8 appends a space to each file per pass, favoring prefix reuse. Heap measures retained JS heap after GC, excluding external buffers.',
     '', '[Release comparison and raw samples](https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare)',
     '<!-- end-release-benchmark -->',
   ].join('\n'));

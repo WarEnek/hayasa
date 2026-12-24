@@ -14,40 +14,111 @@ import { keywords } from '../lib/lang/sql.js';
 // lexer, the per-language imports and the full catalog keep their normal APIs.
 const single = process.argv.includes('--javascript');
 const languages = single ? ['javascript'] : ['javascript', 'typescript', 'python', 'sql', 'html', 'css', 'rust', 'json'];
-// The eight-language renderer can repaint the last parsed document in
-// either theme. Only hold a weak reference and never store rendered HTML.
-// Reuse the slot on edits so synchronous bursts don't pin every revision.
+// Save merged paint ranges, never token objects or rendered HTML. Both
+// themes use the same boundary IDs (checked below). Reuse one weak slot
+// per scanner so synchronous edits cannot pin a chain of old revisions.
+function repaint(code, tags, plan, n) {
+  let html = '<pre><code>', start = 0;
+  for (let i = 0; i < n; i++) {
+    const word = plan[i], end = word >>> 6;
+    if (word & 32) html += '\n';
+    else {
+      const text = code.slice(start, end);
+      html += tags[word & 15] + (word & 16 ? escapeText(text) : text) + '</span>';
+    }
+    start = end;
+  }
+  return html;
+}
 function reusable(scan) {
   let ref;
-  return (code, emit) => {
-    if (code.length > 32768 || typeof WeakRef === 'undefined') return scan(code, emit);
-    let state = ref?.deref();
-    if (!state) ref = new WeakRef(state = {});
-    if (state.code !== code) {
+  return (code, theme) => {
+    const tags = theme === 'dark' ? dark : light;
+    const escape = /[&<>]/.test(code);
+    let html = '<pre><code>', start = 0;
+    let state, plan, n = 0;
+    if (code.length <= 32768 && typeof WeakRef !== 'undefined') {
+      state = ref?.deref();
+      if (!state) ref = new WeakRef(state = {});
+      const same = state.code === code;
+      const old = state.lines;
+      if (old) {
+        n = old.length;
+        if (!same) {
+          let common = 0;
+          while (common < code.length && code[common] === state.code[common]) common++;
+          // Never splice two independent lexical states. Repaint through the
+          // last restartable break and rescan the whole remaining suffix.
+          while (n && ((old[n - 1] & 63) !== 33 || (old[n - 1] >>> 6) > common)) n--;
+        }
+        html = repaint(code, tags.html, old, n);
+        if (same) return html + '</code></pre>';
+        if (n) start = old[n - 1] >>> 6;
+      }
+      plan = new Uint32Array(code.length);
+      if (n) plan.set(old.subarray(0, n));
+    }
+    // Six low bits: palette ID, escape flag, or a line break with a
+    // scanner-confirmed restart bit. Offsets always refer to the full input.
+    let first = true, restart = false;
+    scan(code.slice(start), (parts, safe) => {
+      if (!first) {
+        html += '\n';
+        start += code[start] === '\r' ? 2 : 1;
+        if (plan) plan[n++] = start * 64 + (restart ? 33 : 32);
+      }
+      first = false;
+      restart = safe;
+      let previous = -1, flags;
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i], value = part.value;
+        if (!value) continue;
+        const tag = tags.index[paintKey(part)];
+        if (tag !== previous) {
+          if (previous >= 0) html += '</span>';
+          html += tags.html[tag];
+          flags = previous = tag;
+          n++;
+        }
+        const text = escape ? escapeText(value) : value;
+        html += text;
+        if (plan) {
+          if (text !== value) flags |= 16;
+          start += value.length;
+          plan[n - 1] = start * 64 + flags;
+        }
+      }
+      if (previous >= 0) html += '</span>';
+    });
+    if (plan) {
+      state.lines = plan.slice(0, n);
       state.code = code;
-      state.lines = undefined;
-      return scan(code, emit);
     }
-    if (!state.lines) {
-      const lines = [];
-      scan(code, parts => lines.push(parts));
-      state.lines = lines;
-    }
-    state.lines.forEach(emit);
+    return html + '</code></pre>';
   };
 }
 
 const entry = [
   "import { javascriptRows, typescriptRows } from './dist/direct-script.js';",
   single ? '' : "import { pythonRows, cssRows, htmlRows, rustRows, jsonRows, sqlRows } from './dist/direct.js';",
-  "import { renderRows } from './dist/render-rows.js';",
+  "import { renderRows, escapeText } from './dist/render-rows.js';",
+  single ? '' : "import { dark, light } from './dist/html-tags.js';",
+  single ? '' : "import { paintKey } from './dist/rows.js';",
+  single ? '' : repaint.toString(),
   single ? '' : reusable.toString(),
   single ? '' : 'const rows = { __proto__: null, ' + languages.map(id => id + ':reusable(' + id + 'Rows)').join(',') + ' };',
   single ? 'export function renderHtml({ content, theme }) { return renderRows(content, theme, javascriptRows); }' :
-  'export function renderHtml({ language, content, theme }) { return renderRows(content, theme, rows[language]); }',
+  'export ' + function renderHtml({ language, content, theme }) {
+    const render = rows[language];
+    return render ? render(content, theme) : '<pre><code>' + escapeText(content.replaceAll('\r\n', '\n')) + '</code></pre>';
+  }.toString(),
 ].join('\n');
 
 const roles = [...SugarHigh.TokenTypes, 'attribute', 'variable', 'tagDelimiter', 'typeName', 'key', 'selector', 'number', 'operator', 'function', 'interpolation'];
+const indices = tags => roles.map(role => tags.index[role]);
+const boundaries = tags => indices(tags).map((tag, _, all) => all.indexOf(tag));
+assert.deepEqual(boundaries(light), boundaries(dark));
+assert.ok(new Set(indices(light)).size <= 16);
 // This step runs before the package copies and minifies lib/ into dist/runtime.
 const result = await build({
   stdin: { contents: entry, resolveDir: process.cwd() },
@@ -64,6 +135,7 @@ const result = await build({
         if (single && name === 'parts.js') {
           specialized = specialized
             .replaceAll("(id==='javascript'||id==='typescript')", 'true')
+            .replaceAll("id!=='rust'", 'true')
             .replaceAll("(id==='typescript')", 'false')
             .replace(/id === '(typescript|rust)'/g, 'false');
         }
@@ -88,7 +160,7 @@ const source = result.outputFiles[0].text.replace(/new Set\(\[(?:"[\w@-]+",){3,}
   'new Set("' + JSON.parse(match.slice(8, -1)).join(' ') + '".split(" "))');
 const { code } = await minify(source, {
   module: true, ecma: 2022,
-  compress: { passes: 5 },
+  compress: { passes: 5, keep_fargs: false, unsafe_arrows: true, hoist_funs: true },
   mangle: { properties: { builtins: true, regex: privateFields } },
 });
 assert.ok(code);
@@ -119,6 +191,9 @@ if (single) {
 // The full catalog is built separately, without these substitutions.
 function specialize(name, source) {
   switch (name) {
+    case 'direct-script.js':
+      // Rendering no rows and rendering one empty row produce identical HTML.
+      return source.replace(/if \(!code\)\s*return emit\(checkedRow\(''\)\);/g, '');
     case 'html-tags.js':
       return palette('light', light) + palette('dark', dark);
     case 'render-rows.js':
@@ -129,16 +204,23 @@ function specialize(name, source) {
     case 'rows.js':
       return source.replace('{ type, value, paint }', '{ type, value }').replace(/if \(paint\)\s*\{\s*return paint;\s*\}/, '');
     case 'python-strings.js':
-      return source.replace('p.paint ?? p.type', 'p.type');
+      return checkpoints(source.replace('p.paint ?? p.type', 'p.type'), 1);
     case 'parts.js':
       // All scanners bundled here allocate a fresh array per line.
       return source.replaceAll('isOwned(tokens) ? tokens : tokens.slice()', 'tokens')
+        // Keep expensive Unicode predicates off the ASCII startup path.
+        .replace(/const (identifier|typeIdentifier|lowercase) = (\/.*?\/u);/g, (_, key, pattern) => {
+          const ascii = pattern.replaceAll('\\p{L}', 'a-zA-Z').replace('\\p{Lu}', '[A-Z]').replace('\\p{Ll}', '[a-z]').slice(0, -1);
+          return 'const ' + key + ' = {test: word => (/[^\\x00-\\x7f]/.test(word) ? ' + pattern + ' : ' + ascii + ').test(word)};';
+        })
         .replaceAll(".paint = 'keyword'", ".type = 'keyword'")
         .replace(/id === '(swift|ruby|erlang|glsl|just|tsx|json5|sass|stylus|less)'/g, 'false')
         .replaceAll("id !== 'less'", 'true')
         .replaceAll("id === 'css'", 'true')
         .replaceAll('checkedOperators.has(id)', 'true')
-        .replaceAll('scriptLanguages.has(id)', "(id==='javascript'||id==='typescript')")
+        .replace("(scriptLanguages.has(id) || id === 'rust')", 'true')
+        .replaceAll('scriptLanguages.has(id)', "id!=='rust'")
+        .replace("(id === 'typescript' || id === 'javascript') && p.type === 'property'", "p.type === 'property'")
         .replaceAll('typedScript.has(id)', "(id==='typescript')")
         .replaceAll('capitalizedCalls.has(id)', "(id==='javascript'||id==='typescript')")
         .replace('extension?.(id, prev, value, next, scope)', 'undefined');
@@ -146,9 +228,15 @@ function specialize(name, source) {
       // The generic scanners here use 1 for line comments and 2 for
       // block comments. Rust is the only grammar with a sticky word rule.
       return source.replace('options?.commentEnds?.[+commentType - 1]', "commentType === 1 ? '\\n' : '*/'")
+        // Only physical breaks emitted by the outer scanner are safe.
+        // A property dot carries across lines. SQL backticks may be
+        // reinterpreted by a closing delimiter anywhere in a later edit.
+        .replace("let lastSignificant = ''", "let lastSignificant = ''; const restart = !insensitive || !code.includes('\\x60')")
+        .replace('emit(T_BREAK, lineBreak)', "emit(T_BREAK, lineBreak, restart && lastSignificant !== '.')")
         .replace('if (end) {', 'if (true) {')
         .replaceAll('options?.', 'options.')
         .replace('options.word?.sticky ? options.word : undefined', 'options.word')
+        .replace('const onCommentEnd = options.onCommentEnd || noComment', '')
         .replace('options.keywords || emptyKeywords', 'options.keywords')
         .replace('options.onCommentStart || noComment', 'options.onCommentStart')
         .replace('literalLength && Number.isSafeInteger(literalLength) && literalLength > 0', 'literalLength')
@@ -163,6 +251,13 @@ function specialize(name, source) {
         // All fixed scanners, including embedded scripts, stream their rows.
         .replaceAll('if (!emit)', 'if (false)')
         .replaceAll('if (emit)', 'if (true)')
+        .replace('function append(kind, part)', 'function append(kind, part, restart)')
+        .replace(/flush\(\)\s+return/, 'flush(restart); return')
+        .replace('function flush()', 'function flush(restart)')
+        .replace('emit(line)', 'emit(line, restart)')
+        .replace('annotations: []', '')
+        .replace('return { value, lines }', '')
+        .replace("text = text.slice(0, -1)", '')
         .replace('const type = TokenTypes[kind]', 'const type = kind')
         .replace('const tokenOpen = Object.fromEntries(TokenTypes.map', 'const tokenOpen = /* @__PURE__ */ Object.fromEntries(/* @__PURE__ */ TokenTypes.map');
     case 'structured-lines.js':
@@ -174,12 +269,24 @@ function specialize(name, source) {
         'export const keywords = new Set(' + JSON.stringify([...sql.keywords]) + ')');
     }
     case 'direct.js':
-      return specializeDirect(source)
+      return checkpoints(specializeDirect(source), 3)
+        .replace(/if \(!code\)\s*return emit\(checkedRow\(''\)\);/g, '')
         .replace(/onCommentEnd: \w+\.onCommentEnd,/g, '')
         .replace(/if \(!sqlReady\)\s*\{[^}]+\}/, '');
     default:
       return source;
   }
+}
+
+// Forward only the fixed scanner's second argument. Lines split inside a
+// literal or comment have no restart marker. No public callback changes.
+function checkpoints(source, count) {
+  const result = source
+    .replaceAll('({ value, tokens }) =>', '({ value, tokens }, restart) =>')
+    .replaceAll('emit(checkedRow(value,', 'send(emit, restart, checkedRow(value,');
+  assert.equal(result.match(/send\(emit, restart,/g)?.length, count);
+  assert.equal(result.match(/tokens \}, restart\) =>/g)?.length, count);
+  return result + '\nfunction send(emit, restart, parts) { emit(parts, restart) }';
 }
 
 // Both standalone CSS and style elements must use the same scanner.

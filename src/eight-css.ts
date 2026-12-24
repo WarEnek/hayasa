@@ -1,4 +1,3 @@
-import type { RowSource } from './rows.js';
 import type { Part } from './parts.js';
 import { cssValues, dimension, selector } from './parts.js';
 
@@ -6,35 +5,34 @@ import { cssValues, dimension, selector } from './parts.js';
 // the raw lexemes once and emit rows without the generic [kind, text] tuples.
 // Keep CSS identifiers Unicode-aware. Numeric tails in the shared lexer use
 // UTF-16 code units. A separate hyphen run avoids retrying long runs of '-'.
-// Construct the Unicode matcher only when a stylesheet is requested.
+// Avoid compiling Unicode property tables for ASCII-only stylesheets.
+let asciiLex: RegExp | undefined;
 let cssLex: RegExp | undefined;
 
-// Ignore nested selectors and delimiters in attribute selectors or functions.
-function isDeclaration(words: string[], i: number) {
-  while (words[i] !== ':' && words[i] !== '\r' && /^(?:\s|\/\*)/.test(words[i])) i++;
-  if (words[i] !== ':') return false;
-  let parentheses = 0,
-    brackets = 0;
-  while (++i < words.length) {
-    const word = words[i];
-    if (word === '(') parentheses++;
-    if (word === ')') parentheses--;
-    if (word === '[') brackets++;
-    if (word === ']') brackets--;
-    if (!parentheses && !brackets) {
-      if (word === '{') return false;
-      if (word === ';' || word === '}') break;
+export const cssRows = (code: string, emit: (parts: Part[], restart?: boolean) => void) => {
+  const prefix = '/\\*(?:/|[\\s\\S]*?(?:\\*/|$))|"(?:[^"\\\\]|\\\\[\\s\\S])*(?:"|\\\\?$)|\'(?:[^\'\\\\]|\\\\[\\s\\S])*(?:\'|\\\\?$)|#(?:[\\da-fA-F]{8}|[\\da-fA-F]{6}|[\\da-fA-F]{4}|[\\da-fA-F]{3})(?![\\w-])|\\r?\\n|[^\\S\\r\\n]+|';
+  const lex = /[^\x00-\x7f]/.test(code)
+    ? cssLex ??= new RegExp(prefix + '-*[\\p{L}_$][\\p{L}\\p{N}_$]*(?:-+[\\p{L}\\p{N}_$]+)*|-+|\\d(?:(?=[\\0-\\uffff])[\\p{L}\\p{N}_$])*(?:\\.\\d(?:(?=[\\0-\\uffff])[\\p{L}\\p{N}_$])*)?|(?=[\\0-\\uffff])\\p{N}(?:(?=[\\0-\\uffff])[\\p{L}\\p{N}_$])*|\\.+|[\\s\\S]', 'gu')
+    : asciiLex ??= new RegExp(prefix + '-*[a-zA-Z_$][\\w$]*(?:-+[\\w$]+)*|-+|\\d[\\w$]*(?:\\.\\d[\\w$]*)?|\\.+|[\\s\\S]', 'g');
+  const words = code.match(lex) ?? [];
+  // A declaration can look past a closing brace inside an attribute or
+  // function. Do not restart before the furthest word it inspected.
+  let through = 0;
+  function isDeclaration(i: number) {
+    while (words[i] !== ':' && words[i] !== '\r' && /^(?:\s|\/\*)/.test(words[i])) i++;
+    if (words[i] !== ':') return false;
+    let parentheses = 0, brackets = 0;
+    while (++i < words.length) {
+      const word = words[i];
+      if (word === '(') parentheses++;
+      if (word === ')') parentheses--;
+      if (word === '[') brackets++;
+      if (word === ']') brackets--;
+      if (!parentheses && !brackets && (word === '{' || word === ';' || word === '}')) break;
     }
+    through = Math.max(through, i);
+    return words[i] !== '{';
   }
-  return true;
-}
-
-export const cssRows: RowSource = (code, emit) => {
-  cssLex ??= new RegExp(
-    '/\\*(?:/|[\\s\\S]*?(?:\\*/|$))|"(?:[^"\\\\]|\\\\[\\s\\S])*(?:"|\\\\?$)|\'(?:[^\'\\\\]|\\\\[\\s\\S])*(?:\'|\\\\?$)|#(?:[\\da-fA-F]{8}|[\\da-fA-F]{6}|[\\da-fA-F]{4}|[\\da-fA-F]{3})(?![\\w-])|\\r?\\n|[^\\S\\r\\n]+|-*[\\p{L}_$][\\p{L}\\p{N}_$]*(?:-+[\\p{L}\\p{N}_$]+)*|-+|\\d(?:(?=[\\0-\\uffff])[\\p{L}\\p{N}_$])*(?:\\.\\d(?:(?=[\\0-\\uffff])[\\p{L}\\p{N}_$])*)?|(?=[\\0-\\uffff])\\p{N}(?:(?=[\\0-\\uffff])[\\p{L}\\p{N}_$])*|\\.+|[\\s\\S]',
-    'gu',
-  );
-  const words = code.match(cssLex) ?? [];
   let parts: Part[] = [];
   function multiline(type: Part['type'], value: string) {
     const lines = value.split(/\r?\n/);
@@ -72,7 +70,7 @@ export const cssRows: RowSource = (code, emit) => {
     let type: Part['type'] = 'sign',
       value = word;
     if (first === '\n' || word === '\r\n') {
-      emit(parts);
+      emit(parts, depth === 0 && last === '}' && i > through);
       parts = [];
       continue;
     }
@@ -105,7 +103,7 @@ export const cssRows: RowSource = (code, emit) => {
         if (inSelector && selector.test(word) && (previous !== ':' || words[i - 2] === ':'))
           type = previous === '.' || previous === ':' ? 'typeName' : 'selector';
         else if (first === '$') type = 'variable';
-        else if (last === '.' || (declarationStart && isDeclaration(words, i + 1))) type = 'property';
+        else if (last === '.' || (declarationStart && isDeclaration(i + 1))) type = 'property';
         else if (unit >= 48 && unit <= 57) {
           type = 'class';
           const size = word.length > 1 && dimension.exec(word);

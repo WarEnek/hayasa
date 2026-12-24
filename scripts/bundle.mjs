@@ -203,11 +203,16 @@ const source = specializeWords(await readFile('lib/presets/javascript-runtime.js
 // The fixed scanner and its nested type-argument scans always have a sink.
 const fixed = source.replace('const customizable = true', '')
   .replace('if (emit) emit(type, current)\n      else tokens.push([type, current])', 'emit(type, current)')
-  .replace('const mergedOptions = customizable ? resolveHighlightOptions(options) : DefaultOptions',
-    'const mergedOptions = { onCommentStart: isCommentStart_Js, onCommentEnd: isCommentEnd_Js }');
+  .replace(/const \{\s*onCommentStart,\s*onCommentEnd,\s*\} = mergedOptions/, '')
+  .replaceAll('onCommentStart === isCommentStart_Js', 'true')
+  .replace('const startCommentType = onCommentStart(curr, next, i, code)', '')
+  .replace('onCommentStart(curr, next, i, code)', 'isCommentStart_Js(curr, next)')
+  .replace('__strTokenStart = tokens.length', '')
+  .replace('isStringClose = true', '')
+  .replace('return tokens\n}', '\n}');
 assert.ok(!fixed.includes('const customizable = true'));
 assert.ok(!fixed.includes('else tokens.push([type, current])'));
-assert.ok(fixed.includes('const mergedOptions = { onCommentStart:'));
+assert.ok(!fixed.includes('} = mergedOptions'));
 await build({
   define: { customizable: 'false' },
   stdin: { contents: fixed.replace('export function isLikelyTypeScript', 'function isLikelyTypeScript')

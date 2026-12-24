@@ -17,7 +17,7 @@ export async function articles({ measurements, base, docs, dir }) {
         p('Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine with Hayasa ' + version + ' on ' + measurements.date + '.'),
         table(['Renderer', 'First JS (ms)', 'Eight files (ms)', 'Warm eight (ms)', 'Edited eight (ms)', 'Retained heap (MiB)'],
           data.map((samples, i) => [engines[i], median(samples, 'cold').toFixed(2), median(samples, 'first').toFixed(2), median(samples, 'warm').toFixed(2), median(samples, 'edited').toFixed(2), (median(samples, 'retained') / 1048576).toFixed(2)])),
-        p('Imports and initialization count toward the first block. Warm repeats identical files and can reuse parsed rows in Hayasa. Edited adds a space to each file on every pass. Retained heap is JavaScript memory after garbage collection, not peak RAM. Different libraries support different languages and produce different output.'),
+        p('Imports and initialization count toward the first block. Warm repeats identical files and can reuse paint ranges in Hayasa. Edited adds a space to each file on every pass, favoring prefix reuse. Retained heap excludes external buffers and is not peak RAM. Different libraries support different languages and produce different output.'),
         p(slug === 'speed-highlight'
           ? 'Timing varies by device and workload. Run the browser test on the playground to compare the eight short examples locally.'
           : slug === 'shiki'
@@ -59,7 +59,7 @@ export async function articles({ measurements, base, docs, dir }) {
     p('Measured ' + measurements.date + ' in Node.js ' + measurements.node + ' on ' + measurements.cpu + ' (' + measurements.platform + ', ' + measurements.arch + '). Seven fresh processes per renderer, eight real files.'),
     table(['Renderer','Version','First JS (ms)','First eight (ms)','Warm eight (ms)', 'Edited eight (ms)','Heap (MiB)'],
       Object.entries(measurements.samples).sort(([,a],[,b]) => median(a,'cold') - median(b,'cold')).map(([name,s]) => [name, measurements.versions[packages[name]], median(s,'cold').toFixed(2),median(s,'first').toFixed(2),median(s,'warm').toFixed(2),median(s,'edited').toFixed(2),(median(s,'retained')/1048576).toFixed(2)])),
-    p('First JS includes initialization. Warm repeats identical files and can reuse parsed rows in Hayasa. Edited adds a space to each file on every pass. Heap measures JavaScript memory retained after garbage collection. Results depend on workload and system load. See raw samples for variability.'),
+    p('First JS includes initialization. Warm repeats identical files and can reuse paint ranges in Hayasa. Edited adds a space to each file on every pass, favoring prefix reuse. Heap measures retained JavaScript heap after garbage collection, excluding external buffers. Results depend on workload and system load. See raw samples for variability.'),
     { links:[['Raw samples', base+'measurements.json'],['Methodology and source files','https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare']] },
     { links: Object.entries(pages).map(([slug, page]) => [page.title, base + slug + '.html']) },
   ] };

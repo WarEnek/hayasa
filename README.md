@@ -129,25 +129,25 @@ Use `@warenek/hayasa/guard` for one request. The worker falls back to plain text
 ### JavaScript syntax highlighter benchmarks
 
 <!-- release-benchmark -->
-Measured the local Hayasa build on 2026-12-24 in Node.js v26.3.0 on win32 x64. Medians of seven fresh processes per renderer. Lower is better.
+Measured the local Hayasa build on 2026-12-24 in Node.js v26.3.0 on linux x64. Medians of seven fresh processes per renderer. Lower is better.
 
 | Renderer | Version | First JS (ms) | First 8 (ms) | Warm 8 (ms) | Edited 8 (ms) | Heap (MiB) |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Hayasa | 0.3.13 | **7.80** | **25.59** | **0.71** | 4.84 | 1.40 |
-| Speed Highlight | 2.2.3 | 16.61 | 32.47 | 3.92 | **3.80** | **0.80** |
-| Prism | 1.30.0 | 26.24 | 55.83 | 5.78 | 5.60 | 1.60 |
-| Sugar High | 2.8.1 | 37.49 | 54.79 | 4.72 | 4.05 | 1.82 |
-| Highlight.js | 11.13.0 | 50.07 | 133.83 | 12.41 | 12.34 | 3.31 |
-| Lezer | 1.2.5 | 87.19 | 128.18 | 11.64 | 14.04 | 6.00 |
-| Refractor | 5.0.0 | 87.47 | 130.64 | 13.33 | 12.45 | 2.67 |
-| React HLJS | 16.1.2 | 108.06 | 186.86 | 25.27 | 25.10 | 4.69 |
-| React Prism | 16.1.2 | 139.29 | 199.64 | 26.07 | 24.94 | 4.32 |
-| Lowlight | 3.3.0 | 223.60 | 319.07 | 18.43 | 18.58 | 6.99 |
-| Shiki JS | 4.8.2 | 277.87 | 673.26 | 22.27 | 20.13 | 14.87 |
-| Shiki WASM | 4.8.2 | 298.04 | 661.20 | 71.10 | 68.57 | 10.31 |
-| Starry Night | 3.12.0 | 937.43 | 1285.01 | 68.20 | 65.72 | 53.71 |
+| Hayasa | 0.3.13 | **5.89** | **19.47** | **0.46** | **2.34** | **0.75** |
+| Speed Highlight | 2.2.3 | 8.55 | 21.97 | 3.53 | 3.57 | 0.80 |
+| Prism | 1.30.0 | 15.51 | 35.76 | 4.52 | 4.54 | 1.61 |
+| Sugar High | 2.8.1 | 16.08 | 30.17 | 3.60 | 4.52 | 1.82 |
+| Highlight.js | 11.13.0 | 28.89 | 87.69 | 8.73 | 9.81 | 3.31 |
+| Refractor | 5.0.0 | 38.32 | 68.33 | 10.80 | 10.49 | 2.68 |
+| React HLJS | 16.1.2 | 49.64 | 107.39 | 16.41 | 16.38 | 4.72 |
+| Lezer | 1.2.5 | 55.93 | 83.39 | 11.56 | 12.51 | 6.00 |
+| React Prism | 16.1.2 | 61.64 | 108.06 | 16.77 | 16.44 | 4.32 |
+| Lowlight | 3.3.0 | 88.89 | 158.64 | 13.95 | 13.78 | 7.01 |
+| Shiki JS | 4.8.2 | 195.46 | 529.49 | 16.45 | 16.08 | 14.93 |
+| Shiki WASM | 4.8.2 | 273.12 | 627.19 | 65.81 | 67.80 | 10.50 |
+| Starry Night | 3.12.0 | 436.56 | 760.76 | 63.14 | 63.61 | 53.80 |
 
-First JS and First 8 include startup. Warm 8 repeats identical files. Hayasa can reuse parsed rows across themes via WeakRef. Edited 8 changes each file on every pass. Heap measures retained JS memory after GC.
+First JS and First 8 include startup. Warm 8 repeats identical files. Hayasa can reuse paint ranges across themes via WeakRef. Edited 8 appends a space to each file per pass, favoring prefix reuse. Heap measures retained JS heap after GC, excluding external buffers.
 
 [Release comparison and raw samples](https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare)
 <!-- end-release-benchmark -->

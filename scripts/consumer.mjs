@@ -156,6 +156,34 @@ for (const language of eight) {
   }
 }
 
+// Compare successive revisions against uncached, single-language scanners.
+// A later edit must be able to change the meaning of an earlier line.
+for (const [language, revisions] of Object.entries({
+  css: [
+    'a{color:red}\r\nb{width:1px}\nc{}',
+    'a{color:red}\r\nb{width:2.5em}\nc{}',
+    'a{color:red}\r\nb{width:calc(1px}\n) {x:y}',
+    'a{color:red}\r\nb{width:calc(1px}\n);',
+    'a{color:red}\r\n/* }\n*/ .é{content:"<&>"}',
+    'a{color:red}\r\n/* }\n.é{content:"<&>"}',
+    'a{color:red}\r\n', 'a{color:red}\n\n', 'a{color:red}\n𐐀{}',
+  ],
+  sql: ['select 1;\nselect \x60a\nb', 'select 1;\nselect \x60a\nb\x60;', 'select 1;\nGO\nselect 2;'],
+  json: ['{\n"x": /*\n1\n*/ 2}', '{\n"x": /*\n1\n3}', '{\n"x": "<&>😀"}', '{\n"x": 2}', '{\n', ''],
+  python: ['x = 1\r\ny = f"""{x}\n{x!s}"""', 'x = 1\r\ny = f"""{x}\n{2}"""', 'x = 1\r\ny = 2'],
+  rust: ['let x = 1;\nx.\nname();', 'let x = 1;\nx.\nother();', 'let x = 1;\n/*\nx.\n*/ other();'],
+  javascript: ['const s = type;\n', 'const s = type;\ninterface X {}', 'const s = type;\n/*'],
+  typescript: ['let f = <T\n', 'let f = <T\n>(v:T) => v', 'let f = <T\n a="&"/>'],
+  html: ['<style>a{}\n</style>', '<style>a{}\nb{width:2em}</style>', '<style>a{}\n<script>'],
+})) {
+  const selected = await import('@warenek/hayasa/languages/' + language);
+  for (const content of [...revisions, ...revisions.toReversed()]) {
+    for (const theme of ['dark', 'light', 'dark']) {
+      assert.equal(renderEight({ language, content, theme }), selected.renderHtml({ content, theme }), language);
+    }
+  }
+}
+
 const generated = {
   javascript: ['\n// 0\n/* 0 */', '/*0', 'fn<Map<A0, B>>(arg)', '<div>{x0', '/** @property {string} label */\nexport class Data0 {}', 'export function nth0(a) { return a[0] + 0; }', 'const value0 = <a href="#">0</a>;'],
   typescript: ['interface Box0<T> { item: T, index: 0 }', 'const fn0 = <T,>(x: T) => x;'],
