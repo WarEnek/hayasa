@@ -26,7 +26,7 @@ SOFTWARE.
 
 ## tm-themes
 
-The palette generator reads github-light and github-dark from [tm-themes 1.12.12](https://www.npmjs.com/package/tm-themes/v/1.12.12). The generated color values ship with Hayasa.
+The palette generator reads github-light and github-dark from [tm-themes 1.12.13](https://www.npmjs.com/package/tm-themes/v/1.12.13). The generated color values ship with Hayasa.
 
 MIT License
 

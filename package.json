@@ -138,18 +138,19 @@
     "coverage": "vitest run --coverage --coverage.include=src/**/*.ts --coverage.include=lib/**/*.js --coverage.reporter=text --coverage.reporter=json-summary --coverage.thresholds.lines=70 --coverage.thresholds.statements=70 --coverage.thresholds.functions=82 --coverage.thresholds.branches=63"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
+    "@arethetypeswrong/cli": "0.18.6",
     "@size-limit/esbuild": "14.3.0",
     "@size-limit/file": "14.3.0",
-    "@vitest/coverage-v8": "4.1.12",
+    "@typescript/typescript6": "6.0.2",
+    "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
-    "marked": "17.0.1",
+    "marked": "18.4.2",
     "publint": "0.3.25",
     "size-limit": "14.3.0",
     "terser": "5.51.4",
-    "tm-themes": "1.12.12",
-    "typescript": "6.0.2",
-    "vitest": "4.1.12"
+    "tm-themes": "1.12.13",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
   },
   "repository": {
     "type": "git",

@@ -2,6 +2,8 @@
 
 Use synthetic examples and report vulnerabilities through [SECURITY.md](SECURITY.md).
 
+TypeScript 7 compiles the package and checks consumer types. The build scripts that transform syntax trees and trace declarations use the JavaScript compiler API from `@typescript/typescript6`. Neither compiler ships with Hayasa.
+
 ## Reproduce a problem
 
 Use Node 26 and the pnpm version in package.json. Run `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm run demo`. Open artifacts/hayasa-demo.html. Reduce the example until removing another line would hide the issue. Include the version, source, language, theme, expected output and actual result. Check both themes.

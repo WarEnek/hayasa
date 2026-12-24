@@ -1,5 +1,5 @@
 import { cp, readdir, readFile, writeFile, unlink } from 'node:fs/promises';
-import ts from 'typescript';
+import ts from '@typescript/typescript6';
 import { join, resolve } from 'node:path';
 import { specializeWords } from './script-ascii.mjs';
 import { transform } from 'esbuild';

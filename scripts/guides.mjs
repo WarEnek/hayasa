@@ -142,10 +142,10 @@ Inspect the generated HTML in a static build. The code and inline colors are alr
     'Markdown',
     'Highlight fenced code blocks in Marked and resolve language aliases from the fence info string.',
     `
-Install Marked alongside Hayasa. This example uses the Marked 17 renderer interface.
+Install Marked alongside Hayasa. This example uses the Marked 18 renderer interface.
 
 ~~~sh
-npm install marked@17
+npm install marked@18
 ~~~
 
 ## Register a code renderer

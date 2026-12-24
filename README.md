@@ -133,19 +133,19 @@ Measured the local Hayasa build on 2026-12-24 in Node.js v26.3.0 on linux x64. M
 
 | Renderer | Version | First JS (ms) | First 8 (ms) | Warm 8 (ms) | Edited 8 (ms) | Heap (MiB) |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Hayasa | 0.3.13 | **5.89** | **19.47** | **0.46** | **2.34** | **0.75** |
-| Speed Highlight | 2.2.3 | 8.55 | 21.97 | 3.53 | 3.57 | 0.80 |
-| Prism | 1.30.0 | 15.51 | 35.76 | 4.52 | 4.54 | 1.61 |
-| Sugar High | 2.8.1 | 16.08 | 30.17 | 3.60 | 4.52 | 1.82 |
-| Highlight.js | 11.13.0 | 28.89 | 87.69 | 8.73 | 9.81 | 3.31 |
-| Refractor | 5.0.0 | 38.32 | 68.33 | 10.80 | 10.49 | 2.68 |
-| React HLJS | 16.1.2 | 49.64 | 107.39 | 16.41 | 16.38 | 4.72 |
-| Lezer | 1.2.5 | 55.93 | 83.39 | 11.56 | 12.51 | 6.00 |
-| React Prism | 16.1.2 | 61.64 | 108.06 | 16.77 | 16.44 | 4.32 |
-| Lowlight | 3.3.0 | 88.89 | 158.64 | 13.95 | 13.78 | 7.01 |
-| Shiki JS | 4.8.2 | 195.46 | 529.49 | 16.45 | 16.08 | 14.93 |
-| Shiki WASM | 4.8.2 | 273.12 | 627.19 | 65.81 | 67.80 | 10.50 |
-| Starry Night | 3.12.0 | 436.56 | 760.76 | 63.14 | 63.61 | 53.80 |
+| Hayasa | 0.3.13 | **5.95** | **19.69** | **0.52** | **2.74** | **0.75** |
+| Speed Highlight | 2.2.3 | 8.69 | 21.79 | 3.61 | 3.51 | 0.80 |
+| Prism | 1.30.0 | 15.15 | 35.40 | 4.47 | 4.51 | 1.60 |
+| Sugar High | 2.8.1 | 16.75 | 30.53 | 5.02 | 4.09 | 1.82 |
+| Highlight.js | 11.13.0 | 28.87 | 88.42 | 8.77 | 9.40 | 3.31 |
+| Refractor | 5.0.0 | 39.44 | 70.19 | 10.82 | 10.36 | 2.67 |
+| React HLJS | 16.1.2 | 51.89 | 111.87 | 16.57 | 16.30 | 4.68 |
+| Lezer | 1.2.5 | 56.88 | 88.97 | 12.22 | 12.62 | 5.99 |
+| React Prism | 16.1.2 | 61.59 | 105.84 | 16.68 | 16.50 | 4.30 |
+| Lowlight | 3.3.0 | 90.00 | 159.67 | 13.93 | 14.20 | 6.99 |
+| Shiki JS | 4.8.2 | 202.30 | 568.71 | 16.64 | 16.23 | 14.91 |
+| Shiki WASM | 4.8.2 | 272.39 | 635.33 | 65.68 | 66.12 | 10.50 |
+| Starry Night | 3.12.0 | 458.68 | 758.18 | 63.52 | 63.22 | 53.74 |
 
 First JS and First 8 include startup. Warm 8 repeats identical files. Hayasa can reuse paint ranges across themes via WeakRef. Edited 8 appends a space to each file per pass, favoring prefix reuse. Heap measures retained JS heap after GC, excluding external buffers.
 
