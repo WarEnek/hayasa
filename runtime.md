@@ -6,9 +6,9 @@ When Node resolves the `module-sync` condition, the HTML entry loads the general
 
 ## Repainting with the eight-language renderer
 
-The eight-language entry keeps one weak reference per language for inputs up to 32,768 UTF-16 code units. It records merged paint ranges while streaming the first result. Each range or line break uses one 32-bit word, at most 128 KiB of array storage per language. Repeated calls can repaint the ranges in either theme. Every call builds and escapes its own HTML. Larger inputs bypass reuse.
+The eight-language entry keeps one weak reference per language for inputs up to 32,768 UTF-16 code units. It records merged paint ranges before rendering the first result. Each range or line break uses one 32-bit word, at most 128 KiB of array storage per language. Repeated calls can repaint the ranges in either theme. Every call builds and escapes its own HTML. Larger inputs bypass reuse.
 
-After an edit, CSS, JSON, Python, Rust and SQL can repaint the unchanged prefix through the last safe line break and scan the remaining text. The scanner skips breaks inside multiline tokens and keeps track of lookahead. JavaScript, TypeScript and HTML rescan changed text because later input can change earlier decisions. Each new eligible revision replaces the previous one.
+After an edit, CSS, HTML, JSON, Python, Rust and SQL can reuse ranges before the last safe line break preceding the change. If the text after the next safe break is unchanged, the renderer scans the intervening text and checks the new break. It reuses the suffix only when both scans allow a restart there. Otherwise it scans through the end. Multiline tokens, property access and selector lookahead can prevent reuse. HTML restarts only in ordinary text outside tags, comments and raw bodies. JavaScript and TypeScript rescan changed text because later input can change earlier decisions. Each new eligible revision replaces the previous one.
 
 The weakly referenced object includes the source text and may survive until garbage collection. Collection can also remove it between calls, so a hit is never guaranteed. Environments without `WeakRef` always scan the input. Use an isolated worker if the lifetime of source text matters.
 

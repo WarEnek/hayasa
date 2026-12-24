@@ -1,13 +1,13 @@
 # Hayasa vs Highlight.js
 
-Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine with Hayasa 0.3.14 on 2026-12-24.
+Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine and workload with Hayasa 0.3.15 on 2026-12-24.
 
-| Renderer | First JS (ms) | Eight files (ms) | Warm eight (ms) | Edited eight (ms) | Retained heap (MiB) |
-| --- | --- | --- | --- | --- | --- |
-| Hayasa | 8.12 | 26.46 | 0.57 | 3.05 | 0.75 |
-| Highlight.js | 42.89 | 129.20 | 11.22 | 11.83 | 3.31 |
+| Renderer | First JS (ms) | First 8 (ms) | Warm 8 (ms) | Start (ms) | Middle (ms) | End (ms) | Heap (MiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hayasa | 7.39 | 25.58 | 0.43 | 1.99 | 3.01 | 2.29 | 0.73 |
+| Highlight.js | 34.58 | 108.17 | 11.59 | 13.23 | 14.00 | 13.86 | 3.31 |
 
-Imports and initialization count toward the first block. Warm repeats identical files and can reuse paint ranges in Hayasa. Edited adds a space to each file on every pass, favoring prefix reuse. Retained heap excludes external buffers and is not peak RAM. Different libraries support different languages and produce different output.
+First JS and First 8 include startup. Warm 8 repeats unchanged files. Hayasa can reuse paint ranges. Start and Middle replace one character in each of the eight files. End appends one space per file on every pass. Heap measures retained JavaScript memory after garbage collection and excludes external buffers. Different libraries support different languages and produce different output.
 
 Hayasa includes HTML, token ranges, workers and streaming APIs. Check your required languages and themes before migrating. Throughput, startup, memory and grammar fidelity are separate decisions.
 

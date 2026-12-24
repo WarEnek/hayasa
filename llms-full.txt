@@ -2,7 +2,7 @@
 
 > Hayasa is a JavaScript library for syntax highlighting in 235 languages with zero runtime dependencies.
 
-Version 0.3.14 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://hayasa.warenek.com/)
+Version 0.3.15 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://hayasa.warenek.com/)
 
 ## Documentation
 
@@ -51,15 +51,15 @@ glide({ x: 0, y: 0 }, { x: 3, y: 4 })
 
 ## Time to first highlight
 
-Hayasa 0.3.14 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.3.0 processes.
+Hayasa 0.3.15 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.15.0 processes per workload.
 
 | Renderer | First block |
 | --- | ---: |
-| Hayasa | 8.12 ms |
-| Speed Highlight | 16.02 ms |
-| Prism | 24.54 ms |
-| Sugar High | 34.19 ms |
-| Highlight.js | 42.89 ms |
+| Hayasa | 7.39 ms |
+| Speed Highlight | 9.92 ms |
+| Prism | 19.14 ms |
+| Sugar High | 21.13 ms |
+| Highlight.js | 34.58 ms |
 
 [All 13 results and methodology](https://hayasa.warenek.com/comparisons.md)
 
@@ -236,7 +236,7 @@ Use `@warenek/hayasa/guard` for one request. The worker falls back to plain text
 
 ## Performance
 
-Hayasa 0.3.14 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.3.0 processes. [All 13 configurations and methodology](https://hayasa.warenek.com/comparisons.md)
+Hayasa 0.3.15 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.15.0 processes per workload. [All 13 configurations and methodology](https://hayasa.warenek.com/comparisons.md)
 
 Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.
 
@@ -271,9 +271,9 @@ When Node resolves the `module-sync` condition, the HTML entry loads the general
 
 ## Repainting with the eight-language renderer
 
-The eight-language entry keeps one weak reference per language for inputs up to 32,768 UTF-16 code units. It records merged paint ranges while streaming the first result. Each range or line break uses one 32-bit word, at most 128 KiB of array storage per language. Repeated calls can repaint the ranges in either theme. Every call builds and escapes its own HTML. Larger inputs bypass reuse.
+The eight-language entry keeps one weak reference per language for inputs up to 32,768 UTF-16 code units. It records merged paint ranges before rendering the first result. Each range or line break uses one 32-bit word, at most 128 KiB of array storage per language. Repeated calls can repaint the ranges in either theme. Every call builds and escapes its own HTML. Larger inputs bypass reuse.
 
-After an edit, CSS, JSON, Python, Rust and SQL can repaint the unchanged prefix through the last safe line break and scan the remaining text. The scanner skips breaks inside multiline tokens and keeps track of lookahead. JavaScript, TypeScript and HTML rescan changed text because later input can change earlier decisions. Each new eligible revision replaces the previous one.
+After an edit, CSS, HTML, JSON, Python, Rust and SQL can reuse ranges before the last safe line break preceding the change. If the text after the next safe break is unchanged, the renderer scans the intervening text and checks the new break. It reuses the suffix only when both scans allow a restart there. Otherwise it scans through the end. Multiline tokens, property access and selector lookahead can prevent reuse. HTML restarts only in ordinary text outside tags, comments and raw bodies. JavaScript and TypeScript rescan changed text because later input can change earlier decisions. Each new eligible revision replaces the previous one.
 
 The weakly referenced object includes the source text and may survive until garbage collection. Collection can also remove it between calls, so a hit is never guaranteed. Environments without `WeakRef` always scan the input. Use an isolated worker if the lifetime of source text matters.
 
@@ -646,14 +646,14 @@ Use the [API guide](https://hayasa.warenek.com/api.md), [runtime details](https:
 
 # Hayasa vs Shiki
 
-Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine with Hayasa 0.3.14 on 2026-12-24.
+Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine and workload with Hayasa 0.3.15 on 2026-12-24.
 
-| Renderer | First JS (ms) | Eight files (ms) | Warm eight (ms) | Edited eight (ms) | Retained heap (MiB) |
-| --- | --- | --- | --- | --- | --- |
-| Hayasa | 8.12 | 26.46 | 0.57 | 3.05 | 0.75 |
-| Shiki WASM | 353.08 | 806.38 | 86.83 | 84.33 | 10.32 |
+| Renderer | First JS (ms) | First 8 (ms) | Warm 8 (ms) | Start (ms) | Middle (ms) | End (ms) | Heap (MiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hayasa | 7.39 | 25.58 | 0.43 | 1.99 | 3.01 | 2.29 | 0.73 |
+| Shiki WASM | 332.04 | 741.15 | 81.60 | 82.25 | 81.29 | 81.93 | 10.84 |
 
-Imports and initialization count toward the first block. Warm repeats identical files and can reuse paint ranges in Hayasa. Edited adds a space to each file on every pass, favoring prefix reuse. Retained heap excludes external buffers and is not peak RAM. Different libraries support different languages and produce different output.
+First JS and First 8 include startup. Warm 8 repeats unchanged files. Hayasa can reuse paint ranges. Start and Middle replace one character in each of the eight files. End appends one space per file on every pass. Heap measures retained JavaScript memory after garbage collection and excludes external buffers. Different libraries support different languages and produce different output.
 
 Shiki uses TextMate grammars and themes. Hayasa uses its own lexical scanner derived from Sugar High. Color differences can occur on unfamiliar syntax. This comparison includes the Shiki WASM configuration.
 
@@ -666,14 +666,14 @@ Shiki uses TextMate grammars and themes. Hayasa uses its own lexical scanner der
 
 # Hayasa vs Prism
 
-Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine with Hayasa 0.3.14 on 2026-12-24.
+Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine and workload with Hayasa 0.3.15 on 2026-12-24.
 
-| Renderer | First JS (ms) | Eight files (ms) | Warm eight (ms) | Edited eight (ms) | Retained heap (MiB) |
-| --- | --- | --- | --- | --- | --- |
-| Hayasa | 8.12 | 26.46 | 0.57 | 3.05 | 0.75 |
-| Prism | 24.54 | 54.75 | 5.57 | 5.78 | 1.60 |
+| Renderer | First JS (ms) | First 8 (ms) | Warm 8 (ms) | Start (ms) | Middle (ms) | End (ms) | Heap (MiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hayasa | 7.39 | 25.58 | 0.43 | 1.99 | 3.01 | 2.29 | 0.73 |
+| Prism | 19.14 | 43.76 | 5.11 | 5.46 | 5.40 | 5.29 | 1.60 |
 
-Imports and initialization count toward the first block. Warm repeats identical files and can reuse paint ranges in Hayasa. Edited adds a space to each file on every pass, favoring prefix reuse. Retained heap excludes external buffers and is not peak RAM. Different libraries support different languages and produce different output.
+First JS and First 8 include startup. Warm 8 repeats unchanged files. Hayasa can reuse paint ranges. Start and Middle replace one character in each of the eight files. End appends one space per file on every pass. Heap measures retained JavaScript memory after garbage collection and excludes external buffers. Different libraries support different languages and produce different output.
 
 Hayasa includes HTML, token ranges, workers and streaming APIs. Check your required languages and themes before migrating. Throughput, startup, memory and grammar fidelity are separate decisions.
 
@@ -686,14 +686,14 @@ Hayasa includes HTML, token ranges, workers and streaming APIs. Check your requi
 
 # Hayasa vs Highlight.js
 
-Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine with Hayasa 0.3.14 on 2026-12-24.
+Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine and workload with Hayasa 0.3.15 on 2026-12-24.
 
-| Renderer | First JS (ms) | Eight files (ms) | Warm eight (ms) | Edited eight (ms) | Retained heap (MiB) |
-| --- | --- | --- | --- | --- | --- |
-| Hayasa | 8.12 | 26.46 | 0.57 | 3.05 | 0.75 |
-| Highlight.js | 42.89 | 129.20 | 11.22 | 11.83 | 3.31 |
+| Renderer | First JS (ms) | First 8 (ms) | Warm 8 (ms) | Start (ms) | Middle (ms) | End (ms) | Heap (MiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hayasa | 7.39 | 25.58 | 0.43 | 1.99 | 3.01 | 2.29 | 0.73 |
+| Highlight.js | 34.58 | 108.17 | 11.59 | 13.23 | 14.00 | 13.86 | 3.31 |
 
-Imports and initialization count toward the first block. Warm repeats identical files and can reuse paint ranges in Hayasa. Edited adds a space to each file on every pass, favoring prefix reuse. Retained heap excludes external buffers and is not peak RAM. Different libraries support different languages and produce different output.
+First JS and First 8 include startup. Warm 8 repeats unchanged files. Hayasa can reuse paint ranges. Start and Middle replace one character in each of the eight files. End appends one space per file on every pass. Heap measures retained JavaScript memory after garbage collection and excludes external buffers. Different libraries support different languages and produce different output.
 
 Hayasa includes HTML, token ranges, workers and streaming APIs. Check your required languages and themes before migrating. Throughput, startup, memory and grammar fidelity are separate decisions.
 
@@ -706,14 +706,14 @@ Hayasa includes HTML, token ranges, workers and streaming APIs. Check your requi
 
 # Hayasa vs Speed Highlight
 
-Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine with Hayasa 0.3.14 on 2026-12-24.
+Compare syntax highlighting on eight real source files. Medians of seven fresh Node.js processes per engine and workload with Hayasa 0.3.15 on 2026-12-24.
 
-| Renderer | First JS (ms) | Eight files (ms) | Warm eight (ms) | Edited eight (ms) | Retained heap (MiB) |
-| --- | --- | --- | --- | --- | --- |
-| Hayasa | 8.12 | 26.46 | 0.57 | 3.05 | 0.75 |
-| Speed Highlight | 16.02 | 35.42 | 4.29 | 4.37 | 0.80 |
+| Renderer | First JS (ms) | First 8 (ms) | Warm 8 (ms) | Start (ms) | Middle (ms) | End (ms) | Heap (MiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hayasa | 7.39 | 25.58 | 0.43 | 1.99 | 3.01 | 2.29 | 0.73 |
+| Speed Highlight | 9.92 | 26.23 | 4.20 | 4.28 | 4.23 | 4.29 | 0.81 |
 
-Imports and initialization count toward the first block. Warm repeats identical files and can reuse paint ranges in Hayasa. Edited adds a space to each file on every pass, favoring prefix reuse. Retained heap excludes external buffers and is not peak RAM. Different libraries support different languages and produce different output.
+First JS and First 8 include startup. Warm 8 repeats unchanged files. Hayasa can reuse paint ranges. Start and Middle replace one character in each of the eight files. End appends one space per file on every pass. Heap measures retained JavaScript memory after garbage collection and excludes external buffers. Different libraries support different languages and produce different output.
 
 Timing varies by device and workload. Run the browser test on the playground to compare the eight short examples locally.
 
@@ -757,25 +757,25 @@ Color and token-class comparison found zero differences across the eight tested 
 
 # Hayasa syntax highlighting comparisons
 
-Measured 2026-12-24 in Node.js v26.3.0 on Intel(R) Core(TM) Ultra 7 258V (win32, x64). Seven fresh processes per renderer, eight real files.
+Measured 2026-12-24 in Node.js v26.15.0 on AMD EPYC 7763 64-Core Processor (linux, x64). Seven fresh processes per renderer and workload, eight real files.
 
-| Renderer | Version | First JS (ms) | First eight (ms) | Warm eight (ms) | Edited eight (ms) | Heap (MiB) |
-| --- | --- | --- | --- | --- | --- | --- |
-| Hayasa | 0.3.14 | 8.12 | 26.46 | 0.57 | 3.05 | 0.75 |
-| Speed Highlight | 2.2.3 | 16.02 | 35.42 | 4.29 | 4.37 | 0.80 |
-| Prism | 1.30.0 | 24.54 | 54.75 | 5.57 | 5.78 | 1.60 |
-| Sugar High | 2.8.1 | 34.19 | 52.88 | 4.25 | 4.33 | 1.86 |
-| Highlight.js | 11.13.0 | 42.89 | 129.20 | 11.22 | 11.83 | 3.31 |
-| Refractor | 5.0.0 | 76.47 | 118.66 | 12.92 | 12.99 | 2.67 |
-| React HLJS | 16.1.2 | 87.29 | 166.75 | 23.44 | 22.31 | 4.69 |
-| Lezer | 1.2.5 | 88.86 | 128.99 | 14.57 | 16.24 | 6.00 |
-| React Prism | 16.1.2 | 114.78 | 174.48 | 23.20 | 21.63 | 4.32 |
-| Lowlight | 3.3.0 | 195.87 | 293.26 | 17.82 | 18.18 | 6.99 |
-| Shiki JS | 4.8.2 | 285.67 | 726.91 | 24.97 | 23.40 | 14.88 |
-| Shiki WASM | 4.8.2 | 353.08 | 806.38 | 86.83 | 84.33 | 10.32 |
-| Starry Night | 3.12.0 | 798.98 | 1190.20 | 82.45 | 82.58 | 53.72 |
+| Renderer | Version | First JS (ms) | First 8 (ms) | Warm 8 (ms) | Start (ms) | Middle (ms) | End (ms) | Heap (MiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hayasa | 0.3.15 | 7.39 | 25.58 | 0.43 | 1.99 | 3.01 | 2.29 | 0.73 |
+| Speed Highlight | 2.2.3 | 9.92 | 26.23 | 4.20 | 4.28 | 4.23 | 4.29 | 0.81 |
+| Prism | 1.30.0 | 19.14 | 43.76 | 5.11 | 5.46 | 5.40 | 5.29 | 1.60 |
+| Sugar High | 2.8.1 | 21.13 | 47.04 | 6.85 | 6.00 | 4.90 | 4.83 | 1.85 |
+| Highlight.js | 11.13.0 | 34.58 | 108.17 | 11.59 | 13.23 | 14.00 | 13.86 | 3.31 |
+| Refractor | 5.0.0 | 51.30 | 92.60 | 15.19 | 14.85 | 14.69 | 14.58 | 2.68 |
+| React HLJS | 16.1.2 | 62.16 | 141.04 | 24.19 | 23.71 | 24.19 | 22.80 | 4.69 |
+| Lezer | 1.2.5 | 72.16 | 121.03 | 15.49 | 18.21 | 17.89 | 17.24 | 6.00 |
+| React Prism | 16.1.2 | 78.75 | 139.85 | 22.86 | 22.83 | 22.45 | 22.51 | 4.30 |
+| Lowlight | 3.3.0 | 123.10 | 212.37 | 20.13 | 19.38 | 19.29 | 19.95 | 7.02 |
+| Shiki JS | 4.8.2 | 254.19 | 695.83 | 23.82 | 21.24 | 21.47 | 21.29 | 14.94 |
+| Shiki WASM | 4.8.2 | 332.04 | 741.15 | 81.60 | 82.25 | 81.29 | 81.93 | 10.84 |
+| Starry Night | 3.12.0 | 653.57 | 1019.02 | 79.60 | 80.51 | 79.60 | 79.03 | 54.19 |
 
-First JS includes initialization. Warm repeats identical files and can reuse paint ranges in Hayasa. Edited adds a space to each file on every pass, favoring prefix reuse. Heap measures retained JavaScript heap after garbage collection, excluding external buffers. Results depend on workload and system load. See raw samples for variability.
+First JS and First 8 include startup. Warm 8 repeats unchanged files. Hayasa can reuse paint ranges. Start and Middle replace one character in each of the eight files. End appends one space per file on every pass. Heap measures retained JavaScript memory after garbage collection and excludes external buffers. Results depend on workload and system load. See raw samples for variability.
 
 - [Raw samples](https://hayasa.warenek.com/measurements.json)
 - [Methodology and source files](https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare)

@@ -122,7 +122,7 @@ Use `@warenek/hayasa/guard` for one request. The worker falls back to plain text
 
 ## Performance
 
-Hayasa 0.3.14 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.3.0 processes. [All 13 configurations and methodology](https://hayasa.warenek.com/comparisons.md)
+Hayasa 0.3.15 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.15.0 processes per workload. [All 13 configurations and methodology](https://hayasa.warenek.com/comparisons.md)
 
 Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.
 
