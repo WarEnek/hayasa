@@ -5,7 +5,7 @@ Use **json** as the language ID for JSON.
 ~~~json
 {
   "name": "Hayasa",
-  "languages": 235,
+  "languages": 320,
   "dependencies": [],
   "ready": true
 }
@@ -23,7 +23,7 @@ npm install @warenek/hayasa
 import { renderHtml } from '@warenek/hayasa/languages/json'
 
 const html = renderHtml({
-  content: "{\n  \"name\": \"Hayasa\",\n  \"languages\": 235,\n  \"dependencies\": [],\n  \"ready\": true\n}",
+  content: "{\n  \"name\": \"Hayasa\",\n  \"languages\": 320,\n  \"dependencies\": [],\n  \"ready\": true\n}",
   theme: 'dark'
 })
 console.log(html)

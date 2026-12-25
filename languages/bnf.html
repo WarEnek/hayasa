@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backus–Naur Form syntax highlighting · Hayasa</title>
+<link rel="canonical" href="https://hayasa.warenek.com/languages/bnf">
+<link rel="alternate" type="text/markdown" href="https://hayasa.warenek.com/languages/bnf.md">
+<link rel="icon" href="/mark.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Try Backus–Naur Form syntax highlighting in your browser. Copy an example using @warenek/hayasa/languages/bnf and check Markdown aliases.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#faf9f6">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Hayasa">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://hayasa.warenek.com/languages/bnf">
+<meta property="og:title" content="Backus–Naur Form syntax highlighting · Hayasa">
+<meta property="og:description" content="Try Backus–Naur Form syntax highlighting in your browser. Copy an example using @warenek/hayasa/languages/bnf and check Markdown aliases.">
+<meta property="og:image" content="https://hayasa.warenek.com/share-languages.png?v=9555d04244">
+<meta property="og:image:secure_url" content="https://hayasa.warenek.com/share-languages.png?v=9555d04244">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hayasa Language catalog — 320 languages · 117 aliases">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Backus–Naur Form syntax highlighting · Hayasa">
+<meta name="twitter:description" content="Try Backus–Naur Form syntax highlighting in your browser. Copy an example using @warenek/hayasa/languages/bnf and check Markdown aliases.">
+<meta name="twitter:image" content="https://hayasa.warenek.com/share-languages.png?v=9555d04244">
+<meta name="twitter:image:alt" content="Hayasa Language catalog — 320 languages · 117 aliases">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","name":"Backus–Naur Form syntax highlighting · Hayasa","headline":"Backus–Naur Form syntax highlighting · Hayasa","description":"Try Backus–Naur Form syntax highlighting in your browser. Copy an example using @warenek/hayasa/languages/bnf and check Markdown aliases.","url":"https://hayasa.warenek.com/languages/bnf","image":"https://hayasa.warenek.com/share-languages.png?v=9555d04244","inLanguage":"en","isPartOf":{"@id":"https://hayasa.warenek.com/#website"},"about":{"@id":"https://hayasa.warenek.com/#library"}}]}</script>
+<script src="/theme.js?v=3"></script>
+<link rel="stylesheet" href="/style.css?v=3">
+<link rel="stylesheet" href="/docs-style.css">
+<script type="module" src="/docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><a class="brand" href="/"><img src="/mark.svg" width="29" height="29" alt="">Hayasa</a>
+<nav><button id="search">Search <kbd>Ctrl K</kbd></button><a href="/">Playground</a><button data-theme aria-label="Color theme"></button></nav></header>
+<main class="layout">
+<aside><details open><summary>Documentation</summary><nav aria-label="Documentation"><a href="/docs">Start here</a><a href="/api">API</a><a href="/languages">Languages</a><a href="/runtime">Runtime</a><a href="/agents">Agents</a><a href="/integrations/react">React</a><a href="/integrations/nextjs">Next.js</a><a href="/integrations/vue">Vue</a><a href="/integrations/vite">Vite</a><a href="/integrations/astro">Astro</a><a href="/integrations/markdown">Markdown</a><a href="/guides/streaming-code-highlighting">Streaming code highlighting</a><a href="/guides/shiki-alternative">Migrating from Shiki</a><a href="/comparisons">Comparisons</a><a href="/ardor-chat">Ardor chat</a></nav></details></aside>
+<article id="content" class="article manual"><h1>Backus–Naur Form syntax highlighting</h1>
+<p>Use <strong>bnf</strong> as the language ID for Backus–Naur Form.</p>
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#e1e4e8">&lt;digit&gt; </span><span style="color:#f97583">::=</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">"0"</span><span style="color:#e1e4e8"> | </span><span style="color:#9ecbff">"1"</span>
+<span style="color:#e1e4e8">&lt;number&gt; </span><span style="color:#f97583">::=</span><span style="color:#e1e4e8"> &lt;digit&gt; | &lt;digit&gt; &lt;number&gt;</span>
+</code></pre><p><a href="/#lang=bnf">Edit this example</a></p>
+<h2 id="render-backus-naur-form-in-javascript">Render Backus–Naur Form in JavaScript</h2>
+<pre tabindex="0" aria-label="Code example"><code><span style="color:#b392f0">npm</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">install</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">@warenek/hayasa</span>
+</code></pre><pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { renderHtml } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/languages/bnf'</span>
+
+<span style="color:#f97583">const</span><span style="color:#e1e4e8"> </span><span style="color:#79b8ff">html</span><span style="color:#e1e4e8"> </span><span style="color:#f97583">=</span><span style="color:#e1e4e8"> </span><span style="color:#b392f0">renderHtml</span><span style="color:#e1e4e8">({</span>
+<span style="color:#e1e4e8">  content: </span><span style="color:#9ecbff">"&lt;digit&gt; ::= \"0\" | \"1\"\n&lt;number&gt; ::= &lt;digit&gt; | &lt;digit&gt; &lt;number&gt;"</span><span style="color:#e1e4e8">,</span>
+<span style="color:#e1e4e8">  theme: </span><span style="color:#9ecbff">'dark'</span>
+<span style="color:#e1e4e8">})</span>
+<span style="color:#e1e4e8">console.</span><span style="color:#b392f0">log</span><span style="color:#e1e4e8">(html)</span>
+</code></pre><h2 id="markdown-fences">Markdown fences</h2>
+<p>Use bnf as the opening fence label. For documents with mixed languages, <a href="/integrations/markdown">resolve the label dynamically</a>.</p>
+<p><a href="/languages">All languages</a> · <a href="/api">API guide</a></p>
+</article>
+<nav class="outline" aria-label="On this page"><strong>On this page</strong><a href="#render-backus-naur-form-in-javascript">Render Backus–Naur Form in JavaScript</a><a href="#markdown-fences">Markdown fences</a></nav>
+</main>
+<dialog id="finder"><div class="top"><h2>Search documentation</h2><button aria-label="Close">✕</button></div>
+<input type="search" aria-label="Search pages" autofocus placeholder="Search APIs, guides and languages"><div id="matches"></div></dialog>
+<footer><a href="/">Playground</a><a href="/llms.txt">llms.txt</a><a href="/languages/bnf.md">Markdown</a></footer>
+</body>
+</html>

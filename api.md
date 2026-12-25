@@ -1,10 +1,10 @@
 # Hayasa — Fast JavaScript Syntax Highlighter
 
-Hayasa is a fast syntax highlighter for browsers and Node.js. It supports **235 languages** with **zero runtime dependencies**.
+Hayasa is a fast syntax highlighter for browsers and Node.js. It supports **320 languages** with **zero runtime dependencies**.
 
 ## Why use Hayasa as a syntax highlighter?
 
-Import one language or use the full catalog with 97 aliases.
+Import one language or use the full catalog with 117 aliases.
 
 - Render escaped HTML with light and dark GitHub colors.
 - Stream code in a chat and reuse completed lines during edits.
@@ -52,11 +52,14 @@ Pass the fence body and language to the renderer above. For a `ts` fence, use `r
 | --- | --- | --- |
 | One language | `@warenek/hayasa/languages/python` | `highlightSyntax`, `renderHtml`, `tokenizeCode` |
 | Eight common languages | `@warenek/hayasa/eight` | `renderHtml` |
+| Smaller browser bundle for the same eight languages | `@warenek/hayasa/eight/compact` | `renderHtml` |
 | All languages | `@warenek/hayasa` | `highlightSyntax(code, language, 'display')` |
 | Aliases only | `@warenek/hayasa/catalog` | `codeLanguage('ts')` returns `'typescript'` |
 | A palette | `@warenek/hayasa/themes` | `themes.dark.keyword` |
 
 Use canonical IDs for module paths. The eight-language renderer takes `javascript`, `typescript`, `python`, `sql`, `html`, `css`, `rust` and `json`. Markdown includes presets for embedded code.
+
+Use `/eight/compact` for lightweight lexical highlighting. It handles strings, comments, keywords and embedded scripts and styles. Use `/eight` for JSX, generic types, template interpolation, Python f-string fields and context-aware colors. Both support light and dark themes and reuse unchanged ranges. The benchmarks measure both profiles separately.
 
 ## Update a preview
 
@@ -122,9 +125,9 @@ Use `@warenek/hayasa/guard` for one request. The worker falls back to plain text
 
 ## Performance
 
-Hayasa 0.3.15 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.15.0 processes per workload. [All 13 configurations and methodology](https://hayasa.warenek.com/comparisons.md)
+Hayasa 0.3.16 and other highlighters on 2026-12-25. Medians of seven fresh Node.js v26.3.0 processes per workload. [All 14 configurations and methodology](https://hayasa.warenek.com/comparisons.md)
 
-Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.
+Tests cover 320 languages, 117 aliases and 16,000 generated cases. Lexical rules can differ from TextMate grammars.
 
 ### Hayasa vs Shiki, Prism and Highlight.js
 

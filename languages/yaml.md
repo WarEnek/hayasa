@@ -4,7 +4,7 @@ Use **yaml** as the language ID for YAML. Supported aliases include yml.
 
 ~~~yaml
 name: Hayasa
-languages: 235
+languages: 320
 features:
   - HTML
   - tokens
@@ -23,7 +23,7 @@ npm install @warenek/hayasa
 import { renderHtml } from '@warenek/hayasa/languages/yaml'
 
 const html = renderHtml({
-  content: "name: Hayasa\nlanguages: 235\nfeatures:\n  - HTML\n  - tokens\n  - streaming",
+  content: "name: Hayasa\nlanguages: 320\nfeatures:\n  - HTML\n  - tokens\n  - streaming",
   theme: 'dark'
 })
 console.log(html)

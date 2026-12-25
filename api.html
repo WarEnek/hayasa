@@ -41,9 +41,9 @@
 <main class="layout">
 <aside><details open><summary>Documentation</summary><nav aria-label="Documentation"><a href="/docs">Start here</a><a href="/api" aria-current="page">API</a><a href="/languages">Languages</a><a href="/runtime">Runtime</a><a href="/agents">Agents</a><a href="/integrations/react">React</a><a href="/integrations/nextjs">Next.js</a><a href="/integrations/vue">Vue</a><a href="/integrations/vite">Vite</a><a href="/integrations/astro">Astro</a><a href="/integrations/markdown">Markdown</a><a href="/guides/streaming-code-highlighting">Streaming code highlighting</a><a href="/guides/shiki-alternative">Migrating from Shiki</a><a href="/comparisons">Comparisons</a><a href="/ardor-chat">Ardor chat</a></nav></details></aside>
 <article id="content" class="article manual"><h1>Hayasa — Fast JavaScript Syntax Highlighter</h1>
-<p>Hayasa is a fast syntax highlighter for browsers and Node.js. It supports <strong>235 languages</strong> with <strong>zero runtime dependencies</strong>.</p>
+<p>Hayasa is a fast syntax highlighter for browsers and Node.js. It supports <strong>320 languages</strong> with <strong>zero runtime dependencies</strong>.</p>
 <h2 id="why-use-hayasa-as-a-syntax-highlighter-">Why use Hayasa as a syntax highlighter?</h2>
-<p>Import one language or use the full catalog with 97 aliases.</p>
+<p>Import one language or use the full catalog with 117 aliases.</p>
 <ul>
 <li>Render escaped HTML with light and dark GitHub colors.</li>
 <li>Stream code in a chat and reuse completed lines during edits.</li>
@@ -89,6 +89,11 @@
 <td><code>renderHtml</code></td>
 </tr>
 <tr>
+<td>Smaller browser bundle for the same eight languages</td>
+<td><code>@warenek/hayasa/eight/compact</code></td>
+<td><code>renderHtml</code></td>
+</tr>
+<tr>
 <td>All languages</td>
 <td><code>@warenek/hayasa</code></td>
 <td><code>highlightSyntax(code, language, &#39;display&#39;)</code></td>
@@ -105,6 +110,7 @@
 </tr>
 </tbody></table></div>
 <p>Use canonical IDs for module paths. The eight-language renderer takes <code>javascript</code>, <code>typescript</code>, <code>python</code>, <code>sql</code>, <code>html</code>, <code>css</code>, <code>rust</code> and <code>json</code>. Markdown includes presets for embedded code.</p>
+<p>Use <code>/eight/compact</code> for lightweight lexical highlighting. It handles strings, comments, keywords and embedded scripts and styles. Use <code>/eight</code> for JSX, generic types, template interpolation, Python f-string fields and context-aware colors. Both support light and dark themes and reuse unchanged ranges. The benchmarks measure both profiles separately.</p>
 <h2 id="update-a-preview">Update a preview</h2>
 <pre tabindex="0" aria-label="Code example"><code><span style="color:#f97583">import</span><span style="color:#e1e4e8"> { createIncrementalHighlighter } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/incremental'</span>
 <span style="color:#f97583">import</span><span style="color:#e1e4e8"> { visitRuns } </span><span style="color:#f97583">from</span><span style="color:#e1e4e8"> </span><span style="color:#9ecbff">'@warenek/hayasa/decode'</span>
@@ -150,8 +156,8 @@
 <span style="color:#e1e4e8">}</span>
 </code></pre><p>Use <code>@warenek/hayasa/guard</code> for one request. The worker falls back to plain text after 1,500 ms or above 262,144 UTF-16 units, 20,000 lines or 16,384 units per line. Render fallback text with <code>textContent</code>.</p>
 <h2 id="performance">Performance</h2>
-<p>Hayasa 0.3.15 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.15.0 processes per workload. <a href="/comparisons">All 13 configurations and methodology</a></p>
-<p>Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.</p>
+<p>Hayasa 0.3.16 and other highlighters on 2026-12-25. Medians of seven fresh Node.js v26.3.0 processes per workload. <a href="/comparisons">All 14 configurations and methodology</a></p>
+<p>Tests cover 320 languages, 117 aliases and 16,000 generated cases. Lexical rules can differ from TextMate grammars.</p>
 <h3>Hayasa vs Shiki, Prism and Highlight.js</h3>
 <p>Compare Prism and Highlight.js above for Node.js startup. See the Chrome test below for Shiki during streaming.</p>
 <h2 id="streaming-in-a-chat">Streaming in a chat</h2>

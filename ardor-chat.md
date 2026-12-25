@@ -20,7 +20,7 @@ Main-thread time includes UI work and instrumentation. Phases were sequential, s
 
 An earlier build also reduced the median time from page navigation to all eight saved code blocks being highlighted from 7.98 s to 6.57 s over five runs per engine. The intervals overlapped. This is a feature-stage observation, not a guarantee that every chat loads 1.21 times faster.
 
-Color and token-class comparison found zero differences across the eight tested saved blocks, covering 1,558 non-newline characters. This establishes parity for these examples. It does not establish parity for every input in all 235 languages.
+Color and token-class comparison found zero differences across the eight tested saved blocks, covering 1,558 non-newline characters. This establishes parity for these examples. It does not establish parity for every input in every supported language.
 
 - [Agent Chat integration and measurement notes](https://github.com/Ardor-Cerebrum/agent-chat-app/pull/56)
 - [Public Hayasa regression tests](https://github.com/WarEnek/hayasa/blob/v0.3.1/test/syntax-parity.test.ts)

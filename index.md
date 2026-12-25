@@ -1,8 +1,8 @@
 # Hayasa
 
-> Hayasa is a JavaScript library for syntax highlighting in 235 languages with zero runtime dependencies.
+> Hayasa is a JavaScript library for syntax highlighting in 320 languages with zero runtime dependencies.
 
-Version 0.3.15 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://hayasa.warenek.com/)
+Version 0.3.16 · [npm](https://www.npmjs.com/package/@warenek/hayasa) · [GitHub](https://github.com/WarEnek/hayasa/) · [Playground](https://hayasa.warenek.com/)
 
 ## Documentation
 
@@ -51,14 +51,14 @@ glide({ x: 0, y: 0 }, { x: 3, y: 4 })
 
 ## Time to first highlight
 
-Hayasa 0.3.15 and other highlighters on 2026-12-24. Medians of seven fresh Node.js v26.15.0 processes per workload.
+Hayasa 0.3.16 and other highlighters on 2026-12-25. Medians of seven fresh Node.js v26.3.0 processes per workload.
 
 | Renderer | First block |
 | --- | ---: |
-| Hayasa | 7.39 ms |
-| Speed Highlight | 9.92 ms |
-| Prism | 19.14 ms |
-| Sugar High | 21.13 ms |
-| Highlight.js | 34.58 ms |
+| Hayasa Compact | 3.94 ms |
+| Hayasa | 8.99 ms |
+| Speed Highlight | 16.04 ms |
+| Prism | 25.42 ms |
+| Sugar High | 32.72 ms |
 
-[All 13 results and methodology](https://hayasa.warenek.com/comparisons.md)
+[All 14 results, bundle sizes and languages](https://hayasa.warenek.com/comparisons.md)

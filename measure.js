@@ -46,7 +46,7 @@ console.log(distance)`,css:`.squirrel {
   <button type="button">Glide</button>
 </main>`,json:`{
   "name": "Hayasa",
-  "languages": 235,
+  "languages": 320,
   "dependencies": [],
   "ready": true
 }`};self.onmessage=async({data:r})=>{let{render:d}=await import(r),l=Object.entries(i);async function o(){let t=0;for(let[e,n]of l){let a=await d(e,n);if(!a.includes("<span"))throw Error("Unstyled "+e);t+=a.length}return t}await o();let f=await o(),s=[];for(let t=0;t<7;t++){let e=performance.now();for(let n=0;n<5;n++)if(await o()!==f)throw Error("Unstable output from "+r);s.push((performance.now()-e)/5)}postMessage(s.sort((t,e)=>t-e)[3])};
