@@ -6,7 +6,7 @@ import { cairoBlocks, delimitedRows } from './block-syntax.js';
 import type { documentLines } from './document-syntax.js';
 import { htmlLines } from './html.js';
 import { applyContextPaint, type PaintFactory } from './paint-context.js';
-import { decorate, type Part } from './parts.js';
+import { decorate, type Part, styleLine } from './parts.js';
 import { nativePreset } from './embedded-presets.js';
 import { documentation, refineRegions, refineSingleRow } from './regions.js';
 import { isSmcl, smclLines } from './smcl.js';
@@ -24,6 +24,17 @@ export interface Grammar {
   preset: (id: string) => ParseOptions;
   paint?: PaintFactory;
   document?: typeof documentLines;
+}
+
+// A standalone document without context overrides needs no paint engine.
+// Fences still use the complete lexer, including every registered preset.
+export function visitDocument(code: string, grammar: Required<Pick<Grammar, 'document' | 'id' | 'preset'>>,
+  emit: (parts: Part[]) => void) {
+  const source = code.split(lineBreak);
+  let i = 0;
+  grammar.document(grammar.id, source, (lang, body) => embeddedSource(lang, body, grammar.preset),
+    parts => { if (i < source.length) emit(checkedRow(source[i++], parts)); });
+  while (i < source.length) emit(checkedRow(source[i++]));
 }
 
 // Emit independent prose rows immediately. Grammars whose rules read
@@ -81,6 +92,13 @@ export function streamRows(code: string, id: string, options: ParseOptions, emit
   if (!code.length) {
     emit(checkedRow(''));
     return;
+  }
+  // CSS assembles line.value directly from these tokens. styleLine only
+  // reclassifies them or splits a dimension into its two original slices.
+  if (id === 'css') {
+    // Match the built-in CSS word rule without loading Unicode tables for ASCII.
+    if (!/[^\x00-\x7f]/.test(code)) options = { ...options, word: /-*[a-z_$][\w$]*(?:-+[\w$]+)*/iy };
+    return visitParsedLines(code, options, ({ value, tokens }) => emit(sourceRow(value, styleLine(tokens, value))));
   }
   function accept(line: ParsedLine) {
     const text = line.value;

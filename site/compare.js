@@ -13,7 +13,7 @@ self.onmessage = async ({ data: { seq, language, theme, content } }) => {
   try {
     const h = await highlighter;
     await h.loadLanguage(await grammars[language]());
-    const rows = h.codeToTokens(content, { lang: language, theme: 'github-' + theme }).tokens;
+    const rows = h.codeToTokens(content, { lang: grammarNames[language] ?? language, theme: 'github-' + theme }).tokens;
     postMessage({ seq, rows: rows.map((row) => row.map((t) => [t.content, t.color, t.fontStyle])) });
   } catch {
     postMessage({ seq, error: true });

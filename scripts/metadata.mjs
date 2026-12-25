@@ -3,19 +3,19 @@ import { readFile, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 export const pages = {
-  index: ['Hayasa — JavaScript syntax highlighting for 235 languages', 'Try Hayasa in the browser. Highlight code in 235 languages with zero runtime dependencies, stream code blocks and compare JavaScript highlighters.', 'Syntax highlighting', '235 languages · Zero runtime dependencies'],
+  index: ['Hayasa — JavaScript syntax highlighting for 320 languages', 'Try Hayasa in the browser. Highlight code in 320 languages with zero runtime dependencies, stream code blocks and compare JavaScript highlighters.', 'Syntax highlighting', '320 languages · Zero runtime dependencies'],
   docs: ['Hayasa documentation — Getting started', 'Install @warenek/hayasa, render your first TypeScript snippet and choose a workflow for a website, editor or streaming chat.', 'Getting started', 'Installation · First highlight · Workflows'],
   api: ['Hayasa API — HTML, tokens and streaming', 'Choose a Hayasa import, render HTML, stream code blocks and update previews with JavaScript examples for Node.js and the browser.', 'API guide', 'HTML · Token ranges · Streaming'],
-  languages: ['Hayasa — 235 languages and 97 aliases', 'Find language identifiers and Markdown aliases for Hayasa. Look up the canonical import for TypeScript, Python, SQL and 232 other languages.', 'Language catalog', '235 languages · 97 aliases'],
+  languages: ['Hayasa — 320 languages and 117 aliases', 'Find language identifiers and Markdown aliases for Hayasa. Look up the canonical import for TypeScript, Python, SQL and 317 other languages.', 'Language catalog', '320 languages · 117 aliases'],
   runtime: ['Hayasa runtime — Workers, caching and limits', 'Learn how Hayasa handles repeated calls, worker sessions and cancellation. Troubleshoot browser rendering and memory use.', 'Runtime guide', 'Workers · Caching · Limits'],
   agents: ['Hayasa integration guide for AI coding agents', 'Give a coding assistant instructions for integrating @warenek/hayasa, handling untrusted input, streaming code and testing the results.', 'Guide for AI agents', 'Integration · Streaming · Verification'],
-  comparisons: ['Hayasa syntax highlighting benchmarks', 'Compare Hayasa with Shiki, Prism, Highlight.js and Speed Highlight on cold start, repeated rendering and retained JavaScript memory.', 'Benchmarks', 'Startup · Rendering · Memory'],
+  comparisons: ['Hayasa syntax highlighting benchmarks', 'Compare Hayasa and Hayasa Compact with Shiki, Prism, Highlight.js, Speed Highlight and Sugar High on speed, memory, browser bundle size and language support.', 'Benchmarks', 'Startup · Rendering · Memory'],
   'ardor-chat': ['Replacing Shiki with Hayasa in Ardor chat', 'See how Hayasa 0.3.1 changed time to highlighted code, main-thread work and bundle size in a controlled replay of the Ardor chat.', 'Inside Ardor chat', 'Replacing Shiki in a streaming chat'],
 };
 for (const [id, name] of Object.entries({ shiki: 'Shiki', prism: 'Prism', 'highlight-js': 'Highlight.js', 'speed-highlight': 'Speed Highlight' })) {
   pages['hayasa-vs-' + id] = [
     'Hayasa vs ' + name + ' — Syntax highlighting benchmarks',
-    'Compare Hayasa and ' + name + ' across eight real source files. See Node.js cold starts, warm rendering times, retained heap and test methodology.',
+    'Compare Hayasa and ' + name + ' across eight real source files. See both Hayasa builds, Node.js timings, browser bundle sizes and language counts.',
     'vs ' + name, 'Syntax highlighting benchmarks',
   ];
 }

@@ -2,7 +2,7 @@ import { examples } from './examples.js';
 import { setupSnippets } from './common.js';
 import { integration, paint } from './integration.js';
 import { compare, release } from './peer.js';
-import languages from '../dist/languages.json';
+const languages = __PICKER__.map(([id, name, aliases, shiki]) => ({ id, name, aliases, shiki }));
 
 const $ = (selector) => document.querySelector(selector);
 const editor = $('textarea');
@@ -69,10 +69,15 @@ async function selectLanguage(id, reset = false, code) {
   if (reset) drafts.delete(id);
   if (code != null) drafts.set(id, code);
   current = id;
+  const compareButton = $('button[data-mode="compare"]');
+  const language = languages.find(item => item.id === id);
+  compareButton.disabled = !language.shiki;
+  compareButton.title = compareButton.disabled ? 'Shiki has no grammar for this language' : 'Compare with Shiki';
   editor.value = drafts.get(id) ?? examples[id] ?? samples[id];
-  editor.placeholder = 'Paste ' + languages.find((item) => item.id === id).name + ' code here';
+  editor.placeholder = 'Paste ' + language.name + ' code here';
   editor.setSelectionRange(0, 0);
   editor.scrollTop = editor.scrollLeft = 0;
+  if (compareButton.disabled && mode === 'compare') setMode('preview');
   updateTabs();
   animate(surface, [
     { opacity: 0.65, transform: 'translateY(3px)' },
@@ -360,6 +365,7 @@ function updateExample() {
   $('.code-example code').textContent = integration(current, editor.value, theme());
 }
 function setMode(next) {
+  if (next === 'compare' && $('button[data-mode="compare"]').disabled) next = 'preview';
   if (next === mode) return;
   stop();
   release();

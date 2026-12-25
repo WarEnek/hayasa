@@ -1,7 +1,7 @@
 import { documentLines, isDocument } from './document-syntax.js';
 import { type Grammar, visitLines } from './engine.js';
 import { display, type RowSource } from './rows.js';
-import { codeLanguage } from './language-catalog.js';
+import { codeLanguage } from './language-ids.js';
 import { paintRules } from './paint-rules.js';
 import { preset } from './presets.js';
 

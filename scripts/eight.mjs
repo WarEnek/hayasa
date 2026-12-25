@@ -1,3 +1,4 @@
+import { packWords } from './pack-words.mjs';
 import ts from '@typescript/typescript6';
 import { SugarHigh } from '../lib/core.js';
 import assert from 'node:assert/strict';
@@ -34,6 +35,23 @@ function repaint(code, tags, plan, start = 0) {
     start = end;
   }
   return open ? html + '</span>' : html;
+}
+// The compact profile sets the default foreground once on <code>.
+// Only colored ranges need their own span. Keep the same escape flags.
+function repaintCompact(code, tags, plan, start = 0) {
+  let html = '';
+  for (let i = 0; i < plan.length; i++) {
+    const word = plan[i], end = (word / 64) >>> 0;
+    if (word & 32) html += '\n';
+    else {
+      const color = word & 15;
+      let text = code.slice(start, end);
+      if (word & 16) text = escapeText(text);
+      html += color ? tags[color] + text + '</span>' : text;
+    }
+    start = end;
+  }
+  return html;
 }
 function reusable(scan) {
   let ref;
@@ -117,21 +135,31 @@ function reusable(scan) {
   };
 }
 
-const entry = [
-  "import { javascriptRows, typescriptRows } from './dist/direct-script.js';",
-  single ? '' : "import { pythonRows, cssRows, htmlRows, rustRows, jsonRows, sqlRows } from './dist/direct.js';",
-  "import { renderRows, escapeText } from './dist/render-rows.js';",
-  single ? '' : "import { dark, light, indices } from './dist/html-tags.js';",
-  single ? '' : "import { paintKey } from './dist/rows.js';",
-  single ? '' : repaint.toString(),
-  single ? '' : reusable.toString(),
-  single ? '' : 'const rows = { __proto__: null, ' + languages.map(id => id + ':reusable(' + id + 'Rows)').join(',') + ' };',
-  single ? 'export function renderHtml({ content, theme }) { return renderRows(content, theme, javascriptRows); }' :
-  'export ' + function renderHtml({ language, content, theme }) {
-    const render = rows[language];
-    return '<pre><code>' + (render ? render(content, theme) : escapeText(content.replaceAll('\r\n', '\n'))) + '</code></pre>';
-  }.toString(),
-].join('\n');
+function entry(compact = false) {
+  const scannerFor = id => compact ? "scanner('" + id + "')" : id + 'Rows';
+  return [
+    compact ? '' : "import { javascriptRows, typescriptRows } from './dist/direct-script.js';",
+    single || compact ? '' : "import { pythonRows, cssRows, htmlRows, rustRows, jsonRows, sqlRows } from './dist/direct.js';",
+    "import { renderRows, escapeText } from './dist/render-rows.js';",
+    single ? '' : "import { dark, light, indices } from './dist/html-tags.js';",
+    compact ? "import { scanner } from './scripts/compact-script.js'; const paintKey = part => part.type;" :
+      single ? '' : "import { paintKey } from './dist/rows.js';",
+    single ? '' : (compact ? repaintCompact.toString().replace('repaintCompact', 'repaint') : repaint.toString()),
+    single ? '' : reusable.toString(),
+    single ? '' : 'const rows = { __proto__: null, ' + languages.map(id => id + ':reusable(' + scannerFor(id) + ')').join(',') + ' };',
+    compact ? 'export ' + function renderHtml({ language, content, theme }) {
+      const render = rows[language];
+      if (!render) return '<pre><code>' + escapeText(content.replaceAll('\r\n', '\n')) + '</code></pre>';
+      const tags = theme === 'dark' ? dark : light;
+      return '<pre>' + tags[0].replace('span', 'code') + render(content, theme) + '</code></pre>';
+    }.toString() :
+    single ? 'export function renderHtml({ content, theme }) { return renderRows(content, theme, javascriptRows); }' :
+    'export ' + function renderHtml({ language, content, theme }) {
+      const render = rows[language];
+      return '<pre><code>' + (render ? render(content, theme) : escapeText(content.replaceAll('\r\n', '\n'))) + '</code></pre>';
+    }.toString(),
+  ].join('\n');
+}
 
 const roles = [...SugarHigh.TokenTypes, 'attribute', 'variable', 'tagDelimiter', 'typeName', 'key', 'selector', 'number', 'operator', 'function', 'interpolation'];
 const indices = tags => roles.map(role => tags.index[role]);
@@ -139,13 +167,15 @@ const boundaries = tags => indices(tags).map((tag, _, all) => all.indexOf(tag));
 assert.deepEqual(boundaries(light), boundaries(dark));
 assert.ok(new Set(indices(light)).size <= 16);
 // This step runs before the package copies and minifies lib/ into dist/runtime.
-const result = await build({
-  stdin: { contents: entry, resolveDir: process.cwd() },
+const options = {
   bundle: true, write: false, platform: 'browser', format: 'esm', target: 'es2022',
   minify: true,
   plugins: [{
     name: 'eight-languages',
     setup(api) {
+      api.onLoad({ filter: /compact-script\.js$/ }, async ({ path }) => ({
+        contents: encodeRoles(await readFile(path, 'utf8')),
+      }));
       api.onLoad({ filter: /\.js$/ }, async ({ path }) => {
         const source = await readFile(path, 'utf8');
         const name = basename(path);
@@ -170,19 +200,21 @@ const result = await build({
       });
     },
   }],
-});
-
+};
 // Rename only private fields of lexical records. Keep the external input
 // fields and native match properties (particularly RegExp.index) unchanged.
 const privateFields = /^(?:code|type|value|tokens|onCommentEnd|onCommentStart|word|keywords|tokenize|onLiteral|paint|annotations|typeKeywords|caseInsensitive|append|finish|lines|annotateLine|jsx)$/;
-const source = result.outputFiles[0].text.replace(/new Set\(\[(?:"[\w@-]+",){3,}"[\w@-]+"\]\)/g, match =>
-  'new Set("' + JSON.parse(match.slice(8, -1)).join(' ') + '".split(" "))');
-const { code } = await minify(source, {
-  module: true, ecma: 2022,
-  compress: { passes: 5, keep_fargs: false, unsafe_arrows: true, hoist_funs: true },
-  mangle: { properties: { builtins: true, regex: privateFields } },
-});
-assert.ok(code);
+async function compile(compact = false) {
+  const result = await build({ ...options, stdin: { contents: entry(compact), resolveDir: process.cwd() } });
+  const { code } = await minify(packWords(result.outputFiles[0].text), {
+    module: true, ecma: 2022,
+    compress: { passes: 5, keep_fargs: false, unsafe_arrows: true, hoist_funs: true },
+    mangle: { properties: { builtins: true, regex: privateFields } },
+  });
+  assert.ok(code);
+  return code;
+}
+const code = await compile();
 if (single) {
   await mkdir('artifacts', { recursive: true });
   await writeFile('artifacts/hayasa-javascript.mjs', code);
@@ -190,6 +222,10 @@ if (single) {
   console.log('JavaScript HTML gzip bytes', size);
   assert.ok(size <= 6000, 'Standalone JavaScript exceeds 6.0 kB gzip');
 } else {
+  // Both profiles share the range cache, escaping and palettes.
+  const small = await compile(true);
+  await writeFile('dist/eight-compact.js', small);
+  console.log('Compact gzip bytes', gzipSync(small).length);
   // The specialized CSS renderer is bundled above and has no public subpath.
   await Promise.all(['js', 'd.ts'].map(ext => unlink('dist/eight-css.' + ext)));
   await writeFile('dist/eight.js', code);

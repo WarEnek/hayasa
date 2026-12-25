@@ -1,3 +1,4 @@
+import { packWords } from './pack-words.mjs';
 import { copyFile, readFile, unlink, writeFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { resolve } from 'node:path';
@@ -5,11 +6,9 @@ import { specializeWords } from './script-ascii.mjs';
 import { build } from 'esbuild';
 import { dark, light } from '../dist/html-tags.js';
 import { embedded } from '../dist/embedded-presets.js';
-import { paintRules } from '../dist/paint-rules.js';
 import { preset } from '../dist/presets.js';
-import { abstractBases, createResolver } from '../dist/resolver.js';
+import { colors, encodeWords, lexicons } from './grammar-tables.mjs';
 import assert from 'node:assert/strict';
-import { extensions } from '../dist/rules.js';
 import { languages } from '../lib/lang.js';
 
 // The high-level resolver only uses canonical IDs and grammar options.
@@ -49,42 +48,10 @@ function registry(entries, includeEmbedded) {
   return imports.join('\n');
 }
 
-// Only the internal resolver consumes these lists as sets. Keep an entry
-// when removing every word would change case sensitivity.
-const compact = structuredClone(extensions);
-for (const rule of Object.values(compact)) {
-  const [base, , words] = rule;
-  if (abstractBases.has(base)) continue;
-  const inherited = preset(base).keywords;
-  const extra = words.split(' ').filter(word => !inherited?.has(word));
-  if (extra.length) rule[2] = extra.join(' ');
-}
-// Group common keywords in the same order across grammars for gzip.
-const frequency = new Map();
-for (const { config } of languages) {
-  for (const words of [config?.keywords, config?.typeKeywords]) {
-    if (words) for (const word of words) frequency.set(word, (frequency.get(word) ?? 0) + 1);
-  }
-}
-for (const [, , words] of Object.values(compact)) {
-  for (const word of new Set(words.split(' '))) frequency.set(word, (frequency.get(word) ?? 0) + 1);
-}
-for (const rule of Object.values(compact)) {
-  const words = [...new Set(rule[2].split(' '))].sort();
-  rule[2] = words.sort((a, b) => frequency.get(b) - frequency.get(a)).join(' ');
-}
-const resolveCompact = createResolver(compact, languages);
-for (const id of Object.keys(compact)) {
-  for (const field of ['keywords', 'typeKeywords', 'caseInsensitive']) {
-    assert.deepEqual(resolveCompact(id)[field], preset(id)[field], id + ' ' + field);
-  }
-}
-const ordered = Object.entries(compact).sort(([, a], [, b]) => {
-  const left = a.join(' ');
-  const right = b.join(' ');
-  return left < right ? -1 : left > right ? 1 : 0;
-});
-await writeFile('dist/rules.js', 'export const extensions = ' + JSON.stringify(Object.fromEntries(ordered)));
+await lexicons.write();
+await colors.write();
+await writeFile('dist/rules.js', lexicons.registry('extensions'));
+await writeFile('dist/paint-rules.js', colors.registry('paintRules'));
 
 const native = languages.filter(lang => lang.config && !embedded.some(entry => entry.id === lang.id));
 // Reuse the embedded grammars in both the document and full language paths.
@@ -104,50 +71,11 @@ const common = {
   }],
 };
 await build({ ...common, stdin: { contents: registry(embedded, false), resolveDir: 'dist' }, outfile: 'dist/embedded-presets.js' });
+shared.set(resolve('dist/language-ids.js'), './language-ids.js');
+shared.set(resolve('dist/lexicons.js'), './lexicons.js');
 shared.set(resolve('dist/embedded-presets.js'), './embedded-presets.js');
 await build({ ...common, stdin: { contents: registry(native, true), resolveDir: 'dist' }, outfile: 'dist/presets.js' });
 await unlink('dist/rules.js');
-
-// Store selectors as a field code followed by its literal value. Expand only
-// the requested grammar and verify every branch before replacing the source.
-const keys = [];
-function unpack(groups, fields) {
-  for (const branches of Object.values(groups)) {
-    for (let j = 0; j < branches.length; j++) {
-      const branch = branches[j] = branches[j].split('0');
-      for (let i = 1; i < branch.length; i++) {
-        const selector = {};
-        for (const pair of branch[i].split(' ')) {
-          if (pair) selector[fields[pair.charCodeAt(0) - 65]] = pair.slice(1);
-        }
-        branch[i] = selector;
-      }
-    }
-  }
-  return groups;
-}
-const factories = [];
-for (const [id, factory] of Object.entries(paintRules)) {
-  const groups = factory();
-  for (const branches of Object.values(groups)) {
-    for (let j = 0; j < branches.length; j++) {
-      const branch = branches[j];
-      for (let i = 1; i < branch.length; i++) {
-        branch[i] = Object.entries(branch[i]).map(([field, value]) => {
-          if (!keys.includes(field)) keys.push(field);
-          return String.fromCharCode(65 + keys.indexOf(field)) + value;
-        }).join(' ');
-      }
-      // The current selector vocabulary has no zero. Round-trip checks
-      // below reject any future delimiter collision before shipping.
-      branches[j] = branch.join('0');
-    }
-  }
-  factories.push(JSON.stringify(id) + ':()=>unpack(' + JSON.stringify(groups) + ',fields)');
-  assert.deepEqual(unpack(groups, keys), factory(), id);
-}
-await writeFile('dist/paint-rules.js', unpack.toString() + '\nconst fields=' + JSON.stringify(keys)
-  + ';export const paintRules={' + factories.join(',') + '};');
 
 // Fold private passes into their owner while keeping shared modules external.
 const groups = {
@@ -180,15 +108,15 @@ await Promise.all(Object.entries(groups).map(async ([entry, members]) => {
 for (const entry of ['presets', 'embedded-presets', 'engine']) {
   const path = 'dist/' + entry + '.js';
   const source = await readFile(path, 'utf8');
-  const packed = source.replace(/new Set\(\[(?:"[\w@-]+",){3,}"[\w@-]+"\]\)/g, match =>
-    'new Set("' + JSON.parse(match.slice(8, -1)).join(' ') + '".split(" "))');
-  // Order membership-only keyword sets consistently with the inherited rules.
-  const sorted = entry === 'engine' ? packed : packed.replace(/new Set\("([\w@ -]+)"\.split\(" "\)\)/g, (_, list) => {
-    const words = list.split(' ').sort();
-    words.sort((a, b) => (frequency.get(b) ?? 0) - (frequency.get(a) ?? 0));
-    return 'new Set("' + words.join(' ') + '".split(" "))';
-  });
-  await writeFile(path, sorted);
+  const packed = packWords(source);
+  // Share a single dictionary across all membership-only preset sets.
+  if (entry !== 'engine') {
+    const source = packed.replace(/new Set\("([\w@ -]+)"\.split\(" "\)\)/g, (_, words) =>
+      'new Set(decodeWords(' + JSON.stringify(encodeWords('lex', '', words)) + ')[2].split(" "))');
+    await writeFile(path, 'import {unpack as decodeWords} from "./lexicons.js";' + source);
+  } else {
+    await writeFile(path, packed);
+  }
 }
 
 // Resolve palette and class boundaries once, before shipping the renderer.
@@ -231,7 +159,7 @@ assert.ok(!fixed.includes('keywordSet') && !fixed.includes('...Keywords_Js') && 
 await build({
   define: { customizable: 'false' },
   stdin: { contents: fixed.replace('export function isLikelyTypeScript', 'function isLikelyTypeScript')
-    .replace('export { tokenize }', '').replace("from '../shared.js'", "from '../lib/shared.js'") },
+    .replace('export { tokenize }', 'export { Keywords_Js, Keywords_Ts }').replace("from '../shared.js'", "from '../lib/shared.js'") },
   outfile: 'dist/fixed-script.js', bundle: true, packages: 'external', external: ['../lib/shared.js'],
   minify: true, format: 'esm', target: 'es2022',
 });

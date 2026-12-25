@@ -3,6 +3,15 @@ import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 
+// The full HTML renderer resolves aliases without loading display metadata.
+// Inspect the actual static graph before any browser tree shaking.
+const renderer = await build({
+  entryPoints: ['dist/render.js'], bundle: true, format: 'esm', write: false, metafile: true,
+});
+for (const file of ['dist/languages.json', 'dist/language-catalog.js']) {
+  assert.ok(!(file in renderer.metafile.inputs), 'Full HTML import loads ' + file);
+}
+
 // Count every static dependency of the entry. Dynamic dependencies count
 // toward the total budget even if a page never requests them.
 const { metafile, outputFiles } = await build({

@@ -1,5 +1,12 @@
 # Changes
 
+## 0.3.16
+
+- Add 85 language and format IDs for a total of 320, plus 117 aliases.
+- Add a compact eight-language HTML renderer at `@warenek/hayasa/eight/compact` for applications that prefer a smaller bundle and simpler lexical coloring.
+- Reduce full-catalog startup work by separating language lookup from display metadata and sharing packed grammar tables.
+- Report both renderer profiles, browser bundle sizes and language counts in the release benchmarks.
+
 ## 0.3.15
 
 - Reuse unchanged ranges on both sides of safe edits in CSS, HTML, JSON, Python, Rust and SQL.

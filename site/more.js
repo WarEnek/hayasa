@@ -21,7 +21,7 @@ func main() {
   lua: 'local function glide(x, y)\n  return math.sqrt(x*x + y*y)\nend\n\nprint(glide(3, 4))',
   jsx: 'export function Flight({ name }) {\n  return <h1>Hello, {name}!</h1>\n}',
   tsx: 'type Props = { name: string }\n\nexport function Flight({ name }: Props) {\n  return <h1>Hello, {name}!</h1>\n}',
-  yaml: 'name: Hayasa\nlanguages: 235\nfeatures:\n  - HTML\n  - tokens\n  - streaming',
+  yaml: 'name: Hayasa\nlanguages: 320\nfeatures:\n  - HTML\n  - tokens\n  - streaming',
   toml: '[flight]\nname = "Hayasa"\nspeed = 42',
   graphql: 'query Flight($id: ID!) {\n  flight(id: $id) {\n    distance\n    speed\n  }\n}',
   markdown:

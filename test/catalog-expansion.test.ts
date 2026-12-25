@@ -1,0 +1,103 @@
+import { expect, it } from 'vitest';
+import { codeLanguage, highlightSyntax } from '../src/index.js';
+import samples from '../site/samples.json';
+
+const cases = [
+  ['abnf', 'DIGIT'],
+  ['agda', 'data'],
+  ['al', 'codeunit'],
+  ['antlr4', 'grammar'],
+  ['aql', 'filter'],
+  ['arduino', 'pinMode'],
+  ['armasm', 'ldr'],
+  ['asm6502', 'lda'],
+  ['autohotkey', 'msgbox'],
+  ['autoit', 'func'],
+  ['avisynth', 'avisource'],
+  ['avro-idl', 'protocol'],
+  ['bison', '%token'],
+  ['bnf', '::='],
+  ['brainfuck', '+'],
+  ['brightscript', 'function'],
+  ['cabal', 'build-depends'],
+  ['chaiscript', 'def'],
+  ['chapel', 'forall'],
+  ['cil', '.method'],
+  ['cooklang', '@'],
+  ['cuda', '__global__'],
+  ['datalog', ':-'],
+  ['dataweave', '%dw'],
+  ['dhall', 'Natural'],
+  ['dot', 'digraph'],
+  ['ebnf', '='],
+  ['editorconfig', 'indent_style'],
+  ['eiffel', 'feature'],
+  ['factor', 'USING:'],
+  ['futhark', 'entry'],
+  ['gap', 'fi'],
+  ['gcode', 'G21'],
+  ['gml', 'repeat'],
+  ['go-module', 'require'],
+  ['gradle', 'implementation'],
+  ['idris', 'total'],
+  ['iecst', 'PROGRAM'],
+  ['janet', 'defn'],
+  ['jq', 'select'],
+  ['kconfig', 'tristate'],
+  ['kumir', 'алг'],
+  ['lilypond', '\\header'],
+  ['liquidsoap', 'fallback'],
+  ['livescript', 'unless'],
+  ['maxscript', 'rollout'],
+  ['mel', 'proc'],
+  ['modula2', 'MODULE'],
+  ['moonscript', 'unless'],
+  ['nasm', 'section'],
+  ['nsis', 'sectionend'],
+  ['oberon', 'MODULE'],
+  ['opencl', '__kernel'],
+  ['openqasm', 'qubit'],
+  ['oz', 'declare'],
+  ['peoplecode', 'Local'],
+  ['plantuml', 'participant'],
+  ['pony', 'actor'],
+  ['processing', 'ellipse'],
+  ['promql', 'rate'],
+  ['purebasic', 'ProcedureReturn'],
+  ['qsharp', 'operation'],
+  ['reason', 'switch'],
+  ['rego', 'default'],
+  ['renpy', 'scene'],
+  ['rescript', 'switch'],
+  ['rhai', 'fn'],
+  ['sieve', 'fileinto'],
+  ['smali', '.locals'],
+  ['smithy', 'structure'],
+  ['sml', 'datatype'],
+  ['squirrel', 'foreach'],
+  ['stan', 'parameters'],
+  ['thrift', 'optional'],
+  ['unrealscript', 'event'],
+  ['vba', 'MsgBox'],
+  ['vcl', 'backend'],
+  ['verse', 'set'],
+  ['veryl', 'always_ff'],
+  ['web-idl', 'readonly'],
+  ['wren', 'construct'],
+  ['xquery', 'return'],
+  ['yang', 'leaf'],
+  ['zeek', 'event'],
+] as const;
+
+it.each(cases)('recognizes a representative %s token', (id, word) => {
+  const code = samples[id];
+  expect(codeLanguage(id)).toBe(id);
+  const { tokens } = highlightSyntax(code, id);
+  expect(tokens.map(row => row.map(t => t.content).join('')).join('\n')).toBe(code);
+  expect(tokens.flat().find(t => t.content.toLowerCase() === word.toLowerCase())?.className).toBe('hljs-keyword');
+});
+
+it('distinguishes Org headings from ordinary lines', () => {
+  const [title, body] = highlightSyntax('* Section\nSection', 'org').tokens;
+  expect(title[0].color).not.toBe(body[0].color);
+});

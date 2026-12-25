@@ -16,7 +16,7 @@ const markdown = new Marked({
   },
 });
 
-const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const sections = {
   docs: 'Start here',
   api: 'API',

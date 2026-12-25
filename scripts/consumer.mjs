@@ -1,5 +1,7 @@
+import samples from './samples.json' with { type: 'json' };
 import { renderHtml as renderScript } from './hayasa-javascript.mjs';
 import { renderHtml as renderEight } from '@warenek/hayasa/eight';
+import { renderHtml as renderCompact } from '@warenek/hayasa/eight/compact';
 import { renderHtml } from '@warenek/hayasa/html';
 import assert from 'node:assert/strict';
 import { codeLanguages, codeLanguage, languageNames } from '@warenek/hayasa/catalog';
@@ -15,6 +17,7 @@ for (const [entry, names] of Object.entries({
   '/incremental': ['createIncrementalHighlighter'],
   '/html': ['renderHtml'],
   '/eight': ['renderHtml'],
+  '/eight/compact': ['renderHtml'],
   '/session': ['createWorkerSession'],
 })) {
   const api = await import('@warenek/hayasa' + entry);
@@ -23,8 +26,10 @@ for (const [entry, names] of Object.entries({
 
 assert.equal(typeof highlightInWorker, 'function');
 assert.ok(themes.dark.keyword !== themes.light.keyword);
-assert.equal(languageNames.length, 332);
-assert.equal(codeLanguages.length, 235);
+assert.equal(languageNames.length, 437);
+assert.equal(codeLanguages.length, 320);
+assert.deepEqual(languageNames, codeLanguages.flatMap(({ id, aliases }) => [id, ...aliases]));
+assert.equal(Object.isFrozen(languageNames), true);
 for (const { id } of languages) await import('@warenek/hayasa/lang/' + id);
 const eight = new Set(['javascript', 'typescript', 'css', 'html', 'rust', 'json', 'sql', 'python']);
 const sample = 'const n = 42; // 🐈\r\n"é" <b>foo</b>\n';
@@ -53,11 +58,21 @@ function random(max) {
 for (const { id, aliases } of codeLanguages) {
   const selected = await import('@warenek/hayasa/languages/' + id);
   for (const name of [id, ...aliases]) assert.equal(codeLanguage(name), id);
+  const example = samples[id];
+  if (example) {
+    assert.deepEqual(selected.highlightSyntax(example), highlightSyntax(example, id), id);
+  }
   for (let i = 0; i < 50; i++) {
     const content = Array.from({ length: random(55) }, () => fragments[random(fragments.length)]).join('');
     const theme = i % 2 ? 'dark' : 'light';
     const packet = selected.tokenizeCode({ content, theme });
     if (eight.has(id)) assert.equal(renderEight({ content, theme, language: id }), selected.renderHtml({ content, theme }), id);
+    if (eight.has(id)) {
+      const input = { content, theme, language: id };
+      const html = renderCompact(input);
+      assert.equal(html.replace(/<[^>]+>/g, ''), escaped(content), id);
+      assert.equal(html, renderCompact(input), id);
+    }
     assert.equal(selected.renderHtml({ content, theme }), renderHtml({ content, language: id, theme }), id);
     assert.deepEqual(packet, tokenizeCode({ content, language: id, theme }), id);
     const rows = decodeRuns(packet, content);
@@ -247,7 +262,39 @@ for (const [language, samples] of Object.entries(generated)) {
     }
   }
 }
+function escaped(text) {
+  return text.replaceAll('\r\n', '\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+// Exercise the compact entry with both themes, embedded scripts, partial
+// literals, changed row boundaries and an uncached large file.
+for (const language of eight) {
+  const content = embedded.get(language) ?? 'const n = 1; // comment';
+  for (const theme of ['dark', 'light']) {
+    const input = { content, theme, language };
+    const html = renderCompact(input);
+    assert.ok(new Set(html.match(/color:#[0-9a-f]{6}/g)).size >= 2, language);
+    assert.equal(html, renderCompact(input));
+    assert.equal(html.replace(/<[^>]+>/g, ''), escaped(content));
+  }
+}
+for (const language of ['javascript', 'typescript', 'html']) {
+  for (const body of ['const a = 1;', '/*', '\x60unfinished', 'const t = \x60x\\\x60y\x60;', '*/', ' '.repeat(32769)]) {
+    const script = body + '\r\nconst x = "<img>&😀";\nfoo(x)';
+    const content = language === 'html' ? '<script>' + script + '</script>' : script;
+    const input = { language, content, theme: 'dark' };
+    const html = renderCompact(input);
+    assert.equal(html.replace(/<[^>]+>/g, ''), escaped(content));
+    renderCompact({ ...input, content: '' });
+    assert.equal(renderCompact(input), html, 'fresh render of ' + language);
+    if (language === 'html') {
+      const inner = renderCompact({ ...input, content: script, language: 'javascript' });
+      assert.ok(html.includes(inner.slice(inner.indexOf('>', 5) + 1, -'</code></pre>'.length)));
+    }
+  }
+}
 for (const language of ['constructor', '__proto__', 'toString']) {
+  assert.equal(renderCompact({ language, content: '<&>', theme: 'dark' }), '<pre><code>&lt;&amp;&gt;</code></pre>');
   assert.equal(renderEight({ language, content: '<&>', theme: 'dark' }), '<pre><code>&lt;&amp;&gt;</code></pre>');
 }
-console.log('Installed archive verified for all 235 language modules and 97 aliases, including 11,750 generated cases.');
+console.log('Installed archive verified for all 320 language modules and 117 aliases, including 16,000 generated cases.');

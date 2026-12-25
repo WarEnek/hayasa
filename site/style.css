@@ -16,6 +16,7 @@
   --link: #ae3b24;
   --code: #222321;
   --blue: #496ee6;
+  --compact: #079ac5;
   --pink: #e975a2;
   --red: #ef5540;
   --gold: #ffb451;
@@ -33,6 +34,7 @@
   --link: #ffa47d;
   --code: #161715;
   --blue: #7795f3;
+  --compact: #58d9ee;
   --pink: #de84a6;
   --red: #f57357;
   --gold: #efb664;
@@ -1217,16 +1219,19 @@ header [data-theme] svg {
   height: 12px;
   transform: skew(-15deg);
   margin-right: 8px;
-  background: var(--blue);
-}
-.facts li:nth-child(2):before {
   background: var(--pink);
 }
+.facts li:nth-child(2):before {
+  background: var(--blue);
+}
 .facts li:nth-child(3):before {
-  background: var(--red);
+  background: var(--compact);
 }
 .facts li:nth-child(4):before {
   background: var(--gold);
+}
+.facts li:nth-child(5):before {
+  background: var(--red);
 }
 .snippet {
   margin-block: 22px;
@@ -1331,7 +1336,7 @@ header [data-theme] svg {
   gap: 10px;
   margin: 12px 0;
 }
-#engines label {
+#engines label:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 8px;

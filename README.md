@@ -1,14 +1,14 @@
-[![Hayasa - Syntax highlighting for 235 languages](https://raw.githubusercontent.com/WarEnek/hayasa/main/.github/banner.svg)](https://hayasa.warenek.com/)
+[![Hayasa - Syntax highlighting for 320 languages](https://raw.githubusercontent.com/WarEnek/hayasa/main/.github/banner.svg)](https://hayasa.warenek.com/)
 
 [Playground](https://hayasa.warenek.com/) | [Docs](https://hayasa.warenek.com/docs) | [API](https://hayasa.warenek.com/api) | [Languages](https://hayasa.warenek.com/languages) | [Benchmarks](https://hayasa.warenek.com/comparisons) | [npm](https://www.npmjs.com/package/@warenek/hayasa)
 
 # Hayasa — Fast JavaScript Syntax Highlighter
 
-Hayasa is a fast syntax highlighter for browsers and Node.js. It supports **235 languages** with **zero runtime dependencies**.
+Hayasa is a fast syntax highlighter for browsers and Node.js. It supports **320 languages** with **zero runtime dependencies**.
 
 ## Why use Hayasa as a syntax highlighter?
 
-Import one language or use the full catalog with 97 aliases.
+Import one language or use the full catalog with 117 aliases.
 
 - Render escaped HTML with light and dark GitHub colors.
 - Stream code in a chat and reuse completed lines during edits.
@@ -56,11 +56,14 @@ Pass the fence body and language to the renderer above. For a `ts` fence, use `r
 | --- | --- | --- |
 | One language | `@warenek/hayasa/languages/python` | `highlightSyntax`, `renderHtml`, `tokenizeCode` |
 | Eight common languages | `@warenek/hayasa/eight` | `renderHtml` |
+| Smaller browser bundle for the same eight languages | `@warenek/hayasa/eight/compact` | `renderHtml` |
 | All languages | `@warenek/hayasa` | `highlightSyntax(code, language, 'display')` |
 | Aliases only | `@warenek/hayasa/catalog` | `codeLanguage('ts')` returns `'typescript'` |
 | A palette | `@warenek/hayasa/themes` | `themes.dark.keyword` |
 
 Use canonical IDs for module paths. The eight-language renderer takes `javascript`, `typescript`, `python`, `sql`, `html`, `css`, `rust` and `json`. Markdown includes presets for embedded code.
+
+Use `/eight/compact` for lightweight lexical highlighting. It handles strings, comments, keywords and embedded scripts and styles. Use `/eight` for JSX, generic types, template interpolation, Python f-string fields and context-aware colors. Both support light and dark themes and reuse unchanged ranges. The benchmarks measure both profiles separately.
 
 ## Update a preview
 
@@ -129,30 +132,58 @@ Use `@warenek/hayasa/guard` for one request. The worker falls back to plain text
 ### JavaScript syntax highlighter benchmarks
 
 <!-- release-benchmark -->
-Measured Hayasa 0.3.15 on 2026-12-24 in Node.js v26.15.0 on linux x64. Medians of seven fresh processes per renderer and workload. Lower is better.
+Measured local Hayasa build 0.3.16 on 2026-12-25 in Node.js v26.3.0 on win32 x64. Medians of seven fresh processes per renderer and workload. Lower is better.
 
 | Renderer | Version | First JS (ms) | First 8 (ms) | Warm 8 (ms) | Start (ms) | Middle (ms) | End (ms) | Heap (MiB) |
 | :-- | :-- | --: | --: | --: | --: | --: | --: | --: |
-| Hayasa | 0.3.15 | **7.39** | **25.58** | **0.43** | **1.99** | **3.01** | **2.29** | **0.73** |
-| Speed Highlight | 2.2.3 | 9.92 | 26.23 | 4.20 | 4.28 | 4.23 | 4.29 | 0.81 |
-| Prism | 1.30.0 | 19.14 | 43.76 | 5.11 | 5.46 | 5.40 | 5.29 | 1.60 |
-| Sugar High | 2.8.1 | 21.13 | 47.04 | 6.85 | 6.00 | 4.90 | 4.83 | 1.85 |
-| Highlight.js | 11.13.0 | 34.58 | 108.17 | 11.59 | 13.23 | 14.00 | 13.86 | 3.31 |
-| Refractor | 5.0.0 | 51.30 | 92.60 | 15.19 | 14.85 | 14.69 | 14.58 | 2.68 |
-| React HLJS | 16.1.2 | 62.16 | 141.04 | 24.19 | 23.71 | 24.19 | 22.80 | 4.69 |
-| Lezer | 1.2.5 | 72.16 | 121.03 | 15.49 | 18.21 | 17.89 | 17.24 | 6.00 |
-| React Prism | 16.1.2 | 78.75 | 139.85 | 22.86 | 22.83 | 22.45 | 22.51 | 4.30 |
-| Lowlight | 3.3.0 | 123.10 | 212.37 | 20.13 | 19.38 | 19.29 | 19.95 | 7.02 |
-| Shiki JS | 4.8.2 | 254.19 | 695.83 | 23.82 | 21.24 | 21.47 | 21.29 | 14.94 |
-| Shiki WASM | 4.8.2 | 332.04 | 741.15 | 81.60 | 82.25 | 81.29 | 81.93 | 10.84 |
-| Starry Night | 3.12.0 | 653.57 | 1019.02 | 79.60 | 80.51 | 79.60 | 79.03 | 54.19 |
+| Hayasa Compact | 0.3.16 | **3.94** | **12.03** | **0.39** | **0.66** | **1.10** | **0.62** | **0.31** |
+| Hayasa | 0.3.16 | 8.99 | 27.41 | 0.43 | 2.38 | 2.78 | 2.18 | 0.73 |
+| Speed Highlight | 2.2.3 | 16.04 | 35.04 | 4.60 | 4.36 | 3.63 | 4.42 | 0.80 |
+| Prism | 1.30.0 | 25.42 | 57.22 | 5.70 | 5.84 | 5.29 | 5.95 | 1.60 |
+| Sugar High | 2.8.1 | 32.72 | 51.45 | 4.53 | 4.59 | 4.33 | 4.13 | 1.87 |
+| Highlight.js | 11.13.0 | 44.34 | 127.34 | 10.93 | 12.53 | 11.28 | 11.72 | 3.31 |
+| Refractor | 5.0.0 | 75.96 | 117.09 | 12.98 | 13.85 | 13.52 | 13.37 | 2.67 |
+| React HLJS | 16.1.2 | 88.00 | 165.96 | 23.54 | 24.57 | 23.80 | 22.46 | 4.69 |
+| Lezer | 1.2.5 | 97.62 | 143.28 | 15.42 | 15.33 | 13.54 | 16.17 | 6.00 |
+| React Prism | 16.1.2 | 118.34 | 178.35 | 24.24 | 23.89 | 23.68 | 23.03 | 4.32 |
+| Lowlight | 3.3.0 | 208.33 | 305.64 | 18.04 | 22.13 | 19.07 | 20.20 | 6.99 |
+| Shiki JS | 4.8.2 | 284.08 | 717.44 | 24.89 | 23.09 | 23.03 | 24.23 | 14.88 |
+| Shiki WASM | 4.8.2 | 338.45 | 752.52 | 81.81 | 78.57 | 73.97 | 76.85 | 10.29 |
+| Starry Night | 3.12.0 | 798.69 | 1149.77 | 78.52 | 73.65 | 73.62 | 82.61 | 53.71 |
 
 First JS and First 8 include startup. Warm 8 repeats unchanged files. Start and Middle replace one character in each file. End appends a space. Hayasa can reuse paint ranges via WeakRef. Heap excludes external buffers and is measured after GC.
+
+### Browser bundle size
+
+Each bundle covers the same eight languages. Hayasa uses /eight for context-aware colors. Hayasa Compact uses /eight/compact for simpler lexical highlighting. Gzip sizes include the minified ESM adapter and dependencies. External CSS is excluded.
+
+| Renderer | Version | Gzip (bytes) |
+| :-- | :-- | --: |
+| Hayasa Compact | 0.3.16 | 3379 |
+| Speed Highlight | 2.2.3 | 4824 |
+| Sugar High | 2.8.1 | 7247 |
+| Prism | 1.30.0 | 11645 |
+| Hayasa | 0.3.16 | 13539 |
+| Highlight.js | 11.13.0 | 21958 |
+| Shiki JS | 4.8.2 | 139374 |
+
+### Supported languages
+
+Each package appears once. We count standalone language and format IDs across its full catalog, including dialects and plain text where listed. We exclude aliases and internal helpers. Highlighting detail varies.
+
+| Package | Version | Languages |
+| :-- | :-- | --: |
+| Hayasa | 0.3.16 | 320 |
+| Prism | 1.30.0 | 290 |
+| Shiki | 4.8.2 | 261 |
+| Highlight.js | 11.13.0 | 194 |
+| Speed Highlight | 2.2.3 | 34 |
+| Sugar High | 2.8.1 | 33 |
 
 [Release comparison and raw samples](https://github.com/WarEnek/hayasa/tree/main/benchmarks/compare)
 <!-- end-release-benchmark -->
 
-Tests cover 235 languages, 97 aliases and 11,750 generated cases. Lexical rules can differ from TextMate grammars.
+Tests cover 320 languages, 117 aliases and 16,000 generated cases. Lexical rules can differ from TextMate grammars.
 
 ### Hayasa vs Shiki, Prism and Highlight.js
 

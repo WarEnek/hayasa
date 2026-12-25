@@ -54,7 +54,7 @@ console.log(distance)`,
 </main>`,
   json: `{
   "name": "Hayasa",
-  "languages": 235,
+  "languages": 320,
   "dependencies": [],
   "ready": true
 }`,

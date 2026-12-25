@@ -17,7 +17,7 @@ const examples = new Map([
   ['rust', 'fn main() {\n    let count = 42;\n    println!("{count}");\n}'],
   ['html', '<article>\n  <h1>Local preview</h1>\n</article>'],
   ['markdown', '# Release notes\n\n**Highlights**\n\n~~~sql\nSELECT 1;\n~~~'],
-  ['json', '{\n  "enabled": true,\n  "languages": 235\n}'],
+  ['json', '{\n  "enabled": true,\n  "languages": 320\n}'],
 ]);
 for (const { id, name } of codeLanguages) language.add(new Option(name, id));
 language.value = 'sql';

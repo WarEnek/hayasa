@@ -1,7 +1,7 @@
 {
   "name": "@warenek/hayasa",
-  "version": "0.3.15",
-  "description": "Fast syntax highlighter for JavaScript and TypeScript projects. Supports 235 languages and streaming code blocks in browsers and Node.js with zero runtime dependencies.",
+  "version": "0.3.16",
+  "description": "Fast syntax highlighter for JavaScript and TypeScript projects. Supports 320 languages and streaming code blocks in browsers and Node.js with zero runtime dependencies.",
   "homepage": "https://hayasa.warenek.com/",
   "bugs": {
     "url": "https://github.com/WarEnek/hayasa/issues"
@@ -101,6 +101,10 @@
     "./eight": {
       "types": "./dist/eight.d.ts",
       "default": "./dist/eight.js"
+    },
+    "./eight/compact": {
+      "types": "./dist/eight.d.ts",
+      "default": "./dist/eight-compact.js"
     },
     "./html": {
       "types": "./dist/render.d.ts",

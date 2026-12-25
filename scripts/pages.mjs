@@ -3,6 +3,7 @@ import { renderHtml as renderExample } from '../dist/render.js';
 import { docPages } from './doc-pages.mjs';
 import { articles } from './articles.mjs';
 import { siteDocs } from './site-docs.mjs';
+import { shikiLanguages } from '../benchmarks/compare/catalogs.mjs';
 import { siteEngines } from './site-engines.mjs';
 import { addGuides } from './guides.mjs';
 import { integration } from '../site/integration.js';
@@ -61,7 +62,7 @@ await Promise.all(['languages','guides','integrations'].map(folder=>mkdir(join(d
 await write('samples.json', JSON.stringify({...more,...samples}));
 await write('measurements.json',JSON.stringify(measurements,null,2) + '\n');
 await siteEngines(dir,languages,measurements);
-const size = (gzipSync(await readFile('dist/eight.js')).length / 1000).toFixed(1);
+const browserSize = name => (measurements.browser[name].gzip / 1000).toFixed(2);
 const head = await metadata(base, dir, 'index');
 const page = template
   .replace('<!-- metadata -->', () => head)
@@ -118,7 +119,10 @@ await Promise.all([
     minify: true,
     // Keep the lazy chart, its data and the editor worker on the same
     // release as the HTML even when a browser caches the old paths.
-    define: { __HAYASA_VERSION__: JSON.stringify(version) },
+    define: {
+      __HAYASA_VERSION__: JSON.stringify(version),
+      __PICKER__: JSON.stringify(languages.map(({ id, name, aliases }) => [id, name, aliases, +shikiLanguages.has(id)])),
+    },
     external: ['./catalog.js?v=2', './manrope.woff2', './chat.js'],
   }),
 ]);
@@ -127,7 +131,8 @@ const [appHash, mascotHash, styles] = await Promise.all([
   hash('app.js'), hash('hayasa.svg'), read(join(dir, 'style.css')),
 ]);
 const html = page
-  .replace('<!-- size -->', size)
+  .replace('<!-- size -->', browserSize('Hayasa'))
+  .replace('<!-- compact-size -->', browserSize('Hayasa Compact'))
   .replace('<!-- styles -->', () => styles)
   .replace('<!-- appHash -->', appHash)
   .replace('<!-- mascotHash -->', mascotHash);

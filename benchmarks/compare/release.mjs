@@ -68,6 +68,11 @@ if (mode !== 'repeat') {
     }
   }
 }
+if (mode === 'refresh' || mode === 'write') {
+  const { browserStats } = await import('../../scripts/site-engines.mjs');
+  data.browser = await browserStats(data);
+  writeFileSync('site.json', JSON.stringify(data, null, 2) + '\n');
+}
 const { summary, changes } = ranking(data);
 const path = '../../README.md';
 if (mode !== 'repeat') {

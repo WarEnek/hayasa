@@ -12,4 +12,4 @@ Report suspected vulnerabilities privately to the repository owner. Include the 
 
 ## Review coverage
 
-Checks cover HTML text escaping, hook property handling, malformed packets, UTF-16 boundaries, empty and incomplete input, CRLF, custom scanner progress and oversized requests. The archive test generates 11,750 deterministic mixed inputs in an isolated process. Stress cases measure packet creation separately from UI rendering. These checks do not prove linear runtime for every regex or semantic equivalence to other highlighters.
+Checks cover HTML text escaping, hook property handling, malformed packets, UTF-16 boundaries, empty and incomplete input, CRLF, custom scanner progress and oversized requests. The archive test generates 50 deterministic mixed inputs per language in an isolated process. Stress cases measure packet creation separately from UI rendering. These checks do not prove linear runtime for every regex or semantic equivalence to other highlighters.

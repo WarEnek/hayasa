@@ -1,5 +1,5 @@
 import { parse } from '../lib/core.js';
-import { codeLanguage } from './language-catalog.js';
+import { codeLanguage } from './language-ids.js';
 import type { Part } from './parts.js';
 import { preset } from './presets.js';
 

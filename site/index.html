@@ -32,7 +32,7 @@
       <div class="strips left" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="strips right" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <h1 id="title">Hayasa<img class="fly" src="./hayasa.svg?v=<!-- mascotHash -->" alt="" width="1263" height="717"></h1>
-      <p>Fast syntax highlighting for JavaScript.<br>235 languages. Zero runtime dependencies.<br class="small-break"> Built for streaming.</p>
+      <p>Fast syntax highlighting for JavaScript.<br>320 languages. Zero runtime dependencies.<br class="small-break"> Built for streaming.</p>
       <div class="install-group"><select aria-label="Package manager" data-manager><option>npm</option><option>pnpm</option><option>yarn</option><option>bun</option></select>
       <button class="install" data-copy="install" data-umami-event="copy-install" aria-label="Copy npm install @warenek/hayasa" title="Copy install command">
         <code>npm install @warenek/hayasa</code><svg><use href="#copy"/></svg>
@@ -45,7 +45,7 @@
           <button class="tab" data-id="python">Python</button>
           <button class="tab" data-id="rust">Rust</button>
           <button class="tab" data-id="sql">SQL</button>
-          <button class="choose" aria-haspopup="dialog" aria-controls="picker" aria-label="Choose from all 235 languages"><span>More</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+          <button class="choose" aria-haspopup="dialog" aria-controls="picker" aria-label="Choose from all 320 languages"><span>More</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
         <div class="tools">
           <button id="stream" title="Play or finish the code stream"><svg viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg><span>Stream</span></button>
@@ -74,7 +74,7 @@
       </div>
       <noscript>Enable JavaScript for the playground. The installation command and documentation work without it.</noscript>
     </section>
-    <ul class="facts"><li><a href="/languages">235 languages</a></li><li><!-- size --> kB gzip for 8 languages</li><li>0 runtime dependencies</li><li>MIT</li></ul>
+    <ul class="facts"><li><a href="/languages">320 languages</a></li><li><a href="/comparisons#browser-bundle-size">8 languages · <!-- size --> kB gzip</a></li><li><a href="/comparisons#browser-bundle-size">Compact · <!-- compact-size --> kB gzip</a></li><li>0 runtime dependencies</li><li>MIT</li></ul>
     <section class="guide" aria-labelledby="guide-title">
       <div>
         <h2 id="guide-title">Render a code block</h2>
@@ -110,7 +110,8 @@ console.log(meters) // 5</code></pre>
       <div>
         <h2 id="bench-title">Benchmarks</h2>
         <p><!-- method --></p>
-        <a href="/comparisons">All 13 results and methodology</a>
+        <p>Both Hayasa builds highlight eight languages. Choose <strong>Hayasa</strong> for context-aware colors in JSX, generics and templates, or <strong>Hayasa Compact</strong> for a smaller bundle with simpler highlighting.</p>
+        <a href="/comparisons">All 14 results, bundle sizes and languages</a>
         <div class="controls" hidden>
           <button id="run">Run in your browser</button>
           <p id="local" role="status">Time a warm pass over eight short examples on your device.</p>
@@ -127,6 +128,7 @@ console.log(meters) // 5</code></pre>
             <button data-metric="edited">Append</button>
             <button data-metric="memory">Memory</button>
             <button data-metric="gzip">Bundle size</button>
+            <button data-metric="languages">Languages</button>
             <button data-metric="local" hidden>Browser</button>
           </div>
           <p id="metric-note"></p>
@@ -153,7 +155,7 @@ console.log(meters) // 5</code></pre>
   </footer>
   <dialog id="picker" aria-labelledby="pick-title">
     <div class="top"><h2 id="pick-title">Choose a language</h2><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
-    <input type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="list" placeholder="Search 235 languages" aria-label="Search languages" autofocus>
+    <input type="search" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="list" placeholder="Search 320 languages" aria-label="Search languages" autofocus>
     <div id="list" role="listbox" aria-label="Languages" tabindex="-1"></div>
     <div id="empty" role="status"></div>
   </dialog>

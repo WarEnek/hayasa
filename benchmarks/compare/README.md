@@ -4,17 +4,42 @@
 
 [Reviewed table](../../README.md#javascript-syntax-highlighter-benchmarks) · [Raw samples](site.json) · [Published site](https://hayasa.warenek.com/comparisons)
 
-Run `pnpm benchmark:release` at the repository root after changing the version. This resolves the latest npm tags for all comparison dependencies, pins them separately from Hayasa and runs the local eight-language renderer against 12 other configurations. The published npm version runs as a control in the same rotation. Each version is ranked against the same 12 opponents. The control is excluded from the public table. A local build may share the npm version while its bytes differ. The snapshot identifies the exact candidate module by SHA-256.
+Run `pnpm benchmark:release` at the repository root after changing the version. This resolves the latest npm tags for all comparison dependencies, pins them separately from Hayasa and runs both local eight-language renderers against 12 other configurations. The published npm version runs as a control in the same rotation. Each version is ranked against the same 12 opponents. The control is excluded from the public table. A local build may share the npm version while its bytes differ. The snapshot identifies the two candidate modules by SHA-256.
 
 Warm 8 repeats identical sources after four warmups. Hayasa's /eight entry weakly holds the last source and merged paint ranges per language up to 32,768 UTF-16 units. Collection can evict them between jobs. HTML is rebuilt and escaped on every pass. End measures changed input after the heap measurement. Each of four warmups and nine timed passes adds one more trailing space to every file. This favors prefix reuse in CSS, HTML, JSON, Python, Rust and SQL. Start and Middle also exercise reuse of unchanged suffixes. Each metric uses the median of seven process medians.
 
 Heap is the increase in V8 heapUsed after GC, not peak memory. It excludes external allocations, including the backing buffers for Hayasa's Uint32Array ranges. The retained buffer payload is four bytes per merged span or line break, never more than four bytes per UTF-16 code unit.
 
-To repeat the midpoint measurement on its own, run `node middle.mjs` from this directory after installing the comparison dependencies and building Hayasa. It compares all 13 configurations and the published npm control on the same hash-checked sources. Each revision replaces a UTF-16 unit at the midpoint of each file. Run `node middle.mjs --start` for the same comparison at the first unit. Each position runs in separate processes with four edit warmups and nine timed passes. The release table includes the median times in ms. The position reports also show memory in bytes, including the sum of heapUsed and arrayBuffers. Pass an optional corpus JSON path for offline use.
+To repeat the midpoint measurement on its own, run `node middle.mjs` from this directory after installing the comparison dependencies and building Hayasa. It compares all 14 configurations and the published npm control on the same hash-checked sources. Each revision replaces a UTF-16 unit at the midpoint of each file. Run `node middle.mjs --start` for the same comparison at the first unit. Each position runs in separate processes with four edit warmups and nine timed passes. The release table includes the median times in ms. The position reports also show memory in bytes, including the sum of heapUsed and arrayBuffers. Pass an optional corpus JSON path for offline use.
 
-Review the generated README, site.json and lockfile. A clean build plus `pnpm benchmark:check` validates those files offline. Release staging also checks npm tags, reruns in a separate read-only job against the packaged module, and archives independent results. A worse rank or at least 5% higher median cost raises a warning. A single crossover between close medians can be noise. The six browser bundles are measured separately during Pages generation.
+Review the generated README, site.json and lockfile. A clean build plus `pnpm benchmark:check` validates those files offline. Release staging also checks npm tags, reruns in a separate read-only job against the packaged module, and archives independent results. A worse rank or at least 5% higher median cost raises a warning. A single crossover between close medians can be noise. Pages measures browser bundles separately for six engines plus the optional Hayasa Compact profile.
+
+The browser chart counts gzip bytes of minified standalone ESM adapters for the same eight languages, including embedded dependencies and adapter code. External CSS is excluded. Speed Highlight uses `tokenizeWith` and named grammars. Sugar High uses `parse` and `render` with individual language modules. The build checks both against their standard HTML output on sample inputs. Language coverage and highlighting detail vary between engines. Compact trades context-aware highlighting for size. The Node and browser tables show both Hayasa profiles.
+
+[Catalog counts](catalogs.mjs) use the installed versions from the benchmark lockfile. Each public language or format ID counts once. Hayasa and Sugar High expose canonical IDs, Shiki exposes bundled language metadata and Highlight.js lists registered languages. Speed Highlight exposes named grammars including JSDoc, Regex, TODO and plain text. Prism component IDs count only if loading all components registers a nonempty grammar under that ID. This excludes extensions that only modify other grammars. Aliases do not add entries. The two Hayasa profiles each load eight languages and share one package catalog.
+
+For an offline update with installed comparison dependencies and a built package, run `node run.mjs site <corpus.json>` and then `node release.mjs write` here. The second command records browser sizes and catalog counts in site.json and refreshes the root README. Pages checks those values against independently rebuilt adapters.
 
 [First-character edits](start.json) · [Midpoint edits](middle.json) · [Runner](middle.mjs). The npm control and local build can share the same version number. Compare the renderer fingerprints, not just the labels.
+
+## Full-catalog startup
+
+The ranking above loads the eight-language adapters. To measure the complete
+catalog, pass the same eight-file corpus JSON and the built directories to
+the separate runner. From the repository root, run
+
+~~~sh
+node benchmarks/compare/full.mjs artifacts/ranking/inputs.json path/to/baseline/dist dist
+~~~
+
+An optional second baseline directory can go immediately before the final
+candidate. Keep the input file order identical across runs. The runner
+checks the corpus hashes, starts a fresh Node process with the compile cache
+disabled for each build, and balances all startup orders over 24 trials.
+It checks the first render's HTML against each baseline. The JSON report
+includes import time, total time through the first eight files, rendering
+time alone, and throughput timings after short and extended warm-up.
+Changes are medians of paired percentages. A negative value means less time.
 
 ## Historical 0.2.2 comparison
 

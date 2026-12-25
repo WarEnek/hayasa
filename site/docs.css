@@ -188,3 +188,15 @@ kbd {
     display: none;
   }
 }
+
+.comparison table {
+  min-width: 0;
+}
+.comparison tr > :last-child {
+  text-align: right;
+}
+@media (max-width: 480px) {
+  .comparison :is(td, th) {
+    padding-inline: 4px;
+  }
+}

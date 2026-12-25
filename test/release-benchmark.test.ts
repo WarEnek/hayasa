@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { ranking, renderReadme } from '../benchmarks/compare/ranking.mjs';
+import { browserTables, ranking, renderReadme } from '../benchmarks/compare/ranking.mjs';
 import snapshot from '../benchmarks/compare/site.json';
 
 it('ranks the published control and the candidate against the same opponents', () => {
@@ -42,4 +42,28 @@ it('rejects incomplete samples and replaces only the generated README section', 
   expect(rendered.startsWith('before\n')).toBe(true);
   expect(rendered.endsWith('\nafter')).toBe(true);
   expect(() => renderReadme(template + template, snapshot)).toThrow();
+});
+
+it('keeps both Hayasa builds in measurements but counts the package catalog once', () => {
+  const [bundles, catalogs] = browserTables(snapshot);
+  const sizes = bundles.rows.map(row => row[2]);
+  const counts = catalogs.rows.map(row => row[2]);
+  expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
+  expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  expect(bundles.rows.map(row => row[0])).toEqual(expect.arrayContaining(['Hayasa', 'Hayasa Compact']));
+  expect(catalogs.rows.filter(row => row[0].startsWith('Hayasa'))).toEqual([
+    ['Hayasa', snapshot.versions['@warenek/hayasa'], snapshot.browser.Hayasa.languages],
+  ]);
+  expect(ranking(snapshot).table).toContain('| Hayasa Compact |');
+  const invalid = structuredClone(snapshot);
+  Object.assign(invalid.browser['Hayasa Compact'], { languages: 8 });
+  expect(() => browserTables(invalid)).toThrow();
+});
+
+it('keeps Compact out of the standard renderer’s peer ranking', () => {
+  const data = structuredClone(snapshot);
+  for (const [name, rows] of Object.entries(data.samples)) {
+    for (const row of rows) row.cold = name === 'Hayasa Compact' ? 1 : name === 'Hayasa' ? 2 : 3;
+  }
+  expect(ranking(data).changes[0].rank).toBe(1);
 });

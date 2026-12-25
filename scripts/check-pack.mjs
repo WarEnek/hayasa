@@ -50,7 +50,7 @@ try {
   for (const file of files) {
     assert.match(file, /^(?:package\.json|LICENSE|README\.md|NOTICE\.md|SECURITY\.md|CHANGELOG\.md|dist\/(?:runtime\/(?:lang\/|presets\/)?|languages\/)?[a-z0-9_-]+\.(?:js|d\.ts)|dist\/(?:languages|palettes)\.json)$/);
   }
-  for (const file of ['LICENSE', 'NOTICE.md', 'README.md', 'dist/worker.js', 'dist/index.d.ts', 'dist/eight.js', 'dist/runtime/core.js']) assert.ok(files.has(file), file);
+  for (const file of ['LICENSE', 'NOTICE.md', 'README.md', 'dist/worker.js', 'dist/index.d.ts', 'dist/eight.js', 'dist/eight-compact.js', 'dist/runtime/core.js']) assert.ok(files.has(file), file);
   assert.equal(readFileSync('dist/eight.js', 'utf8'), readFileSync('artifacts/hayasa-eight.js', 'utf8'));
   const readme = readFileSync('README.md', 'utf8');
   assert.doesNotMatch(readme, /[\u00c2\u00c3\ufffd]|\u00e2[\u0080\u20ac]/u, 'README contains broken encoding');
@@ -84,6 +84,7 @@ try {
   execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '--ignoreConfig', '--strict', '--noEmit',
     '--target', 'es2022', '--module', 'nodenext', join(temp, 'consumer.mts')], { stdio: 'inherit' });
   copyFileSync('artifacts/hayasa-javascript.mjs', join(temp, 'hayasa-javascript.mjs'));
+  copyFileSync('site/samples.json', join(temp, 'samples.json'));
   copyFileSync('scripts/consumer.mjs', join(temp, 'consumer.mjs'));
   execFileSync(process.execPath, [join(temp, 'consumer.mjs')], { timeout: 60000, stdio: 'inherit' });
   copyFileSync('LICENSE', 'artifacts/LICENSE');

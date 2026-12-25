@@ -1,6 +1,6 @@
 import { requestPacket, type PacketResult } from './worker-request.js';
 import { isRequest, withinLimits } from './limits.js';
-import { codeLanguage } from './language-catalog.js';
+import { codeLanguage } from './language-ids.js';
 import type { HighlightInput } from './packet.js';
 
 interface JobOptions {

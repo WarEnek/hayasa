@@ -1,5 +1,5 @@
 import { rowsFor } from './highlight.js';
-import { codeLanguage } from './language-catalog.js';
+import { codeLanguage } from './language-ids.js';
 import { type HighlightInput, type HighlightPacket, packet, styleIndex } from './packet.js';
 import { resumeScript } from './engine.js';
 import { isLikelyTypeScript, type ScriptProgress, type ScriptState } from '../lib/presets/javascript-runtime.js';

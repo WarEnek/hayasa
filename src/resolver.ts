@@ -76,7 +76,7 @@ function prepareKeywords(native: Map<string, ParseOptions>) {
   return native;
 }
 
-export const abstractBases = new Set(['basic', 'config', 'data', 'asm', 'lisp']);
+export const abstractBases = new Set(['lex', 'basic', 'config', 'data', 'asm', 'lisp']);
 
 const directive = /@[\w-]+|--?[\w-]+|[\p{L}_$][\p{L}\p{N}_$-]*/uy;
 const regexOperator = /\\[dDsSwWbBAZ]|[()[\]{}.*+?^$|]/y;
@@ -98,11 +98,12 @@ export function createResolver(extensions: Extensions, languages: readonly Nativ
 
 // Only generated registries carry the final keyword sets. Isolated language
 // entries still import the raw presets and use createResolver above.
-export function createPreparedResolver(extensions: Extensions, languages: readonly NativeLanguage[]) {
+type PresetTable = Extensions | ((id: string) => Extensions[string] | undefined);
+export function createPreparedResolver(extensions: PresetTable, languages: readonly NativeLanguage[]) {
   return resolvePresets(extensions, nativeGrammars(languages));
 }
 
-function resolvePresets(extensions: Extensions, native: Map<string, ParseOptions>) {
+function resolvePresets(extensions: PresetTable, native: Map<string, ParseOptions>) {
   const presets = new Map<string, ParseOptions>();
   return preset;
 
@@ -111,7 +112,8 @@ function resolvePresets(extensions: Extensions, native: Map<string, ParseOptions
     if (cached) {
       return cached;
     }
-    const rules = Object.hasOwn(extensions, id) ? extensions[id] : undefined;
+    const rules = typeof extensions === 'function' ? extensions(id)
+      : Object.hasOwn(extensions, id) ? extensions[id] : undefined;
     if (!rules) {
       throw new Error(`Missing Sugar High preset for ${id}`);
     }
@@ -137,6 +139,24 @@ function resolvePresets(extensions: Extensions, native: Map<string, ParseOptions
 
 const texWord = /['"]|(?<=\\)[a-zA-Z@_]+(?::[a-zA-Z]+)?/y;
 const wordsByLanguage = new Map([
+  ['abnf', /[0-9]+|[A-Za-z][\w-]*|%[bdx][\da-f.-]+/iy],
+  ['bnf', /::=|<[^>\r\n]+>/y],
+  ['ebnf', /[=,;[\]{}]/y],
+  ['brainfuck', /[+\-<>.,[\]]/y],
+  ['bison', /%[\w-]+/y],
+  ['cabal', hyphenated],
+  ['cil', /\.?[A-Za-z][\w.]*/y],
+  ['cooklang', />>|[@#~]/y],
+  ['datalog', /:-|\?-/y],
+  ['dataweave', /%dw/y],
+  ['factor', /[\w-]+:|[:;]/y],
+  ['gcode', /[a-z][-+]?(?:\d+\.?\d*|\.\d+)/iy],
+  ['lilypond', /\\[A-Za-z]+/y],
+  ['peoplecode', hyphenated],
+  ['plantuml', /@\w+/y],
+  ['smali', /\.?[\w-]+/y],
+  ['sml', typedIdentifier],
+  ['yang', hyphenated],
   ['wasm', instruction],
   ['wit', hyphenated],
   ['kdl', hyphenated],

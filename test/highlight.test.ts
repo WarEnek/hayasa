@@ -30,8 +30,8 @@ describe('Sugar High language coverage', () => {
     expect(tokens[4][1]).toMatchObject({ content: 'ref', color: '#22863a' });
   });
   it('resolves each published language and alias to the same preset', () => {
-    expect(codeLanguages).toHaveLength(235);
-    expect(languageNames).toHaveLength(332);
+    expect(codeLanguages).toHaveLength(320);
+    expect(languageNames).toHaveLength(437);
     const code = 'x = 42\n\n"<🐈>"\n';
     for (const { id, aliases } of codeLanguages) {
       expect(preset(id)).toBeDefined();

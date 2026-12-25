@@ -8,6 +8,7 @@ const metrics = {
   edited: ['ms', 'Eight files in Node.js with one more trailing space per file on each pass.'],
   memory: ['MiB', 'Retained JavaScript heap after garbage collection.'],
   gzip: ['kB', 'Minified browser adapters with eight languages, gzip. External CSS excluded.'],
+  languages: ['', 'Full package catalogs, including standalone formats and dialects. Aliases and internal helpers excluded. Both Hayasa builds share one catalog.'],
   local: ['ms', 'This browser only. Median of seven batches of five warm passes over eight unchanged examples. Hayasa can reuse paint ranges.'],
 };
 function run(file) {
@@ -31,13 +32,15 @@ function run(file) {
 export async function init() {
   const rows = await (await fetch('/charts.json?v=' + __HAYASA_VERSION__)).json();
   const metricsButtons = document.querySelectorAll('[data-metric]');
-  const visible = () => rows.filter((row) => row.input.checked);
   let key = 'cold';
+  const visible = () => rows.filter(row => row.input.checked && (key !== 'languages' || row.languages));
   function draw() {
     const [unit, note] = metrics[key];
     for (const b of metricsButtons) b.setAttribute('aria-pressed', String(b.dataset.metric === key));
-    $('#metric-note').textContent = note + ' Lower is better.';
-    const list = visible().sort((a, b) => (a[key] ?? Infinity) - (b[key] ?? Infinity));
+    const catalog = key === 'languages';
+    $('#metric-note').textContent = note + (catalog ? ' Larger catalogs appear first.' : ' Lower is better.');
+    for (const row of rows) row.input.parentElement.hidden = catalog && !row.languages;
+    const list = visible().sort((a, b) => catalog ? b.languages - a.languages : (a[key] ?? Infinity) - (b[key] ?? Infinity));
     const max = Math.max(0.001, ...list.map((row) => row[key] || 0));
     $('#plot').replaceChildren(
       ...list.map((row) => {
@@ -49,23 +52,24 @@ export async function init() {
             ? row.failed
               ? 'Unavailable'
               : '—'
-            : (key === 'gzip' ? value / 1000 : value).toFixed(2) + ' ' + unit;
+            : catalog ? String(value) : (key === 'gzip' ? value / 1000 : value).toFixed(2) + ' ' + unit;
         const bar = document.createElement('i');
         bar.style.width = ((value || 0) / max) * 100 + '%';
         bar.style.background = 'var(--' + row.color + ')';
-        el.title = row.name + ' ' + row.version;
-        el.append(row.name, number, bar);
+        const name = catalog && row.name === 'Shiki JS' ? 'Shiki' : row.name;
+        el.title = name + ' ' + row.version;
+        el.append(name, number, bar);
         return el;
       }),
     );
   }
   rows.forEach((row, i) => {
-    row.color = ['blue', 'red', 'gold', 'pink', 'teal', 'violet'][i];
+    row.color = ['blue', 'compact', 'red', 'gold', 'pink', 'teal', 'violet'][i];
     const label = document.createElement('label');
     row.input = document.createElement('input');
     row.input.type = 'checkbox';
     row.input.checked = true;
-    row.input.disabled = !i;
+    row.input.disabled = row.name === 'Hayasa';
     row.input.onchange = draw;
     label.append(row.input, row.name + ' ' + row.version);
     $('#engines').append(label);
@@ -78,13 +82,13 @@ export async function init() {
   $('#run').onclick = async () => {
     const button = $('#run');
     button.disabled = true;
+    key = 'local';
     const chosen = visible();
     for (const row of rows) {
       delete row.local;
       delete row.failed;
     }
     $('[data-metric=local]').hidden = false;
-    key = 'local';
     draw();
     for (const row of chosen) {
       $('#local').textContent = 'Testing ' + row.name + '…';

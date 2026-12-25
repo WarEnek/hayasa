@@ -1,5 +1,5 @@
 import { decodeRuns, type HighlightToken, validPacket } from './decode.js';
-import { codeLanguage } from './language-catalog.js';
+import { codeLanguage } from './language-ids.js';
 import { isRequest, limits, withinLimits } from './limits.js';
 import type { HighlightInput, HighlightPacket } from './packet.js';
 

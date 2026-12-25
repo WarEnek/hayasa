@@ -1,3 +1,4 @@
+import { shikiLanguages } from '../benchmarks/compare/catalogs.mjs';
 import { codeLanguage } from '../dist/language-catalog.js';
 
 export const guides = {
@@ -302,7 +303,7 @@ ${fence}${id}
 ${code}
 ${fence}
 
-[Edit this example](${base}#lang=${id}) · [Compare with Shiki](${base}#lang=${id}&view=compare)
+[Edit this example](${base}#lang=${id})${shikiLanguages.has(id) ? ' · [Compare with Shiki](' + base + '#lang=' + id + '&view=compare)' : ''}
 
 ## Render ${name} in JavaScript
 

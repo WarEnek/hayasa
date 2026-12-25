@@ -1,6 +1,7 @@
 export const ids = ['javascript', 'typescript', 'python', 'sql', 'html', 'css', 'rust', 'json'];
 export const packages = {
   Hayasa: '@warenek/hayasa',
+  'Hayasa Compact': '@warenek/hayasa',
   Prism: 'prismjs',
   'Highlight.js': 'highlight.js',
   'Sugar High': 'sugar-high',
@@ -24,6 +25,10 @@ export async function load(name) {
     const { renderHtml } = name === 'Published'
       ? await import('./node_modules/@warenek/hayasa/dist/eight.js')
       : await import(process.env.HAYASA_PREVIOUS);
+    return (language, content) => renderHtml({ language, content, theme: 'dark' });
+  }
+  if (name === 'Hayasa Compact') {
+    const { renderHtml } = await import('../../dist/eight-compact.js');
     return (language, content) => renderHtml({ language, content, theme: 'dark' });
   }
   if (name === 'Hayasa') {

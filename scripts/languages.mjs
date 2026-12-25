@@ -4,7 +4,8 @@ import { canStream } from '../dist/engine.js';
 import { grammarFor } from '../dist/highlight.js';
 import { isDocument } from '../dist/document-syntax.js';
 import { paintRules } from '../dist/paint-rules.js';
-import { extensions } from '../dist/rules.js';
+import { compact as extensions } from './compact-rules.mjs';
+import { colors, lexicons } from './grammar-tables.mjs';
 import { languages } from '../lib/lang.js';
 
 const directory = new URL('../dist/languages/', import.meta.url);
@@ -17,13 +18,13 @@ const lookup = codeLanguages.map(({ id, aliases }) => {
   if (names.some(name => /[ |]/.test(name))) throw new Error('Invalid language lookup');
   return names.join(' ');
 }).join('|');
-const catalog = new URL('../language-catalog.js', directory);
-const source = await readFile(catalog, 'utf8');
-const compact = source.replace('for (const { id, aliases } of languages) {',
-  'for (const row of ' + JSON.stringify(lookup) + '.split("|")) { const [id, ...aliases] = row.split(" ");');
-if (source === compact) throw new Error('Missing language lookup loop');
+const ids = new URL('../language-ids.js', directory);
+const source = await readFile(ids, 'utf8');
+const compact = source.replace(/^import languages from [\s\S]*?^const rows = .*;$/m,
+  'const rows = ' + JSON.stringify(lookup) + '.split("|");');
+if (compact === source) throw new Error('Missing language lookup');
 await writeFile(new URL('../languages.json', directory), JSON.stringify(codeLanguages));
-await writeFile(catalog, compact);
+await writeFile(ids, compact);
 
 await mkdir(directory);
 for (const { id } of codeLanguages) {
@@ -42,18 +43,21 @@ for (const { id } of codeLanguages) {
   }
   const grammar = isDocument(id) ? documentGrammar() : isolatedGrammar(id);
   const stream = canStream(grammarFor(id));
-  const paint = paintRules[id] ? '() => (' + JSON.stringify(paintRules[id]()) + ')' : 'undefined';
+  const paint = paintRules[id] ? colors.select([id]) : null;
+  const bareDocument = isDocument(id) && !paint;
+  const visitor = stream ? 'streamRows' : bareDocument ? 'visitDocument' : 'visitLines';
   const source = `import { display } from '../rows.js';
 import { packet } from '../packet.js';
 import { renderRows } from '../render-rows.js';
-import { ${stream ? 'streamRows' : 'visitLines'} } from '../engine.js';
+import { ${visitor} } from '../engine.js';
 ${grammar.imports}
+${paint?.imports ?? ''}
 const grammar = {
-  id: ${JSON.stringify(id)}, paint: ${paint},
+  id: ${JSON.stringify(id)}, ${paint ? 'paint:' + paint.values[0] + ',' : ''}
   ${grammar.options}
 };
 const visit = (code, emit) =>
-  ${stream ? 'streamRows(code, grammar.id, grammar.preset(grammar.id), emit)' : 'visitLines(code, grammar, emit)'};
+  ${stream ? 'streamRows(code, grammar.id, grammar.preset(grammar.id), emit)' : visitor + '(code, grammar, emit)'};
 ${bindings('visit')}
 `;
   await writeFile(new URL(id + '.js', directory), source);
@@ -100,11 +104,15 @@ function isolatedGrammar(id) {
     for (const body of ['xml', 'json', 'graphql', 'html']) add(body);
   }
   const imports = ["import { createResolver } from '../resolver.js';"];
+  const names = Object.keys(rules);
+  const { imports: lexical, values } = lexicons.select(names);
+  const entries = names.map((name, i) => JSON.stringify(name) + ':' + values[i]);
+  if (names.length) imports.push(lexical);
   const configs = [];
   for (const base of bases) {
     const name = 'base' + configs.length;
     imports.push(`import * as ${name} from '../../lib/lang/${base}.js';`);
     configs.push(`{ id: '${base}', config: ${name} }`);
   }
-  return { imports: imports.join('\n'), options: `preset: createResolver(${JSON.stringify(rules)}, [${configs.join(', ')}]),` };
+  return { imports: imports.join('\n'), options: `preset: createResolver({${entries.join(",")}}, [${configs.join(', ')}]),` };
 }

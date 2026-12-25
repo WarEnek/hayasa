@@ -46,6 +46,7 @@ jobs:
         run: |
           mkdir -p dist
           tar -xOf verified/hayasa.tgz package/dist/eight.js > dist/eight.js
+          tar -xOf verified/hayasa.tgz package/dist/eight-compact.js > dist/eight-compact.js
           node benchmarks/compare/release.mjs latest
       - name: Repeat on an isolated runner without publishing credentials
         working-directory: benchmarks/compare

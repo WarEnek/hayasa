@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { codeLanguage } from './language-catalog.js';
+import { codeLanguage } from './language-ids.js';
 import { createRequire } from 'node:module';
 import { javascriptRows, typescriptRows } from './direct-script.js';
 import { cssRows, htmlRows, jsonRows, pythonRows, rustRows, sqlRows } from './direct.js';

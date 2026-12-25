@@ -41,6 +41,18 @@ describe('direct HTML', () => {
     expect(css).not.toContain('<span style="color:#6f42c1"> </span>');
   });
 
+  it.each([
+    '.grid-2 { --line-height: 2; margin-top: -1rem; width: .5vw; }',
+    '.élève::before { --цвет: red; content: "🧩"; }\r\n/* a\r\nb */',
+    '@media (min-width: 20px) { #x { transform: translateX(5%) } }',
+    'a { height: 12px; }\r\r\n\nb { color: #abc; /* incomplete',
+  ])('preserves CSS source when splitting dimensions in %s', content => {
+    const input = { language: 'css', theme: 'dark', content } as const;
+    const html = renderHtml(input);
+    expect(html.replace(/<[^>]+>/g, '')).toBe(content.replaceAll('\r\n', '\n'));
+    expect(html).toBe(packetHtml(input));
+  });
+
   it('preserves range boundaries, source and styles across themes', () => {
     const themes: HighlightInput['theme'][] = ['dark', 'light'];
     const examples = new Map([

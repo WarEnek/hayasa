@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { gzipSync } from 'node:zlib';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { renderReadme } from '../benchmarks/compare/ranking.mjs';
+import { load } from '../benchmarks/compare/engines.mjs';
 import { examples } from '../site/examples.js';
 import languages from '../dist/languages.json' with { type: 'json' };
 import { parseFragment } from '../benchmarks/compare/node_modules/parse5/dist/index.js';
@@ -50,10 +53,47 @@ for (const { id } of languages) {
 }
 const charts = JSON.parse(await read('charts.json'));
 const raw = JSON.parse(await read('measurements.json'));
+const readme = await readFile('README.md', 'utf8');
+assert.equal(renderReadme(readme, raw), readme, 'README and Pages must use the same release results');
 const { version } = JSON.parse(await readFile('package.json', 'utf8'));
 assert.equal(raw.versions['@warenek/hayasa'], version);
 assert.equal(charts[0].version, version);
-assert.equal(Object.keys(raw.samples).length, 13);
+const compact = charts.find(row => row.name === 'Hayasa Compact');
+assert.equal(charts.length, 7);
+assert.equal(charts.filter(row => row.languages).length, 6);
+assert.equal(charts[0].languages, languages.length);
+assert.equal(compact.languages, undefined);
+assert.ok((await read('index.html')).includes('data-metric="languages"'));
+const comparisons = await read('comparisons.md');
+for (const row of charts) {
+  assert.equal(row.gzip, raw.browser[row.name].gzip);
+  assert.equal(row.languages, raw.browser[row.name].languages);
+  assert.ok(comparisons.includes('| ' + row.name + ' | ' + row.version + ' | ' + row.gzip + ' |'));
+  if (row.languages) {
+    const name = row.name === 'Shiki JS' ? 'Shiki' : row.name;
+    assert.ok(comparisons.includes('| ' + name + ' | ' + row.version + ' | ' + row.languages + ' |'));
+  }
+}
+assert.equal(compact.version, version);
+assert.ok(compact.gzip < charts[0].gzip && compact.gzip <= 4400, 'Compact browser adapter exceeds size budget');
+// Selective browser imports must keep the original HTML, including
+// embedded languages and escaping. Node adapters add a common wrapper.
+for (const row of charts) {
+  assert.equal(row.gzip, gzipSync(await readFile(join(dir, row.file))).length, row.name);
+  if (!['Speed Highlight', 'Sugar High', compact.name].includes(row.name)) continue;
+  const { render } = await import('../' + dir + '/' + row.file);
+  const reference = row === compact ? null : await load(row.name);
+  for (const [language, source] of [...Object.entries(examples),
+    ['html', '<script>/** @param x */ const r = /x+/g;</script><style>a{color:red}</style>'],
+    ['javascript', '// TODO\nconst a = "<a>&";'],
+  ]) {
+    const html = await render(language, source);
+    assert.ok(html.includes('<span'), row.name + ' ' + language);
+    assert.equal(text(parseFragment(html)), source);
+    if (reference) assert.equal('<pre><code>' + html + '</code></pre>', await reference(language, source));
+  }
+}
+assert.equal(Object.keys(raw.samples).length, 14);
 const index = await read('index.html');
 assert((await read('app.js')).includes('charts.js?v=' + version));
 assert((await read('charts.js')).includes('charts.json?v=' + version));

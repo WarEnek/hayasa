@@ -15,7 +15,7 @@ export async function siteDocs({ version, measurements, rows, content }) {
   const usage = 'Use renderHtml to turn source code into escaped HTML with inline colors. For untrusted input, run the highlighter in a worker.';
   const method = `Hayasa ${measurements.versions['@warenek/hayasa']} and other highlighters on ${measurements.date}. Medians of seven fresh Node.js ${measurements.node} processes per workload.`;
   const api = readme
-    .replace(/## Performance[\s\S]*?(?=Tests cover)/, '## Performance\n\n' + method + ' [All 13 configurations and methodology](' + base + 'comparisons.md)\n\n')
+    .replace(/## Performance[\s\S]*?(?=Tests cover)/, '## Performance\n\n' + method + ' [All 14 configurations and methodology](' + base + 'comparisons.md)\n\n')
     .replace(/^[^]*?(?=^# Hayasa\b)/m, '')
     .replace(/\]\((NOTICE.md|LICENSE|SECURITY.md|CHANGELOG.md)\)/g, '](' + repo + 'blob/main/$1)');
   const example = api.match(/## Render a code block\n+```js\n([\s\S]*?)\n```/u)?.[1];
@@ -69,7 +69,7 @@ ${method}
 | --- | ---: |
 ${rows.map(([name, ms]) => `| ${name} | ${ms.toFixed(2)} ms |`).join('\n')}
 
-[All 13 results and methodology](${base}comparisons.md)`;
+[All 14 results, bundle sizes and languages](${base}comparisons.md)`;
   const ids = `# Hayasa languages
 
 ${languages.length} languages and ${aliases.length} aliases. Use canonical IDs for module paths. Resolve an alias with \`codeLanguage\` from \`@warenek/hayasa/catalog\`.

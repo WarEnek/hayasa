@@ -7,6 +7,17 @@ interface Delimiters {
 const cStyle: [string, string] = ['/*', '*/'];
 const mlStyle: [string, string] = ['(*', '*)'];
 const overrides: Record<string, Delimiters> = {
+  editorconfig: { line: ['#', ';'], blocks: [] },
+  nsis: { line: ['#', ';'], blocks: [cStyle] },
+  iecst: { line: ['//'], blocks: [mlStyle] },
+  peoplecode: { line: [], blocks: [cStyle, ['<*', '*>']] },
+  plantuml: { line: ["'"], blocks: [["/'", "'/"]] },
+  xquery: { line: [], blocks: [['(:', ':)']] },
+  lilypond: { line: ['%'], blocks: [['%{', '%}']] },
+  cooklang: { line: ['--'], blocks: [['[-', '-]']] },
+  maxscript: { line: ['--'], blocks: [cStyle] },
+  vcl: { line: ['#', '//'], blocks: [cStyle] },
+  thrift: { line: ['#', '//'], blocks: [cStyle] },
   'common-lisp': { line: [';'], blocks: [['#|', '|#']] },
   scheme: { line: [';'], blocks: [['#|', '|#']] },
 
